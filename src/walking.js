@@ -1,0 +1,92 @@
+import * as THREE from "three";
+import { island, pond } from "./garden.js";
+
+const obstacles = [
+  [-6.0, -3.35, 0.60], [-4.7, -4.65, 0.72], [-2.35, -4.8, 0.66],
+  [-0.1, -5.2, 0.60], [2.3, -4.95, 0.62], [4.85, -3.7, 0.76],
+  [6.6, -2.2, 0.58], [-6.2, 2.15, 0.64], [6.55, 2.0, 0.58],
+  [-2.18, 2.68, 0.36], [3.08, -2.7, 0.36], [4.65, 1.5, 1.0],
+];
+
+export function canWalk(x, z) {
+  return (x / (island.x - 0.39)) ** 2 + (z / (island.z - 0.39)) ** 2 <= 1 &&
+    ((x - pond.x) / (pond.width + 0.28)) ** 2 + ((z - pond.z) / (pond.depth + 0.27)) ** 2 >= 1 &&
+    !obstacles.some(([ox, oz, radius]) => (x - ox) ** 2 + (z - oz) ** 2 < radius ** 2);
+}
+
+function clearLine(from, to) {
+  const steps = Math.ceil(from.distanceTo(to) / 0.14);
+  for (let step = 1; step <= steps; step++) {
+    const progress = step / steps;
+    if (!canWalk(THREE.MathUtils.lerp(from.x, to.x, progress), THREE.MathUtils.lerp(from.z, to.z, progress))) return false;
+  }
+  return true;
+}
+
+const spacing = 0.4;
+const columns = 43;
+const rows = 33;
+const nodes = Array.from({ length: columns * rows }, (_, index) => {
+  const x = (index % columns - (columns - 1) / 2) * spacing;
+  const z = (Math.floor(index / columns) - (rows - 1) / 2) * spacing;
+  return canWalk(x, z) ? new THREE.Vector3(x, 0, z) : null;
+});
+
+const offsets = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [-1, 1], [1, -1], [1, 1]];
+const links = nodes.map((point, index) => {
+  if (!point) return [];
+  const col = index % columns;
+  const row = Math.floor(index / columns);
+  return offsets.flatMap(([dx, dz]) => {
+    const x = col + dx;
+    const z = row + dz;
+    const neighbor = z * columns + x;
+    return x >= 0 && x < columns && z >= 0 && z < rows &&
+      nodes[neighbor] && clearLine(point, nodes[neighbor]) ? [neighbor] : [];
+  });
+});
+
+function closestNode(point) {
+  let best = -1;
+  let distance = Infinity;
+  for (let i = 0; i < nodes.length; i++) {
+    if (!nodes[i]) continue;
+    const candidate = nodes[i].distanceToSquared(point);
+    if (candidate < distance && clearLine(point, nodes[i])) {
+      best = i;
+      distance = candidate;
+    }
+  }
+  return best;
+}
+
+export function findRoute(from, to) {
+  if (!canWalk(to.x, to.z)) return [];
+  if (clearLine(from, to)) return [to.clone()];
+
+  const start = closestNode(from);
+  const end = closestNode(to);
+  if (start < 0 || end < 0) return [];
+  const queue = [start];
+  const parents = new Map([[start, null]]);
+  for (let i = 0; i < queue.length && !parents.has(end); i++) {
+    for (const neighbor of links[queue[i]]) {
+      if (parents.has(neighbor)) continue;
+      parents.set(neighbor, queue[i]);
+      queue.push(neighbor);
+    }
+  }
+  if (!parents.has(end)) return [];
+
+  const route = [to.clone()];
+  for (let node = end; node !== null; node = parents.get(node)) route.push(nodes[node]);
+  route.reverse();
+  const shortcuts = [];
+  let anchor = from;
+  for (let i = 0; i < route.length; i++) {
+    while (i + 1 < route.length && clearLine(anchor, route[i + 1])) i++;
+    anchor = route[i];
+    shortcuts.push(anchor);
+  }
+  return shortcuts;
+}

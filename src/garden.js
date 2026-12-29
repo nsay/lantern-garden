@@ -1,0 +1,338 @@
+import * as THREE from "three";
+
+export const island = { x: 8.6, z: 6.6 };
+export const pond = { x: -3.9, z: -0.7, width: 2.55, depth: 1.82 };
+export const flowerPosition = new THREE.Vector3(1.85, 0, -1.1);
+
+const ball = new THREE.SphereGeometry(1, 14, 10);
+const box = new THREE.BoxGeometry();
+const disk = new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2);
+const stem = new THREE.CylinderGeometry(0.72, 1, 1, 9);
+const materials = new Map();
+let seed = 42;
+
+function random() {
+  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+  return seed / 4294967296;
+}
+
+function material(color) {
+  if (!materials.has(color)) {
+    materials.set(color, new THREE.MeshStandardMaterial({ color, roughness: 0.94 }));
+  }
+  return materials.get(color);
+}
+
+function mesh(parent, geometry, color, x, y, z, sx, sy, sz) {
+  const part = new THREE.Mesh(geometry, typeof color === "number" ? material(color) : color);
+  part.position.set(x, y, z);
+  part.scale.set(sx, sy, sz);
+  parent.add(part);
+  return part;
+}
+
+function oval(parent, color, x, y, z, sx, sy, sz) {
+  return mesh(parent, ball, color, x, y, z, sx, sy, sz);
+}
+
+function group(parent, x, y, z) {
+  const model = new THREE.Group();
+  model.position.set(x, y, z);
+  parent.add(model);
+  return model;
+}
+
+function radialTexture(color, innerAlpha, middleAlpha) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 64;
+  const context = canvas.getContext("2d");
+  const gradient = context.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gradient.addColorStop(0, `rgba(${color},${innerAlpha})`);
+  gradient.addColorStop(0.38, `rgba(${color},${middleAlpha})`);
+  gradient.addColorStop(1, `rgba(${color},0)`);
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 64, 64);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+const shadowMaterial = new THREE.MeshBasicMaterial({
+  map: radialTexture("24,38,47", 0.52, 0.32),
+  transparent: true,
+  depthWrite: false,
+  polygonOffset: true,
+  polygonOffsetFactor: -1,
+});
+
+function shadow(parent, x, z, width, depth) {
+  return mesh(parent, disk, shadowMaterial, x, 0.012, z, width, 1, depth);
+}
+
+function grassMaterial() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 512;
+  const context = canvas.getContext("2d");
+  const color = context.createLinearGradient(0, 0, 512, 512);
+  color.addColorStop(0, "#71896d");
+  color.addColorStop(0.5, "#627f64");
+  color.addColorStop(1, "#496f62");
+  context.fillStyle = color;
+  context.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 4800; i++) {
+    context.fillStyle = i % 2 ? "#cad09427" : "#243f421d";
+    const size = 1 + random() * 2;
+    context.fillRect(random() * 512, random() * 512, size, size);
+  }
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  return new THREE.MeshStandardMaterial({ map, roughness: 1 });
+}
+
+function makeTree(parent, x, z, height, colors, pine = false) {
+  const tree = group(parent, x, 0, z);
+  tree.scale.setScalar(height);
+  shadow(tree, 0.29, 0.28, 1.17, 0.85);
+  const trunk = mesh(tree, stem, 0x69534d, 0, 0.51, 0, 0.14, 1.07, 0.15);
+  trunk.rotation.z = -0.07;
+  if (pine) {
+    for (let i = 0; i < 3; i++) {
+      mesh(tree, pineShape, colors[i], 0.05, 0.84 + 0.4 * i, 0, 0.83 - 0.19 * i, 0.81, 0.78 - 0.19 * i);
+    }
+    return;
+  }
+
+  oval(tree, colors[0], -0.35, 1.28, 0.06, 0.65, 0.59, 0.61);
+  oval(tree, colors[1], 0.32, 1.42, -0.04, 0.70, 0.69, 0.67);
+  oval(tree, colors[2], -0.14, 1.77, -0.10, 0.61, 0.56, 0.56);
+  oval(tree, colors[2], 0.27, 1.28, 0.44, 0.42, 0.37, 0.37);
+  for (let i = 0; i < 5; i++) {
+    const angle = i * 1.41;
+    oval(tree, 0xe4a481, Math.cos(angle) * 0.63, 1.49 + 0.16 * Math.sin(i * 1.7), Math.sin(angle) * 0.60, 0.065, 0.072, 0.065);
+  }
+}
+
+const pineShape = new THREE.LatheGeometry([
+  new THREE.Vector2(0, -0.50),
+  new THREE.Vector2(0.66, -0.45),
+  new THREE.Vector2(0.95, -0.36),
+  new THREE.Vector2(1, -0.25),
+  new THREE.Vector2(0.76, -0.07),
+  new THREE.Vector2(0.47, 0.17),
+  new THREE.Vector2(0.28, 0.43),
+  new THREE.Vector2(0.12, 0.58),
+  new THREE.Vector2(0, 0.62),
+], 13);
+
+function makePond(world) {
+  const { x, z, width, depth } = pond;
+  mesh(world, disk, 0x53695d, x, 0.022, z, width + 0.30, 1, depth + 0.30);
+  mesh(world, disk, 0x8d9d80, x, 0.030, z, width + 0.14, 1, depth + 0.16);
+  mesh(world, disk, 0x2d6b70, x, 0.038, z, width, 1, depth);
+  mesh(world, disk, 0x3f8083, x + 0.19, 0.044, z - 0.02, width * 0.87, 1, depth * 0.86);
+
+  for (let i = 0; i < 23; i++) {
+    if (i % 5 === 3) continue;
+    const angle = i * Math.PI * 2 / 23;
+    const size = 0.14 + random() * 0.16;
+    const stone = oval(world, i % 3 ? 0x809188 : 0xa2a093, x + Math.cos(angle) * (width + 0.11), size * 0.22, z + Math.sin(angle) * (depth + 0.11), size * 1.2, size * 0.57, size);
+    stone.rotation.y = -angle;
+  }
+
+  for (const [px, pz, size] of [[-0.98, 0.56, 0.32], [-1.33, 0.28, 0.24], [1.1, -0.78, 0.33], [0.67, -1.12, 0.21]]) {
+    oval(world, 0x7aa066, x + px, 0.059, z + pz, size, 0.033, size * 0.8);
+  }
+  for (let i = 0; i < 6; i++) {
+    const angle = i * Math.PI / 3;
+    const petal = oval(world, 0xf7a7ad, x - 0.95 + Math.cos(angle) * 0.09, 0.117, z + 0.56 + Math.sin(angle) * 0.09, 0.125, 0.06, 0.063);
+    petal.rotation.y = -angle;
+  }
+  oval(world, 0xffcc94, x - 0.95, 0.14, z + 0.56, 0.074, 0.042, 0.074);
+
+  const rippleMaterial = new THREE.MeshBasicMaterial({ color: 0xadd5c8, transparent: true, opacity: 0.33, depthWrite: false });
+  const rippleGeometry = new THREE.RingGeometry(0.965, 1, 48).rotateX(-Math.PI / 2);
+  return [[0.29, 0.40], [-0.45, -0.40], [1.52, 0.34]].map(([px, pz]) =>
+    mesh(world, rippleGeometry, rippleMaterial.clone(), x + px, 0.064, z + pz, 0.3, 1, 0.25));
+}
+
+function makeLantern(world, x, z, height) {
+  const post = group(world, x, 0, z);
+  shadow(post, 0, 0, 0.42, 0.36);
+  mesh(post, box, 0x684d42, 0, height * 0.43, 0, 0.14, height * 0.86, 0.14);
+  mesh(post, box, 0x855e4c, 0, height * 0.83, 0, 0.38, 0.09, 0.38);
+  mesh(post, box, new THREE.MeshBasicMaterial({ color: 0xffcd87 }), 0, height, 0, 0.28, height * 0.32, 0.28);
+  const cap = mesh(post, stem, 0x765145, 0, height * 1.2, 0, 0.28, 0.22, 0.28);
+  cap.rotation.y = Math.PI * 0.25;
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: radialTexture("255,184,95", 0, 0.22),
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  }));
+  halo.scale.set(1.44, 1.44, 1);
+  halo.position.y = height;
+  post.add(halo);
+}
+
+export function makeGarden(world) {
+  const slab = new THREE.CylinderGeometry(1, 0.86, 0.68, 64);
+  mesh(world, slab, 0x4c5755, 0, -0.36, 0, island.x, 1, island.z);
+  mesh(world, slab, 0x64715c, 0, -0.13, 0, island.x, 0.34, island.z);
+  mesh(world, disk, grassMaterial(), 0, 0.001, 0, island.x, 1, island.z);
+
+  for (let i = 0; i < 14; i++) {
+    const angle = 0.39 * i + 0.4;
+    const radius = 0.91 + random() * 0.05;
+    const x = Math.cos(angle) * island.x * radius;
+    const z = Math.sin(angle) * island.z * radius;
+    oval(world, i % 2 ? 0x6e7c73 : 0x92948a, x, 0.04, z, 0.28 + random() * 0.22, 0.14 + random() * 0.17, 0.21 + random() * 0.18);
+  }
+
+  const ripples = makePond(world);
+
+  for (let i = 0; i < 11; i++) {
+    const z = 4.7 - i * 0.43;
+    const x = -1.25 + i * 0.21 + Math.sin(i * 0.65) * 0.24;
+    const stone = oval(world, i % 2 ? 0xb4ac8d : 0x9fa197, x, 0.022, z, 0.40 + random() * 0.24, 0.047, 0.19 + random() * 0.11);
+    stone.rotation.y = (random() - 0.5) * 1.15;
+  }
+
+  const trees = [
+    [-6.0, -3.35, 1.06, [0x4f7772, 0x628c80, 0x8da68a], true],
+    [-4.7, -4.65, 1.48, [0x3f656b, 0x59817a, 0x7c9c85], true],
+    [-2.35, -4.8, 1.58, [0x68848a, 0x7b9697, 0xa0aca0]],
+    [-0.1, -5.2, 1.10, [0x4b7273, 0x658d80, 0x8fa68b], true],
+    [2.3, -4.95, 1.24, [0x6d8c79, 0x88a08b, 0xa3b398]],
+    [4.85, -3.7, 1.55, [0x817c94, 0xa092a0, 0xb9a3a4]],
+    [6.6, -2.2, 1.08, [0x4e7472, 0x64877a, 0x89a38b], true],
+    [-6.2, 2.15, 0.92, [0x5e8a84, 0x83a199, 0xa1b2a0]],
+    [6.55, 2.0, 0.89, [0x527f77, 0x75a093, 0x94af98]],
+  ];
+  for (const tree of trees) makeTree(world, ...tree);
+
+  const bench = group(world, 4.65, 0, 1.5);
+  bench.rotation.y = -0.41;
+  shadow(bench, 0, 0, 1.09, 0.66);
+  for (const x of [-0.62, 0.62]) {
+    mesh(bench, box, 0x6d5551, x, 0.20, 0.10, 0.15, 0.4, 0.43);
+    mesh(bench, box, 0x6d5551, x, 0.52, -0.22, 0.13, 1.03, 0.13);
+  }
+  for (const z of [-0.13, 0.075, 0.28]) mesh(bench, box, 0xb98a6d, 0, 0.43, z, 1.65, 0.107, 0.192);
+  for (const y of [0.72, 0.93]) mesh(bench, box, 0xb98a6d, 0, y, -0.22, 1.65, 0.16, 0.095);
+
+  makeLantern(world, -2.18, 2.68, 0.88);
+  makeLantern(world, 3.08, -2.70, 0.92);
+
+  const grass = group(world, 0, 0, 0);
+  for (let i = 0; i < 46; i++) {
+    const x = (random() * 2 - 1) * 8.1;
+    const z = (random() * 2 - 1) * 5.9;
+    if ((x / 8.1) ** 2 + (z / 6) ** 2 > 1 || Math.abs(x) < 1.0 ||
+      ((x - pond.x) / 2.8) ** 2 + ((z - pond.z) / 2.12) ** 2 < 1 ||
+      Math.hypot(x - flowerPosition.x, z - flowerPosition.z) < 1.25) continue;
+    const patch = group(grass, x, 0, z);
+    patch.rotation.y = random() * Math.PI;
+    for (let j = -1; j <= 1; j++) {
+      const blade = oval(patch, i % 2 ? 0x8eaa80 : 0x486f62, j * 0.085, 0.08, 0, 0.039, 0.15 - Math.abs(j) * 0.031, 0.035);
+      blade.rotation.z = -j * 0.44;
+    }
+  }
+
+  for (const [x, z] of [[-5.65, 2.55], [4.14, -2.89], [5.50, 2.73], [-3.64, -3.43]]) {
+    for (let i = 0; i < 3; i++) {
+      const size = 0.12 + i * 0.044;
+      const px = x + i * 0.21;
+      const pz = z + Math.sin(i * 2.2) * 0.17;
+      oval(world, 0xe6ceb2, px, size * 0.57, pz, size * 0.25, size * 0.67, size * 0.25);
+      oval(world, i % 2 ? 0xd89093 : 0xdbad83, px, size * 1.13, pz, size * 0.82, size * 0.48, size * 0.77);
+    }
+  }
+  return ripples;
+}
+
+export function makeFlower(world) {
+  const plant = group(world, flowerPosition.x, 0, flowerPosition.z);
+  mesh(plant, disk, 0x597b62, 0, 0.008, 0, 1.04, 1, 0.82);
+  oval(plant, 0x80695c, 0, 0.021, 0, 0.72, 0.10, 0.55);
+  for (let i = 0; i < 9; i++) {
+    const angle = i * Math.PI * 2 / 9;
+    const pebble = oval(plant, i % 2 ? 0xb1b39c : 0x939b8b, Math.cos(angle) * 0.81, 0.041, Math.sin(angle) * 0.64, 0.155, 0.072, 0.122);
+    pebble.rotation.y = -angle;
+  }
+
+  const stalk = group(plant, 0, 0.09, 0);
+  mesh(stalk, stem, 0x477c61, 0, 0.46, 0, 0.062, 0.92, 0.062);
+  oval(stalk, 0x6eaa77, -0.20, 0.29, 0, 0.25, 0.082, 0.12).rotation.z = -0.42;
+  oval(stalk, 0x9db982, 0.17, 0.49, 0.03, 0.22, 0.080, 0.115).rotation.z = 0.49;
+  const bud = oval(stalk, 0xe8a18a, 0, 0.94, 0, 0.20, 0.28, 0.19);
+  oval(bud, 0xffc8a7, 0, 0.56, 0.15, 0.64, 0.43, 0.65);
+
+  const bloom = group(stalk, 0, 1.0, 0);
+  bloom.rotation.x = 0.28;
+  const petals = new THREE.MeshStandardMaterial({ color: 0xffcd9b, emissive: 0xff9858, emissiveIntensity: 0.55, roughness: 0.55 });
+  for (let i = 0; i < 8; i++) {
+    const angle = i * Math.PI / 4;
+    const radial = group(bloom, 0, 0, 0);
+    radial.rotation.y = angle;
+    oval(radial, petals, 0.27, 0.07, 0, 0.28, 0.10, 0.13).rotation.z = 0.3;
+  }
+  oval(bloom, new THREE.MeshBasicMaterial({ color: 0xffedb0 }), 0, 0.11, 0, 0.21, 0.105, 0.21);
+  bloom.visible = false;
+
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: radialTexture("255,180,93", 0.65, 0.32),
+    blending: THREE.AdditiveBlending, transparent: true, depthWrite: false,
+  }));
+  glow.position.y = 1.14;
+  glow.scale.set(3.05, 3.05, 1);
+  glow.visible = false;
+  plant.add(glow);
+  const light = new THREE.PointLight(0xffbb72, 0, 4.7, 2);
+  light.position.y = 0.9;
+  plant.add(light);
+  return { plant, stalk, bud, bloom, glow, light };
+}
+
+export function makePlayer(world) {
+  const root = group(world, 0, 0, 0);
+  const model = group(root, 0, 0, 0);
+  shadow(root, 0, 0, 0.68, 0.49);
+  const boots = [-0.17, 0.17].map(x => oval(model, 0x785750, x, 0.16, 0.045, 0.15, 0.16, 0.22));
+  oval(model, 0x63928a, 0, 0.42, 0, 0.31, 0.31, 0.24);
+  oval(model, 0xf6cd9e, 0, 0.75, 0.027, 0.32, 0.30, 0.29);
+  oval(model, 0x523c42, -0.102, 0.75, 0.292, 0.038, 0.052, 0.023);
+  oval(model, 0x523c42, 0.102, 0.75, 0.292, 0.038, 0.052, 0.023);
+  oval(model, 0xd28e82, 0, 0.663, 0.307, 0.033, 0.014, 0.012);
+  for (const side of [-1, 1]) {
+    oval(model, 0xeaa68b, side * 0.166, 0.685, 0.260, 0.053, 0.029, 0.015);
+    const arm = oval(model, 0xe6ac76, side * 0.30, 0.444, 0.02, 0.087, 0.15, 0.095);
+    arm.rotation.z = side * 0.26;
+  }
+  oval(model, 0xa76856, 0, 0.95, -0.022, 0.38, 0.18, 0.36);
+  oval(model, 0xd59066, 0, 1.04, -0.045, 0.32, 0.23, 0.29);
+  oval(model, 0x96a97e, 0.07, 1.28, -0.037, 0.16, 0.052, 0.065).rotation.z = 0.51;
+  oval(model, 0x557967, 0, 0.45, -0.206, 0.20, 0.205, 0.125);
+
+  const can = group(model, 0.11, 0.51, 0.33);
+  oval(can, 0x78b4b5, 0, 0, 0, 0.18, 0.145, 0.15);
+  mesh(can, new THREE.TorusGeometry(0.092, 0.022, 6, 14), 0x527d83, 0, 0.044, -0.15, 1, 1, 1).rotation.y = Math.PI / 2;
+  mesh(can, stem, 0x78b4b5, 0, 0.045, 0.20, 0.044, 0.22, 0.044).rotation.x = Math.PI * 0.39;
+  oval(can, 0xd1c6a2, 0, 0.087, 0.302, 0.075, 0.052, 0.041);
+  can.visible = false;
+  return { root, model, boots, can };
+}
+
+export function makeSparks(world) {
+  const glow = radialTexture("255,220,128", 1, 0.44);
+  return Array.from({ length: 24 }, () => {
+    const mote = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    }));
+    const angle = random() * Math.PI * 2;
+    const radius = 0.35 + random() * 0.60;
+    const height = 0.24 + random() * 2.8;
+    const size = 0.09 + random() * 0.20;
+    mote.scale.set(size, size, 1);
+    world.add(mote);
+    return { mote, angle, radius, height };
+  });
+}
