@@ -13,10 +13,14 @@
         <span class="title-mark" aria-hidden="true">✦</span>
         <h1>Lantern<br>Garden</h1>
       </header>
+      <button id="sky" aria-label="Night sky" aria-pressed="false">☾</button>
       <div id="targets"></div>
       <div class="guide">
         <p id="hint" role="status"><strong id="speaker" hidden>Moth</strong><span id="message">Tap the ground to walk.</span></p>
-        <button id="action" type="button" hidden></button>
+        <div class="actions">
+          <button id="action" type="button" hidden></button>
+          <button id="move" hidden>Move lantern</button>
+        </div>
         <p id="save-notice" role="status" hidden>This browser couldn’t save your garden.</p>
       </div>
     </main>

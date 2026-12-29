@@ -296,7 +296,7 @@ export function makeFlower(world) {
   const light = new THREE.PointLight(0xffbb72, 0, 4.7, 2);
   light.position.y = 0.9;
   plant.add(light);
-  return { plant, stalk, bud, bloom, glow, light };
+  return { plant, stalk, bud, bloom, glow, light, petals };
 }
 
 export function makeMoth(world, { x, z }) {
@@ -395,4 +395,56 @@ export function makeSparks(world) {
     world.add(mote);
     return { mote, angle, radius, height };
   });
+}
+
+export function makePip(world, spot) {
+  const frog = group(world, spot.x, 0, spot.z);
+  shadow(frog, 0, 0, 0.78, 0.52);
+  oval(frog, 0x78b788, 0, 0.31, 0, 0.39, 0.34, 0.29);
+  oval(frog, 0xffe5ae, 0, 0.30, 0.16, 0.31, 0.25, 0.18);
+  oval(frog, 0x8cc888, 0, 0.62, 0, 0.49, 0.32, 0.35);
+  for (const side of [-1, 1]) {
+    oval(frog, 0x76ac75, side * 0.31, 0.12, 0.11, 0.2, 0.12, 0.24);
+    oval(frog, 0x94cc83, side * 0.26, 0.83, 0.07, 0.19, 0.21, 0.18);
+    oval(frog, 0x302842, side * 0.25, 0.88, 0.21, 0.083, 0.11, 0.068);
+    oval(frog, 0xfff5dc, side * 0.25 - 0.018, 0.93, 0.264, 0.026, 0.028, 0.025);
+    oval(frog, 0xff9b88, side * 0.27, 0.66, 0.295, 0.075, 0.04, 0.025);
+  }
+  oval(frog, 0x584140, 0, 0.63, 0.345, 0.067, 0.024, 0.017);
+  return frog;
+}
+
+export function makeFirefly(world, spot) {
+  const bug = group(world, spot.x, 0.8, spot.z);
+  const gold = new THREE.MeshBasicMaterial({ color: 0xffef85 });
+  oval(bug, gold, 0, 0, 0, 0.14, 0.18, 0.14);
+  oval(bug, 0x663e44, 0, 0.15, 0, 0.125, 0.11, 0.1);
+  for (const side of [-1, 1]) {
+    oval(bug, 0xffecc8, side * 0.17, 0.11, 0, 0.16, 0.074, 0.06).rotation.z = side * 0.55;
+  }
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: radialTexture("255,198,62", 0.75, 0.37),
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  }));
+  halo.scale.set(1.65, 1.65, 1);
+  bug.add(halo);
+  return bug;
+}
+
+export function makePicnic(world) {
+  const picnic = group(world, 0, 0, 0);
+  const checks = [0xd86870, 0xffaaa0, 0xffe7bf];
+  for (let row = 0; row < 5; row++) {
+    for (let col = 0; col < 7; col++) {
+      mesh(picnic, box, checks[row % 2 + col % 2], (col - 3) * 0.23, 0.09, (row - 2) * 0.23, 0.231, 0.025, 0.231);
+    }
+  }
+  oval(picnic, 0xffefd9, 0.32, 0.12, 0.1, 0.29, 0.05, 0.27);
+  for (const x of [0.23, 0.42]) {
+    oval(picnic, 0xff635d, x, 0.23, 0.1, 0.105, 0.12, 0.11);
+    oval(picnic, 0x74ac59, x, 0.35, 0.1, 0.09, 0.028, 0.05);
+  }
+  mesh(picnic, stem, 0xc5854f, -0.31, 0.28, -0.06, 0.3, 0.32, 0.3);
+  mesh(picnic, new THREE.TorusGeometry(0.2, 0.035, 8, 20), 0xf4b974, -0.31, 0.45, -0.06, 1, 1, 1);
+  return picnic;
 }
