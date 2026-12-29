@@ -135,8 +135,8 @@ button:focus-visible {
   padding: 7px;
   background: #fff1d7;
 }
-#targets, #routes, #options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-#routes, #options { margin-top: 10px; }
+#targets, #routes, #options, #audio:not([hidden]) { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+#routes, #options, #audio { margin-top: 10px; }
 #targets button:not([hidden]):only-child, #close { grid-column: 1 / -1; }
 #menu #routes button { background: #40605a; color: inherit; }
 #menu #close { background: #ffce8c; }
@@ -196,3 +196,6 @@ button:focus-visible {
   font-size: 18px;
   letter-spacing: 3px;
 }
+
+#menu #audio button { background: #40605a; color: inherit; }
+#menu #audio button[aria-pressed="false"] { background: #162e30; }

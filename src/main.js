@@ -1,3 +1,4 @@
+import { makeAudio } from "./audio.js";
 import { makeFriends } from "./friends.js";
 import { makeBackpack } from "./backpack.js";
 import { bindControls, slide } from "./controls.js";
@@ -43,6 +44,7 @@ function startGame() {
   const landscape = makeIsland(scene);
   const house = makeCottage(scene);
   const room = makeRoom();
+  const play = makeAudio(saveNotice);
   let inside = false;
   let selected = null;
   const flowers = [makeFlower(scene), makeFlower(scene)];
@@ -154,7 +156,7 @@ function startGame() {
   quest.picnic ??= readPicnic();
   const picnic = quest.picnic;
   if (picnic.mat && !canSetMat(picnic.mat)) picnic.mat = null;
-  const friends = makeFriends(moth, pip, pack, saveNotice);
+  const friends = makeFriends(moth, pip, pack, saveNotice, play);
   let flower = flowers[0];
   let flowerPosition = flower.plant.position;
   let viewportWidth = 0;
@@ -222,6 +224,7 @@ function startGame() {
     createTarget("pip", "Talk to Pip", "✦", new THREE.Vector3(pipSpot.x, 0, pipSpot.z), 1.28, ["invite", "thanks"], talkToPip),
     ...fireflySpots.map(({ x, z }, i) => createTarget("bug", "Firefly", "✧", new THREE.Vector3(x, 0, z), 1.25, ["hunt"], () => {
       picnic.found[i] = true;
+      play("pickup");
       advance(picnic.found.every(Boolean) ? "sow" : "hunt");
     }, i)),
     createTarget("sow", "Plant star seed", "✧", flowers[1].plant.position, 0.45, ["sow"], () => advance("drink")),
@@ -229,6 +232,7 @@ function startGame() {
     createTarget("moth", "Talk to Moth", "✦", mothPosition, 1.55, ["meet", "reward"], talkToMoth),
     createTarget("seed", "Pick up seed", "✧", seedPosition, 0.82, ["seed"], () => {
       updateQuest({ stage: "plant" });
+      play("pickup");
     }),
     ...plantingSpots.map(spot => createTarget("plot", spot.label, "✧", new THREE.Vector3(spot.x, 0, spot.z), 0.45, ["plant"], () => {
       updateQuest({ stage: "water", plot: spot.id });
@@ -329,6 +333,7 @@ function startGame() {
     stopWalking();
     face(flowerPosition);
     wateringSince = time;
+    play("water");
   }
 
   function friendly(target) {
@@ -354,6 +359,7 @@ function startGame() {
     stopWalking();
     menu.close();
     inside = next;
+    play("wood");
     selected = null;
     canvas.parentElement.classList.toggle("inside", inside);
     menu.classList.toggle("inside", inside);
@@ -408,6 +414,7 @@ function startGame() {
       const padIndex = room.pads.findIndex(pad => pad.visible && pad.position.distanceTo(tapped) < 0.72);
       if (padIndex >= 0) {
         room.state.layout[selected] = padIndex;
+        play("wood");
         saveNotice.hidden = room.save();
         selectFurniture(null);
       }
@@ -621,6 +628,7 @@ function startGame() {
         const spot = { x: tapped.x, z: tapped.z };
         if (placing === "mat") picnic.mat = spot;
         else quest.lantern = spot;
+        play("wood");
         placing = false;
         markDestination(tapped);
         updateQuest({});
@@ -742,6 +750,7 @@ function startGame() {
     if (discovery) {
       if (!room.unlock(pack.count)) saveNotice.hidden = false;
       showPlace(discovery);
+      play("pickup");
     }
     if (!dialogue && !menu.open && !placing && wateringSince === null) {
       for (const target of targets) {

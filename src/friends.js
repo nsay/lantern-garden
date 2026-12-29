@@ -34,7 +34,7 @@ function blossom(parent, x, y, color) {
   return flower;
 }
 
-export function makeFriends(moth, pip, pack, saveNotice) {
+export function makeFriends(moth, pip, pack, saveNotice, play) {
   const flowers = {
     moth: blossom(moth, -0.25, 0.48, 0xff749c),
     pip: blossom(pip, 0.45, 1.03, 0xffab36),
@@ -72,6 +72,7 @@ export function makeFriends(moth, pip, pack, saveNotice) {
     }
     return say(story.requests[i], "Show " + treasures[i].name, () => {
       seen.push(treasures[i].name);
+      play("pickup");
       try {
         localStorage.setItem(key, JSON.stringify(shared));
       } catch {
