@@ -1,0 +1,81 @@
+# Lantern Garden
+
+Lantern Garden is a cozy 3D island game for iPhone Safari and desktop browsers. A sleepy moth keeps bumping into the doorstep. Grow a glowflower by the pond, choose where to hang your first lantern, and see who comes to visit.
+
+The game is built with Three.js, JavaScript, and Vite. It runs in the browser and saves progress on the device.
+
+## Play your first session
+
+Start in Lantern Meadow and tap Moth by the pond. Follow the clues to find a seed, choose a planting spot, and water the flower. Return to Moth for your lantern. Once you place it, look for Pip the frog.
+
+You can wander off at any time. Explore Whispering Woods, cross Moonbeam Creek by bridge or stepping stones, and visit your cottage on Hearth Hill. Collect three of a kind to earn furniture. After Pip’s picnic, show your finds to both friends to earn hearts.
+
+| Action | How to play |
+| --- | --- |
+| Walk | Drag anywhere in the garden and release to stop, or tap the ground to walk to a spot. On desktop, use WASD or the arrow keys. |
+| Interact | Tap a character, flower, or the cottage. Walk up to a collectible to pick it up. |
+| Check your backpack | Tap a stack to see its colors. Faded items marked **To find** are still out on the island. |
+| Find a friend | Open **Friends** to see hearts and available conversations. |
+| Get a clue | Open **Quests** for the current task and collection rewards. |
+| Get your bearings | Open **Map** for your position, friend portraits, and landmarks. On desktop, Escape opens the map or closes a menu. |
+| Decorate | Inside the cottage, tap furniture and then a glowing spot. Tap the rug to change colors or the green mat to leave. |
+| Adjust the game | Open **Settings** for sound, day or night lighting outdoors, and available decorating options. |
+
+## Run on a computer
+
+Install [Git](https://git-scm.com/downloads) and [Node.js 24 LTS](https://nodejs.org/) with npm. Use a recent browser with WebGL 2 support.
+
+From a terminal, clone the repository and start the game.
+
+```sh
+git clone https://github.com/nsay/lantern-garden.git
+cd lantern-garden
+npm ci
+npm run dev
+```
+
+Open the **Local** URL printed by Vite, usually `http://localhost:5173/`. Keep the terminal running while you play. Press Ctrl+C to stop it.
+
+If you already have the project open, run the npm commands from the folder containing `package.json`. On later visits, `npm run dev` is enough unless dependencies have changed.
+
+## Play on an iPhone over Wi-Fi
+
+1. Connect the computer running the game and the iPhone to the same trusted Wi-Fi network.
+2. From the project folder on that computer, start Vite with the following command.
+
+   ```sh
+   npm run dev -- --host 0.0.0.0
+   ```
+
+3. In Safari, open Vite’s **Network** URL, including the port. It will look like `http://192.168.1.25:5173/`. Use the address printed on your computer. On the phone, `localhost` refers to the phone itself.
+4. Tap the garden to start audio. If the page times out, check that the computer’s firewall allows local connections and that the Wi-Fi network allows devices to reach each other.
+
+When developing in a cloud workspace, use its hosted playtest URL on the phone. The Wi-Fi instructions apply to a server running on your own computer.
+
+## Saves and playtesting
+
+The game stores quests, inventory, friendships, cottage layout, and audio preferences in browser local storage. Refreshing resumes the saved garden. Use the same device, browser profile, and site address to return to it. A different hostname, port, or protocol has separate storage.
+
+For a fresh playtest, open the game in a new private browsing session. Close all private tabs when finished to end that session. Clearing site data in your regular browser erases its local garden.
+
+## Build and preview
+
+```sh
+npm run build
+npm run preview
+```
+
+Open the URL Vite prints, usually `http://localhost:4173/`. Preview serves the latest build, so rebuild after edits. To publish, serve the contents of `dist/` at the root of a static website, including `assets/` and `audio/`. Updating the GitHub repository and publishing the private playtest site are separate steps.
+
+## Project guides
+
+- [Game design](GAME_DESIGN.md) covers the player experience, island, progression, and design decisions.
+- [Roadmap](ROADMAP.md) tracks completed work and the proposed phases, starting with character customization.
+
+| Files | Purpose |
+| --- | --- |
+| [index.html](index.html), [style.css](src/style.css) | Game screen, icons, menus, and mobile layouts |
+| [main.js](src/main.js), [controls.js](src/controls.js), [walking.js](src/walking.js) | Game loop, camera, interactions, movement, and paths |
+| [garden.js](src/garden.js), [island.js](src/island.js), [map.js](src/map.js) | 3D scenery, shared world coordinates, and illustrated map |
+| [quest.js](src/quest.js), [friends.js](src/friends.js), [backpack.js](src/backpack.js) | Story, conversations, and collections |
+| [cottage.js](src/cottage.js), [audio.js](src/audio.js) | Cottage, furniture, music, and effects |
