@@ -140,13 +140,25 @@ function startGame() {
       const name = id === "moth" ? "Moth" : "Pip";
       const canTalk = !inside && available(target);
       const row = document.createElement(canTalk ? "button" : "div");
+      const portrait = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      const face = document.createElementNS(portrait.namespaceURI, "use");
+      face.setAttribute("href", "#" + id + "-face");
+      portrait.setAttribute("aria-hidden", "true");
+      portrait.append(face);
       const hearts = document.createElement("span");
       hearts.className = "hearts";
       hearts.textContent = friends.hearts(id);
       hearts.setAttribute("aria-hidden", "true");
       row.setAttribute("aria-description", hearts.textContent.split("♥").length - 1 + " of 3 hearts");
-      row.append(hearts, canTalk ? "Talk to " + name : name);
-      if (canTalk) row.onclick = () => target.button.click();
+      row.append(portrait, name, hearts);
+      if (canTalk) {
+        const talk = document.createElement("span");
+        talk.className = "talk";
+        talk.textContent = "Talk";
+        row.append(talk);
+        row.setAttribute("aria-label", "Talk to " + name);
+        row.onclick = () => target.button.click();
+      }
       list.append(row);
     }
   }
@@ -162,7 +174,9 @@ function startGame() {
     updateGuide();
     for (const section of menu.querySelectorAll("section")) section.hidden = section.id !== panel;
     const shortcut = shortcuts.querySelector('[data-panel="' + panel + '"]');
-    document.querySelector("#panel-title").textContent = shortcut.textContent.trim();
+    const title = document.querySelector("#panel-title");
+    title.textContent = shortcut.textContent.trim();
+    title.toggleAttribute("autofocus", panel === "friends");
     if (panel === "friends") showFriends();
     if (panel === "map") drawMap(inside ? doorway : player.root.position, pip.visible);
     menu.showModal();

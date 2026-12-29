@@ -11,6 +11,35 @@
       <canvas id="garden" aria-label="A 3D garden at twilight"></canvas>
       <div id="lesson" hidden><span aria-hidden="true">☝</span>Drag to walk · Tap to explore</div>
       <div id="place" role="status"></div>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+          <symbol id="moth-face" viewBox="0 0 80 80">
+            <g stroke="#58384c" stroke-width="3" stroke-linejoin="round">
+              <path fill="#ce9eda" d="M40 44C3 -7 -6 34 13 47C0 64 24 74 40 55C56 74 80 64 67 47C86 34 77 -7 40 44Z"/>
+              <path fill="#f7bcce" d="M10 44Q20 45 30 52M70 44Q60 45 50 52"/>
+              <path fill="#b87798" d="M30 46C21 81 59 81 50 46Z"/>
+              <path d="M35 27L28 11M45 27L52 11" fill="none"/>
+              <circle cx="28" cy="11" r="4" fill="#ffbc81"/>
+              <circle cx="52" cy="11" r="4" fill="#ffbc81"/>
+              <ellipse cx="40" cy="38" rx="21" ry="19" fill="#ffe2c6"/>
+            </g>
+            <g fill="#ffdcaa"><circle cx="13" cy="33" r="4"/><circle cx="67" cy="33" r="4"/></g>
+            <g fill="#ee979b"><ellipse cx="28" cy="44" rx="4" ry="2.6"/><ellipse cx="52" cy="44" rx="4" ry="2.6"/></g>
+            <g fill="#482b40"><ellipse cx="33" cy="38" rx="2.6" ry="3.6"/><ellipse cx="47" cy="38" rx="2.6" ry="3.6"/></g>
+          </symbol>
+          <symbol id="pip-face" viewBox="0 0 80 80">
+            <g stroke="#304a40" stroke-width="3" fill="#93d28a">
+              <ellipse cx="40" cy="56" rx="24" ry="17"/>
+              <ellipse cx="40" cy="61" rx="15" ry="10" fill="#ffe8ae" stroke="none"/>
+              <path d="M9 41Q9 34 14 29C8 9 32 3 37 20H43C48 3 72 9 66 29Q71 34 71 41C71 66 9 66 9 41Z"/>
+            </g>
+            <g fill="#34293d"><ellipse cx="25" cy="25" rx="6" ry="8"/><ellipse cx="55" cy="25" rx="6" ry="8"/></g>
+            <g fill="white"><circle cx="23" cy="22" r="2.3"/><circle cx="53" cy="22" r="2.3"/></g>
+            <g fill="#ff9992"><ellipse cx="22" cy="42" rx="6" ry="3.5"/><ellipse cx="58" cy="42" rx="6" ry="3.5"/></g>
+            <path d="M35 43Q40 48 45 43" fill="none" stroke="#47383a" stroke-width="3" stroke-linecap="round"/>
+          </symbol>
+        </defs>
+      </svg>
       <nav id="shortcuts" aria-label="Garden menu">
         <button data-panel="pack" aria-haspopup="dialog">
           <svg viewBox="0 0 40 40" aria-hidden="true">
@@ -23,10 +52,9 @@
           </svg>Backpack
         </button>
         <button data-panel="friends" aria-haspopup="dialog">
-          <svg viewBox="0 0 40 40" aria-hidden="true">
-            <path d="M20 35C-12 16 13 -2 20 12C28 -2 52 16 20 35Z" fill="#f37a85"/>
-            <path d="M10 16Q10 12 14 12" stroke="white" fill="none" stroke-width="3"/>
-            <path d="M31 19L34 25L39 27L34 29L31 35L29 29L23 27L29 25Z" fill="#ffda6e"/>
+          <svg viewBox="0 0 80 64" aria-hidden="true">
+            <use href="#moth-face" width="58" height="58" x="-6"/>
+            <use href="#pip-face" width="49" height="49" x="34" y="13"/>
           </svg>Friends
         </button>
         <button data-panel="quests" aria-haspopup="dialog">
@@ -54,7 +82,7 @@
         </button>
       </nav>
       <dialog id="menu" aria-labelledby="panel-title">
-        <h2 id="panel-title"></h2>
+        <h2 id="panel-title" tabindex="-1"></h2>
         <section id="pack" hidden>
           <p id="pack-count"></p>
           <svg width="0" height="0" style="position:absolute" aria-hidden="true">
