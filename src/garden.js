@@ -608,3 +608,5 @@ export function makeIsland(world) {
   }
   return { acorns, animate };
 }
+
+export { group, mesh, oval, box, stem, shadow };

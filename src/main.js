@@ -3,7 +3,8 @@ import * as THREE from "three";
 import "@fontsource-variable/dm-sans/wght.css";
 import "@fontsource-variable/fraunces/wght.css";
 import "./style.css";
-import { areaAt, destinations, elevation, treasures } from "./island.js";
+import { makeCottage, makeRoom, roomWalkable } from "./cottage.js";
+import { doorway, areaAt, destinations, elevation, treasures } from "./island.js";
 import { makeIsland, makeFirefly, makePip, makePicnic, makeFlower, makeGarden, makeGiftLantern, makeMoth, makePlantingSpot, makePlayer, makeSeed, makeSparks } from "./garden.js";
 import { readPicnic, pipSpot, fireflySpots, petalColors, loadQuest, mothSpot, plantingSpots, saveQuest, seedSpot } from "./quest.js";
 import { canWalk, findRoute } from "./walking.js";
@@ -38,6 +39,10 @@ function startGame() {
 
   const ripples = makeGarden(scene);
   const landscape = makeIsland(scene);
+  const house = makeCottage(scene);
+  const room = makeRoom();
+  let inside = false;
+  let selected = null;
   const flowers = [makeFlower(scene), makeFlower(scene)];
   const pip = makePip(scene, pipSpot);
   const bugs = fireflySpots.map(spot => makeFirefly(scene, spot));
@@ -76,6 +81,10 @@ function startGame() {
   const projectedTarget = new THREE.Vector3();
   const area = document.querySelector("#area");
   const routes = document.querySelector("#routes");
+  const enter = document.querySelector("#enter");
+  const leave = document.querySelector("#leave");
+  const theme = document.querySelector("#theme");
+  const closeMenu = document.querySelector("#close");
   const quest = loadQuest();
   const collected = new Set();
   try {
@@ -122,7 +131,7 @@ function startGame() {
       menu.close();
       return;
     }
-    if (placing || dialogue || wateringSince !== null) return;
+    if (placing || dialogue || selected !== null || wateringSince !== null) return;
     finishLesson();
     stopWalking();
     updateGuide();
@@ -182,7 +191,7 @@ function startGame() {
     viewportHeight = canvas.clientHeight;
     if (!viewportWidth || !viewportHeight) return;
     const aspect = viewportWidth / viewportHeight;
-    const halfHeight = Math.max(3.45, 4.38 / aspect);
+    const halfHeight = inside ? Math.max(4.02, 4.7 / aspect) : Math.max(3.45, 4.38 / aspect);
     camera.left = -halfHeight * aspect;
     camera.right = halfHeight * aspect;
     camera.top = halfHeight;
@@ -329,7 +338,96 @@ function startGame() {
     return target.stages.includes(currentStep()) && !(target.kind === "bug" && picnic.found[target.index]);
   }
 
+  function roomHint(text) {
+    clearTimeout(hintTimer);
+    speaker.hidden = true;
+    hint.hidden = false;
+    message.textContent = text;
+    action.hidden = selected === null;
+    action.textContent = "Cancel";
+    if (selected === null) hintTimer = setTimeout(() => { hint.hidden = true; }, 4200);
+  }
+
+  function switchRoom(next) {
+    stopWalking();
+    menu.close();
+    inside = next;
+    selected = null;
+    canvas.parentElement.classList.toggle("inside", inside);
+    menu.classList.toggle("inside", inside);
+    closeMenu.textContent = inside ? "Back to room" : "Back to garden";
+    enter.hidden = inside;
+    leave.hidden = theme.hidden = !inside;
+    const world = inside ? room.scene : scene;
+    world.add(player.root, marker);
+    if (inside) {
+      canvas.setAttribute("aria-label", "My cottage");
+      player.root.position.set(0, 0, 1.94);
+      area.textContent = "My cottage";
+      goal.textContent = "Tap furniture to move it. Tap the rug for new colors.";
+      roomHint("Tap furniture to move it, or tap the rug to change colors.");
+    } else {
+      canvas.setAttribute("aria-label", "A 3D garden at twilight");
+      player.root.position.set(doorway.x, elevation(doorway.x), 1.25);
+      lastHint = null;
+      updateGuide();
+    }
+    player.model.rotation.y = 0;
+    showPlace(inside ? "My cottage" : "Hearth Hill");
+    resize();
+    updateCamera(0);
+  }
+
+  function visitCottage() {
+    menu.close();
+    walkTo(new THREE.Vector3(doorway.x, 0, doorway.z + 0.72), () => switchRoom(true));
+    traveling = destinations[3];
+  }
+  enter.onclick = visitCottage;
+  leave.onclick = () => switchRoom(false);
+
+  function changeColors() {
+    menu.close();
+    room.state.theme = (room.state.theme + 1) % room.palettes.length;
+    room.refresh(null);
+    saveNotice.hidden = room.save();
+  }
+  theme.onclick = changeColors;
+
+  function selectFurniture(index) {
+    stopWalking();
+    selected = index;
+    room.refresh(selected);
+    roomHint(selected === null ? "Tap the green mat to go outside." : "Tap a golden spot.");
+  }
+
+  function tapRoom() {
+    if (selected !== null) {
+      const padIndex = room.pads.findIndex(pad => pad.visible && pad.position.distanceTo(tapped) < 0.72);
+      if (padIndex >= 0) {
+        room.state.layout[selected] = padIndex;
+        saveNotice.hidden = room.save();
+        selectFurniture(null);
+      }
+      return;
+    }
+    if (Math.abs(tapped.x) < 1 && tapped.z > 2.55 && tapped.z < 3.65) {
+      switchRoom(false);
+      return;
+    }
+    const hit = raycaster.intersectObjects(room.items, true)[0];
+    if (hit) {
+      const index = room.items.findIndex(item => item.getObjectById(hit.object.id));
+      if (index >= 0) selectFurniture(index);
+    } else if (Math.hypot(tapped.x, tapped.z - 0.25) < 1.06) {
+      changeColors();
+    } else if (roomWalkable(tapped.x, tapped.z)) {
+      walkTo(tapped);
+    }
+  }
+
   function updateGuide() {
+    if (inside) return;
     const step = currentStep();
     const nextRegion = areaAt(player.root.position.x);
     if (nextRegion !== region) {
@@ -370,7 +468,7 @@ function startGame() {
         text = collected.size === 3 ? "You found all three acorns!" : "Find the glowing acorns · " + collected.size + " / 3";
       }
       if (!traveling && region === destinations[2]) text = "Try the stepping stones downstream.";
-      if (!traveling && region === destinations[3]) text = "A hilltop spot for a little cottage.";
+      if (!traveling && region === destinations[3]) text = "Tap your cottage to go inside.";
     } else if (dialogue) {
       text = dialogue.text;
       buttonText = dialogue.button;
@@ -404,7 +502,7 @@ function startGame() {
   function walkTo(destination, onArrival = null) {
     const start = player.root.position.clone();
     start.y = 0;
-    const path = findRoute(start, destination);
+    const path = inside ? [destination.clone()] : findRoute(start, destination);
     if (!path.length) return;
     traveling = null;
     waypoints = path;
@@ -445,7 +543,7 @@ function startGame() {
 
   const readMovement = bindControls(canvas, {
     tap: handleTap,
-    blocked: () => Boolean(dialogue || placing || menu.open || wateringSince !== null),
+    blocked: () => Boolean(selected !== null || dialogue || placing || menu.open || wateringSince !== null),
     interrupt() {
       finishLesson();
       stopWalking();
@@ -461,7 +559,7 @@ function startGame() {
     raycaster.setFromCamera(cursor, camera);
     ground.constant = 0;
     if (!raycaster.ray.intersectPlane(ground, tapped)) return;
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; !inside && i < 4; i++) {
       ground.constant = -elevation(tapped.x);
       raycaster.ray.intersectPlane(ground, tapped);
     }
@@ -474,8 +572,14 @@ function startGame() {
         (projected.y - cursor.y) * rect.height / 2);
     }
     const gardener = distanceToObject(player.root.position, 0.65);
+    if (inside && (selected !== null || (Math.abs(tapped.x) < 1 && tapped.z > 2.55))) return tapRoom();
     if (!placing && gardener < 19) {
       openMenu();
+      return;
+    }
+    if (inside) return tapRoom();
+    if (!placing && raycaster.intersectObject(house, true).length) {
+      visitCottage();
       return;
     }
     if (!placing && region === destinations[1]) {
@@ -549,6 +653,7 @@ function startGame() {
   move.addEventListener("click", () => beginPlacement("lantern"));
 
   action.addEventListener("click", () => {
+    if (inside) return selectFurniture(null);
     if (dialogue) {
       dialogue = null;
       if (currentStep() === "lantern") beginPlacement("lantern");
@@ -573,10 +678,10 @@ function startGame() {
     let moving = Boolean(next);
     if (input) {
       speed = THREE.MathUtils.damp(speed, input.speed, 16, delta);
-      const angle = yaw + Math.atan2(input.x, input.y);
+      const angle = (inside ? 0 : yaw) + Math.atan2(input.x, input.y);
       const position = player.root.position;
       const { x, z } = position;
-      slide(position, Math.sin(angle) * speed * delta, Math.cos(angle) * speed * delta);
+      slide(position, Math.sin(angle) * speed * delta, Math.cos(angle) * speed * delta, inside ? roomWalkable : canWalk);
       moving = position.x !== x || position.z !== z;
       const turn = angle - player.model.rotation.y;
       player.model.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, delta * 16);
@@ -603,6 +708,11 @@ function startGame() {
         }
       }
     }
+    if (!inside) updateOutdoorPosition();
+    animatePlayer(moving, delta);
+  }
+
+  function updateOutdoorPosition() {
     const { x, z } = player.root.position;
     player.root.position.y = elevation(x);
     if (Math.abs(x - 10) < 2 && (Math.abs(z) < 1 || Math.abs(z - 5) < 0.5)) player.root.position.y = 0.1;
@@ -625,6 +735,9 @@ function startGame() {
         }
       }
     }
+  }
+
+  function animatePlayer(moving, delta) {
     if (moving) stride += delta * (6 + speed * 2.6);
     const gait = moving && !reducedMotion.matches ? Math.sin(stride) : 0;
     player.model.rotation.x = !reducedMotion.matches && moving && speed > 4 ? 0.12 : 0;
@@ -673,6 +786,12 @@ function startGame() {
   }
 
   function updateCamera(delta) {
+    if (inside) {
+      camera.position.set(0, 12.8, 13.5);
+      camera.lookAt(0, 0.9, 0);
+      camera.updateMatrixWorld();
+      return;
+    }
     cameraTarget.copy(player.root.position);
     cameraTarget.y += 0.7;
     cameraTarget.z -= 0.65;
@@ -720,6 +839,10 @@ function startGame() {
     previous = now;
     time += delta;
     updatePlayer(delta);
+    if (inside) {
+      renderer.render(room.scene, camera);
+      return;
+    }
     updateFlower();
     updateGuide();
     updateCamera(delta);

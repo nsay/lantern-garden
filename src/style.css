@@ -166,3 +166,19 @@ button:focus-visible {
   #options { display: flex; }
   #options button { flex: 1; }
 }
+
+#home-options { display: flex; gap: 6px; }
+#home-options button { flex: 1; margin-top: 10px; background: #ffce8c; }
+#menu.inside #routes, #menu.inside #targets, #menu.inside #options button:not(#close) { display: none; }
+.game.inside { background: radial-gradient(ellipse at center, #78565e, #302837 80%); }
+
+@media (orientation: landscape) {
+  .inside .guide {
+    left: auto;
+    right: max(8px, env(safe-area-inset-right));
+    width: clamp(115px, (100vw - 106dvh) / 2 - 16px, 230px);
+    transform: none;
+  }
+  .inside #hint { padding: 10px; border-radius: 14px; }
+  .inside #place { left: max(10px, env(safe-area-inset-left)); width: 120px; transform: none; }
+}

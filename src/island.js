@@ -1,10 +1,11 @@
 export const island = { x: 23, z: 14 };
 export const creek = { x: 10, width: 3.2, stones: 5 };
+export const doorway = { x: 17.6, z: -0.75 };
 export const destinations = [
   { name: "Lantern Meadow", x: -0.95, z: 2.85 },
   { name: "Whispering Woods", x: -15, z: -1 },
   { name: "Moonbeam Creek", x: 10, z: 0 },
-  { name: "Hearth Hill", x: 17, z: 0 },
+  { name: "Hearth Hill", x: doorway.x, z: 1.25 },
 ];
 
 export function areaAt(x) {
@@ -28,7 +29,7 @@ export const trees = [
   [-9,-3], [-11,-5], [-13,-3.8], [-15,-6], [-17,-4], [-19,-2], [-20,1],
   [-18,3], [-15,4.8], [-13,3.5], [-11,6], [-9,4], [-16.9,0.7],
   [-6,-8], [-3,-9], [1,-8], [5,-8], [7,-5], [6,7], [-3,8], [-7,7],
-  [13,-6], [16,-4], [19,-4], [20,2], [15,5], [13,7],
+  [13,-6], [15,-5], [20,-4.8], [20,2], [15,5], [13,7],
 ];
 
 export const treasures = [

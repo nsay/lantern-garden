@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { island, crossing, trees } from "./island.js";
+import { island, crossing, trees, doorway } from "./island.js";
 import { pond } from "./garden.js";
 
 const obstacles = [
@@ -11,6 +11,7 @@ const obstacles = [
 ];
 
 export function canWalk(x, z) {
+  if (Math.abs(x - doorway.x) < 2.44 && z < doorway.z + 0.32 && z > doorway.z - 3.5) return false;
   return crossing(x, z) && (x / (island.x - 0.39)) ** 2 + (z / (island.z - 0.39)) ** 2 <= 1 &&
     ((x - pond.x) / (pond.width + 0.28)) ** 2 + ((z - pond.z) / (pond.depth + 0.27)) ** 2 >= 1 &&
     !obstacles.some(([ox, oz, radius]) => (x - ox) ** 2 + (z - oz) ** 2 < radius ** 2);

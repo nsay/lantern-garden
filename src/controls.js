@@ -89,13 +89,13 @@ export function bindControls(canvas, { tap, interrupt, blocked, menu }) {
   };
 }
 
-export function slide(position, dx, dz) {
+export function slide(position, dx, dz, allowed = canWalk) {
   const steps = Math.ceil(Math.hypot(dx, dz) / 0.08);
   for (let i = 0; i < steps; i++) {
     const x = position.x + dx / steps;
     const z = position.z + dz / steps;
-    if (canWalk(x, z)) position.set(x, 0, z);
-    else if (canWalk(x, position.z)) position.x = x;
-    else if (canWalk(position.x, z)) position.z = z;
+    if (allowed(x, z)) position.set(x, 0, z);
+    else if (allowed(x, position.z)) position.x = x;
+    else if (allowed(position.x, z)) position.z = z;
   }
 }
