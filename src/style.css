@@ -188,3 +188,11 @@ button:focus-visible {
 #pack-count { float: right; color: #ffce8c; }
 #collection div { padding: 9px 16px 12px; border-top: 1px solid #ffffff21; }
 #collection span { display: block; margin-top: 3px; font-size: 14px; color: #f9d69d; }
+
+#targets .hearts {
+  display: block;
+  margin: 0 0 2px;
+  color: #ab3555;
+  font-size: 18px;
+  letter-spacing: 3px;
+}
