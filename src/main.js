@@ -124,7 +124,35 @@ function startGame() {
     }
   }
   setTimeout(() => { lesson.hidden = true; }, 7500);
-  function openMenu() {
+  const shortcuts = document.querySelector("#shortcuts");
+  for (const button of shortcuts.querySelectorAll("button")) {
+    button.onclick = () => openMenu(button.dataset.panel);
+  }
+
+  function showFriends() {
+    const list = document.querySelector("#neighbors");
+    list.replaceChildren();
+    document.querySelector("#friend-hint").textContent = inside ? "Go outside to visit your friends."
+      : picnic.mat ? "Show each friend an acorn, a crystal and a berry."
+      : quest.lantern ? "Set up Pip’s picnic to start earning hearts."
+      : "Help Moth light the garden to meet Pip.";
+    for (const id of ["moth", "pip"]) {
+      const target = targets.find(item => item.kind === id);
+      const name = id === "moth" ? "Moth" : "Pip";
+      const canTalk = !inside && available(target);
+      const row = document.createElement(canTalk ? "button" : "div");
+      const hearts = document.createElement("span");
+      hearts.className = "hearts";
+      hearts.textContent = friends.hearts(id);
+      hearts.setAttribute("aria-hidden", "true");
+      row.setAttribute("aria-description", hearts.textContent.split("♥").length - 1 + " of 3 hearts");
+      row.append(hearts, canTalk ? "Talk to " + name : name);
+      if (canTalk) row.onclick = () => target.button.click();
+      list.append(row);
+    }
+  }
+
+  function openMenu(panel = "map") {
     if (menu.open) {
       menu.close();
       return;
@@ -133,7 +161,12 @@ function startGame() {
     finishLesson();
     stopWalking();
     updateGuide();
+    for (const section of menu.querySelectorAll("section")) section.hidden = section.id !== panel;
+    const shortcut = shortcuts.querySelector('[data-panel="' + panel + '"]');
+    document.querySelector("#panel-title").textContent = shortcut.textContent.trim();
+    if (panel === "friends") showFriends();
     menu.showModal();
+    menu.scrollTop = 0;
   }
   document.querySelector("#close").onclick = () => menu.close();
   menu.addEventListener("click", event => {
@@ -405,6 +438,7 @@ function startGame() {
   function selectFurniture(index) {
     stopWalking();
     selected = index;
+    shortcuts.hidden = selected !== null;
     room.refresh(selected);
     roomHint(selected === null ? "Tap the green mat to go outside." : "Tap a golden spot.");
   }
@@ -449,6 +483,7 @@ function startGame() {
       wateringSince, picnic.found.join(), Boolean(picnic.mat), pack.found.size].join("|");
     if (state === lastHint) return;
     lastHint = state;
+    shortcuts.hidden = Boolean(busy);
     area.textContent = region.name;
     move.hidden = !quest.lantern || Boolean(exploring);
     matButton.hidden = step !== "decorate" || Boolean(exploring);
@@ -599,12 +634,7 @@ function startGame() {
       return Math.hypot((projected.x - cursor.x) * rect.width / 2,
         (projected.y - cursor.y) * rect.height / 2);
     }
-    const gardener = distanceToObject(player.root.position, 0.65);
     if (inside && (selected !== null || (Math.abs(tapped.x) < 1 && tapped.z > 2.55))) return tapRoom();
-    if (!placing && gardener < 19) {
-      openMenu();
-      return;
-    }
     if (inside) return tapRoom();
     if (!placing && raycaster.intersectObject(house, true).length) {
       visitCottage();
@@ -665,7 +695,6 @@ function startGame() {
       hitDistance = distance;
     }
     if (hit) approachTarget(hit);
-    else if (gardener < 26) openMenu();
     else if (lantern.visible && distanceToObject(lantern.position, 0.4) < 25) beginPlacement("lantern");
     else if (blanket.visible && distanceToObject(blanket.position, 0.2) < 34) beginPlacement("mat");
     else walkTo(tapped);

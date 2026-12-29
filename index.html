@@ -9,32 +9,75 @@
   <body>
     <main class="game">
       <canvas id="garden" aria-label="A 3D garden at twilight"></canvas>
-      <div id="lesson" hidden><span aria-hidden="true">☝</span>Drag to walk · Tap yourself for the menu</div>
+      <div id="lesson" hidden><span aria-hidden="true">☝</span>Drag to walk · Tap to explore</div>
       <div id="place" role="status"></div>
-      <dialog id="menu" aria-labelledby="area">
-        <h2 id="area">Lantern Meadow</h2>
-        <p id="goal"></p>
-        <div id="targets"></div>
-        <details id="pack">
-          <summary>Backpack <span id="pack-count"></span></summary>
+      <nav id="shortcuts" aria-label="Garden menu">
+        <button data-panel="pack" aria-haspopup="dialog">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="15" y="3" width="10" height="10" rx="4" fill="none"/>
+            <rect x="4" y="19" width="32" height="15" rx="4" fill="#bd6347"/>
+            <path fill="#e88b55" d="M8 32V17C8 3 32 3 32 17V32Q32 36 28 36H12Q8 36 8 32Z"/>
+            <path fill="#ffbe77" d="M8 16C8 4 32 4 32 16Q20 25 8 16Z"/>
+            <rect x="12" y="24" width="16" height="9" rx="3" fill="#ffc981"/>
+            <circle cx="20" cy="18" r="3" fill="#ffe78c"/>
+          </svg>Backpack
+        </button>
+        <button data-panel="friends" aria-haspopup="dialog">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M20 35C-12 16 13 -2 20 12C28 -2 52 16 20 35Z" fill="#f37a85"/>
+            <path d="M10 16Q10 12 14 12" stroke="white" fill="none" stroke-width="3"/>
+            <path d="M31 19L34 25L39 27L34 29L31 35L29 29L23 27L29 25Z" fill="#ffda6e"/>
+          </svg>Friends
+        </button>
+        <button data-panel="map" aria-haspopup="dialog">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <path fill="#a5d8a4" d="M3 10L14 5L26 10L37 5V30L26 35L14 30L3 35Z"/>
+            <path fill="#ffe291" d="M14 5L26 10V35L14 30Z"/>
+            <path d="M7 26Q16 15 20 24T33 21" stroke-dasharray="2 4" fill="none"/>
+            <path fill="#ff7961" d="M26 22C4 -2 48 -2 26 22Z"/>
+            <circle cx="26" cy="11" r="3" fill="#fff7dc"/>
+          </svg>Map
+        </button>
+        <button data-panel="settings" aria-haspopup="dialog">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <path fill="#91c6ce" d="M16 3H24L25 8L29 10L34 9L38 16L34 20V22L38 25L34 32L29 30L25 32L24 37H16L15 32L11 30L6 32L2 25L6 22V18L2 15L6 8L11 10L15 8Z"/>
+            <circle cx="20" cy="20" r="7" fill="#fff2d4"/>
+          </svg>Settings
+        </button>
+      </nav>
+      <dialog id="menu" aria-labelledby="panel-title">
+        <h2 id="panel-title"></h2>
+        <section id="pack" hidden>
+          <p>Found <strong id="pack-count"></strong></p>
           <div id="collection"></div>
-        </details>
-        <nav id="routes" aria-label="Walk to"></nav>
-        <div id="home-options">
-          <button id="enter">Enter cottage</button>
-          <button id="theme" hidden>Change colors</button>
-          <button id="leave" hidden>Go outside</button>
-        </div>
-        <div id="audio" role="group" aria-label="Sound">
-          <button id="music">Music</button>
-          <button id="effects">Effects</button>
-        </div>
-        <div id="options">
+        </section>
+        <section id="friends" hidden>
+          <p id="friend-hint"></p>
+          <div id="neighbors"></div>
+        </section>
+        <section id="map" hidden>
+          <strong id="area">Lantern Meadow</strong>
+          <p id="goal"></p>
+          <div id="targets"></div>
+          <nav id="routes" aria-label="Walk to"></nav>
+          <div id="home-options">
+            <button id="enter">Enter cottage</button>
+            <button id="theme" hidden>Change colors</button>
+            <button id="leave" hidden>Go outside</button>
+          </div>
+          <div id="options">
+            <button id="move" hidden>Move lantern</button>
+            <button id="mat" hidden>Move picnic</button>
+          </div>
+        </section>
+        <section id="settings" hidden>
           <button id="sky" aria-pressed="false">Night sky</button>
-          <button id="move" hidden>Move lantern</button>
-          <button id="mat" hidden>Move picnic</button>
-          <button id="close">Back to garden</button>
-        </div>
+          <div id="audio" role="group" aria-label="Sound">
+            <button id="music">Music</button>
+            <button id="effects">Effects</button>
+          </div>
+        </section>
+        <button id="close">Back to garden</button>
       </dialog>
       <div class="guide">
         <p id="hint" role="status"><strong id="speaker" hidden>Moth</strong><span id="message">Tap the ground to walk.</span></p>

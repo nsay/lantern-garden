@@ -126,7 +126,7 @@ button:focus-visible {
   padding: 20px;
 }
 #menu::backdrop { background: #10233666; }
-#area { font: 600 26px "Fraunces Variable", serif; margin: 0; }
+#panel-title { font: 600 26px "Fraunces Variable", serif; margin: 0 0 12px; }
 #goal { margin: 10px auto; }
 #menu button {
   min-height: 46px;
@@ -139,7 +139,7 @@ button:focus-visible {
 #routes, #options, #audio { margin-top: 10px; }
 #targets button:not([hidden]):only-child, #close { grid-column: 1 / -1; }
 #menu #routes button { background: #40605a; color: inherit; }
-#menu #close { background: #ffce8c; }
+#menu #close { width:100%; margin-top: 14px; background: #ffce8c; }
 #lesson, #place {
   position: absolute;
   left: 50%;
@@ -158,18 +158,16 @@ button:focus-visible {
 
 #targets:has(button:not([hidden])):not(:has(button:not([hidden]) ~ button:not([hidden]))) { grid-template-columns: 1fr; }
 #targets span { margin-right: 5px; }
-#sky:has(+ #move[hidden] + #mat[hidden]) { grid-column: 1 / -1; }
 @media (orientation: landscape) and (max-height: 500px) {
   #menu { width: min(590px, 88vw); padding: 12px; }
   #routes, #options { grid-template-columns: repeat(4, 1fr); }
-  #menu #close, #menu #sky { grid-column: auto; }
   #options { display: flex; }
   #options button { flex: 1; }
 }
 
 #home-options { display: flex; gap: 6px; }
 #home-options button { flex: 1; margin-top: 10px; background: #ffce8c; }
-#menu.inside #routes, #menu.inside #targets, #menu.inside #options button:not(#close) { display: none; }
+#menu.inside #routes, #menu.inside #targets, #menu.inside #options, #menu.inside #sky { display: none; }
 .game.inside { background: radial-gradient(ellipse at center, #78565e, #302837 80%); }
 
 @media (orientation: landscape) {
@@ -180,16 +178,14 @@ button:focus-visible {
     transform: none;
   }
   .inside #hint { padding: 10px; border-radius: 14px; }
-  .inside #place { left: max(10px, env(safe-area-inset-left)); width: 120px; transform: none; }
 }
 
 #pack { margin-top: 10px; background: #162e30; border-radius: 16px; text-align: left; }
-#pack summary { cursor: pointer; padding: 13px 16px; font-weight: 700; }
-#pack-count { float: right; color: #ffce8c; }
+#pack-count { color: #ffce8c; }
 #collection div { padding: 9px 16px 12px; border-top: 1px solid #ffffff21; }
 #collection span { display: block; margin-top: 3px; font-size: 14px; color: #f9d69d; }
 
-#targets .hearts {
+.hearts {
   display: block;
   margin: 0 0 2px;
   color: #ab3555;
@@ -199,3 +195,52 @@ button:focus-visible {
 
 #menu #audio button { background: #40605a; color: inherit; }
 #menu #audio button[aria-pressed="false"] { background: #162e30; }
+
+#shortcuts {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 10px);
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+  pointer-events: none;
+}
+#shortcuts button {
+  pointer-events: auto;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  width: 66px;
+  padding: 4px 0 5px;
+  background: linear-gradient(#fff9e5, #ffe6b9);
+  border: 2px solid #fff7df;
+  border-radius: 22px;
+  box-shadow: 0 3px #a96d46, 0 5px 9px #142a314d;
+  color: #523523;
+  font-size: 12px;
+  line-height: 15px;
+}
+#shortcuts button:active { transform: translateY(2px); }
+#shortcuts [data-panel="map"] { margin-left: auto; }
+#shortcuts svg {
+  width: 34px;
+  height: 34px;
+  stroke: #613e35;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#neighbors { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#neighbors > * { padding: 12px 4px; border-radius: 16px; font-weight: 750; }
+#neighbors div { background: #345350; }
+#neighbors div .hearts { color: #ffabb3; }
+#pack p { padding: 12px 16px; margin: 0; }
+#sky { width: 100%; }
+@media (max-width: 690px) {
+  #place { top: calc(env(safe-area-inset-top) + 88px); font-size: 21px; }
+}
+@media (max-height: 460px) {
+  #shortcuts button { width: 60px; font-size: 11px; padding: 2px 0; border-radius: 17px; }
+  #shortcuts svg { width: 27px; height: 27px; }
+  #place { font-size: 19px; }
+}
