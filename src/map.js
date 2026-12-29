@@ -97,14 +97,63 @@ export function drawMap(position, pipVisible) {
     const [x,y] = labels[i];
     place.name.split(" ").forEach((word,j) => label(word,x,y+j*21,21));
   });
-  for (const [spot,name,color] of [[mothSpot,"Moth","#a463a3"],[pipSpot,"Pip","#427756"]]) {
-    if (spot === pipSpot && !pipVisible) continue;
-    oval(spot.x*10,spot.z*10,6,6,color);
-    stroke("#fff5da",2);
-    label(name,spot.x*19,spot.z*10+23,17);
+  drawCharacters(position, pipVisible);
+}
+
+function drawCharacters(position, pipVisible) {
+  const pins = document.querySelector("#map-pins");
+  const legend = document.querySelector("#map-legend");
+  pins.replaceChildren();
+  legend.replaceChildren();
+  const namespace = pins.namespaceURI;
+  const centers = [];
+
+  function addPin(id, name, spot, dx, dy) {
+    const x = spot.x * 10;
+    const y = spot.z * 10;
+    centers.push({ x: x + dx, y: y + dy });
+    const pin = document.createElementNS(namespace, "g");
+    pin.setAttribute("transform", "translate(" + x + " " + y + ")");
+    pin.setAttribute("class", id);
+    const pointer = document.createElementNS(namespace, "path");
+    pointer.setAttribute("d", "M0 0 L-9 -31 H9 Z");
+    const angle = Math.atan2(dx, -dy) * 180 / Math.PI;
+    pointer.setAttribute("transform", "rotate(" + angle + ")");
+    const badge = document.createElementNS(namespace, "svg");
+    badge.setAttribute("x", dx - 24);
+    badge.setAttribute("y", dy - 24);
+    badge.setAttribute("width", 48);
+    badge.setAttribute("height", 48);
+    badge.setAttribute("viewBox", "0 0 48 48");
+    const background = document.createElementNS(namespace, "circle");
+    background.setAttribute("cx", 24);
+    background.setAttribute("cy", 24);
+    background.setAttribute("r", 22);
+    const face = document.createElementNS(namespace, "use");
+    face.setAttribute("href", "#" + id + "-face");
+    badge.append(background, face);
+    pin.append(pointer, badge);
+    pins.append(pin);
+
+    const entry = document.createElement("span");
+    entry.className = id;
+    const icon = badge.cloneNode(true);
+    icon.setAttribute("aria-hidden", "true");
+    entry.append(icon, name);
+    if (id === "gardener") legend.prepend(entry);
+    else legend.append(entry);
   }
-  const x = position.x*10, y = position.z*10;
-  oval(x,y,16,16,"#93213e50");
-  oval(x,y,10,10,"#de355c");
-  stroke("white",4);
+
+  addPin("moth", "Moth", mothSpot, -25, 28);
+  if (pipVisible) addPin("pip", "Pip", pipSpot, 25, 28);
+
+  // Keep the pointer on the player while moving the portrait clear of nearby friends.
+  const offsets = [[0,-38], [0,38], [-38,0], [38,0], [-27,-27], [27,-27], [-27,27], [27,27]];
+  const offset = offsets.find(([dx, dy]) => {
+    const x = position.x * 10 + dx;
+    const y = position.z * 10 + dy;
+    return Math.abs(x) < 235 && Math.abs(y) < 155 &&
+      centers.every(center => Math.hypot(x - center.x, y - center.y) >= 49);
+  });
+  addPin("gardener", "You", position, ...(offset ?? [0,-38]));
 }

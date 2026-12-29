@@ -267,23 +267,27 @@ button:focus-visible {
   padding: 12px;
 }
 #island-map { display: block; width: 100%; border-radius: 17px; }
-#map p { margin: 12px 0 0; }
-.location-dot {
-  display: inline-block;
-  vertical-align: middle;
-  width: 15px;
-  height: 15px;
-  border: 2px solid white;
-  border-radius: 50%;
-  background: #de355c;
-  margin-right: 8px;
-}
+.map-art { position: relative; }
+#map-pins { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#map-pins g { filter: drop-shadow(0 2px 2px #273f3f85); }
+#map .gardener { --rim: #d33958; }
+#map .moth { --rim: #88518a; }
+#map .pip { --rim: #326b56; }
+#map-pins path { fill: var(--rim); }
+#map circle { fill: #fff3d6; stroke: var(--rim); stroke-width: 4; }
+.map-key { margin-top: 10px; }
+#area { color: #ffda9c; }
+#map-legend { display: flex; justify-content: center; gap: 14px; margin-top: 6px; }
+#map-legend span { display: flex; gap: 4px; align-items: center; font-weight: 700; font-size: 14px; }
+#map-legend svg { width: 32px; height: 32px; }
 #menu:not(.inside) #outside-tip { display: none; }
 #options:has(button:not([hidden])) { margin-bottom: 10px; }
-@media (max-height: 520px) {
-  #menu:has(#map:not([hidden])) { width: min(95vw, calc(136dvh - 120px)); }
+@media (max-height: 520px) and (orientation: landscape) {
+  #menu:has(#map:not([hidden])) { width: min(95vw, calc(136dvh - 8px)); }
   #menu:has(#map:not([hidden])) h2 { display: none; }
-  #map p { margin-top: 5px; font-size: 14px; }
+  #map:not([hidden]) { display: grid; grid-template-columns: 1fr 110px; align-items: center; gap: 8px; }
+  #map-legend { flex-direction: column; align-items: start; gap: 5px; margin: 8px auto 0; width: fit-content; }
+  .map-key { margin: 0; }
   #menu:has(#map:not([hidden])) #close { margin-top: 5px; }
 }
 
