@@ -1,6 +1,6 @@
 # Lantern Garden — Roadmap
 
-The playable build includes **Phases 1–5** and the first round of playtest feedback. **Phase 6** will focus on character customization.
+The playable build includes **Phases 1–5** and the first round of playtest feedback. **Phase 6** character customization is ready for playtesting.
 
 The goal is a garden worth revisiting, with a short story to follow and room for the player to choose her own activity. Build one playable phase at a time. Use feedback from the private playtest to adjust the order and scope.
 
@@ -30,15 +30,15 @@ The goal is a garden worth revisiting, with a short story to follow and room for
 
 **First playable step.** Put a wardrobe in the cottage. Let the player open it, preview two different outfits on her moving 3D character, choose one, and see it outdoors after a reload. Start with the existing appearance as the default for returning players.
 
-### Planned scope
+### Implemented for playtesting
 
-- [ ] Give the gardener a name and make it editable later.
-- [ ] Offer skin tones, hairstyles, and hair colors.
-- [ ] Offer dresses, mix-and-match shirts and pants, shoes, hats, bows, and accessories.
-- [ ] Show changes immediately on a 3D preview. Provide clear Save and Cancel actions.
-- [ ] Refine facial expressions, proportions, and walking animations. Check that clothes fit while walking and watering.
-- [ ] Reflect the chosen look in the map portrait so the player can recognize herself.
-- [ ] Save appearance locally and load older gardens with a valid default outfit.
+- [x] Give the gardener a name and make it editable later.
+- [x] Offer skin tones, hairstyles, and hair colors.
+- [x] Offer dresses, mix-and-match shirts and pants, shoes, hats, bows, and accessories.
+- [x] Show changes immediately on a 3D preview. Provide clear Save and Cancel actions.
+- [x] Refine facial expressions, proportions, and walking animations. Check that clothes fit while walking and watering.
+- [x] Reflect the chosen look in the map portrait so the player can recognize herself.
+- [x] Save appearance locally and load older gardens with a valid default outfit.
 
 ### Before calling Phase 6 complete
 

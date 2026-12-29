@@ -43,6 +43,7 @@ Moth notices tiny, magical details. Pip imagines practical uses for treasures, l
 | Friends | Match portraits across the garden, menu, and map. Open with neutral cards. Show **Talk** when a conversation is available. |
 | Quests | Give the current objective, a short clue, and available actions. Keep collection progress and reward hints here. |
 | Map | Show the island’s actual geography. Match character portraits to the legend and keep the player marker readable near friends. Let the player plan her own route. |
+| Wardrobe | Open the pink wardrobe in the cottage to name the gardener and try on clothes. Preview changes while walking in place. Save updates the gardener and map together. Cancel keeps the last saved look. |
 | Settings | Keep music and effects independently adjustable. Make lighting and decorating actions available in the places where they work. |
 
 Use large tap targets, short verbs, and a clear way back. Support portrait and landscape, respect screen cutouts, and avoid requiring two simultaneous touches. Pair sound cues with visible feedback. Check new animations with reduced motion enabled.

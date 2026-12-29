@@ -2,7 +2,7 @@ import { island, creek, trees, doorway, destinations } from "./island.js";
 import { pond } from "./garden.js";
 import { mothSpot, pipSpot } from "./quest.js";
 
-export function drawMap(position, pipVisible) {
+export function drawMap(position, pipVisible, profile) {
   const ctx = document.querySelector("#island-map").getContext("2d");
   // One garden unit is ten map pixels. The canvas is rendered at triple resolution.
   ctx.setTransform(3, 0, 0, 3, 780, 540);
@@ -97,10 +97,10 @@ export function drawMap(position, pipVisible) {
     const [x,y] = labels[i];
     place.name.split(" ").forEach((word,j) => label(word,x,y+j*21,21));
   });
-  drawCharacters(position, pipVisible);
+  drawCharacters(position, pipVisible, profile);
 }
 
-function drawCharacters(position, pipVisible) {
+function drawCharacters(position, pipVisible, profile) {
   const pins = document.querySelector("#map-pins");
   const legend = document.querySelector("#map-legend");
   pins.replaceChildren();
@@ -129,8 +129,11 @@ function drawCharacters(position, pipVisible) {
     background.setAttribute("cx", 24);
     background.setAttribute("cy", 24);
     background.setAttribute("r", 22);
-    const face = document.createElementNS(namespace, "use");
-    face.setAttribute("href", "#" + id + "-face");
+    const isPlayer = id === "gardener";
+    const face = document.createElementNS(namespace, isPlayer ? "image" : "use");
+    face.setAttribute("href", isPlayer ? profile.portrait : "#" + id + "-face");
+    face.setAttribute("width", 48);
+    face.setAttribute("height", 48);
     badge.append(background, face);
     pin.append(pointer, badge);
     pins.append(pin);
@@ -155,5 +158,5 @@ function drawCharacters(position, pipVisible) {
     return Math.abs(x) < 235 && Math.abs(y) < 155 &&
       centers.every(center => Math.hypot(x - center.x, y - center.y) >= 49);
   });
-  addPin("gardener", "You", position, ...(offset ?? [0,-38]));
+  addPin("gardener", profile.name, position, ...(offset ?? [0,-38]));
 }

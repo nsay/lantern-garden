@@ -1,3 +1,5 @@
+import { makeWardrobe } from "./wardrobe.js";
+import { makePlayer } from "./gardener.js";
 import { drawMap } from "./map.js";
 import { makeAudio } from "./audio.js";
 import { makeFriends } from "./friends.js";
@@ -9,7 +11,7 @@ import "@fontsource-variable/fraunces/wght.css";
 import "./style.css";
 import { makeCottage, makeRoom, roomWalkable } from "./cottage.js";
 import { doorway, areaAt, destinations, elevation } from "./island.js";
-import { makeIsland, makeFirefly, makePip, makePicnic, makeFlower, makeGarden, makeGiftLantern, makeMoth, makePlantingSpot, makePlayer, makeSeed, makeSparks } from "./garden.js";
+import { makeIsland, makeFirefly, makePip, makePicnic, makeFlower, makeGarden, makeGiftLantern, makeMoth, makePlantingSpot, makeSeed, makeSparks } from "./garden.js";
 import { readPicnic, pipSpot, fireflySpots, petalColors, loadQuest, mothSpot, plantingSpots, saveQuest, seedSpot } from "./quest.js";
 import { canWalk, findRoute } from "./walking.js";
 
@@ -70,6 +72,8 @@ function startGame() {
   const plotRings = plantingSpots.map(spot => makePlantingSpot(scene, spot));
   const lantern = makeGiftLantern(scene);
   const player = makePlayer(scene);
+  const wardrobe = makeWardrobe(player);
+  const change = document.querySelector("#change");
   player.root.position.set(-0.95, 0, 2.85);
   const sparks = makeSparks(scene);
   const camera = new THREE.OrthographicCamera(-8, 8, 5, -5, 0.1, 120);
@@ -178,7 +182,7 @@ function startGame() {
     title.textContent = shortcut.textContent.trim();
     title.toggleAttribute("autofocus", panel === "friends");
     if (panel === "friends") showFriends();
-    if (panel === "map") drawMap(inside ? doorway : player.root.position, pip.visible);
+    if (panel === "map") drawMap(inside ? doorway : player.root.position, pip.visible, wardrobe.mapProfile());
     menu.showModal();
     menu.scrollTop = 0;
   }
@@ -400,14 +404,14 @@ function startGame() {
     canvas.parentElement.classList.toggle("inside", inside);
     menu.classList.toggle("inside", inside);
     closeMenu.textContent = inside ? "Back to room" : "Back to garden";
-    leave.hidden = theme.hidden = !inside;
+    change.hidden = leave.hidden = theme.hidden = !inside;
     const world = inside ? room.scene : scene;
     world.add(player.root, marker);
     if (inside) {
       canvas.setAttribute("aria-label", "My cottage");
       player.root.position.set(0, 0, 1.94);
       area.textContent = "My cottage";
-      roomHint("Tap furniture to move it, or tap the rug to change colors.");
+      roomHint("Tap the pink wardrobe to dress up. Tap furniture to move it or the rug to change colors.");
     } else {
       canvas.setAttribute("aria-label", "A 3D garden at twilight");
       player.root.position.set(doorway.x, elevation(doorway.x), 1.25);
@@ -434,6 +438,12 @@ function startGame() {
     saveNotice.hidden = room.save();
   }
   theme.onclick = changeColors;
+  change.onclick = openWardrobe;
+  function openWardrobe() {
+    stopWalking();
+    menu.close();
+    wardrobe.open();
+  }
 
   function selectFurniture(index) {
     stopWalking();
@@ -458,7 +468,8 @@ function startGame() {
       switchRoom(false);
       return;
     }
-    const hit = raycaster.intersectObjects(room.items, true)[0];
+    const hit = raycaster.intersectObjects([room.wardrobe, ...room.items], true)[0];
+    if (hit && room.wardrobe.getObjectById(hit.object.id)) return openWardrobe();
     if (hit) {
       const index = room.items.findIndex(item => item.getObjectById(hit.object.id));
       if (index >= 0) selectFurniture(index);
@@ -607,7 +618,7 @@ function startGame() {
 
   const readMovement = bindControls(canvas, {
     tap: handleTap,
-    blocked: () => Boolean(selected !== null || dialogue || placing || menu.open || wateringSince !== null),
+    blocked: () => Boolean(selected !== null || dialogue || placing || wardrobe.dialog.open || menu.open || wateringSince !== null),
     interrupt() {
       finishLesson();
       stopWalking();
@@ -797,9 +808,7 @@ function startGame() {
     if (moving) stride += delta * (6 + speed * 2.6);
     const gait = moving && !reducedMotion.matches ? Math.sin(stride) : 0;
     player.model.rotation.x = !reducedMotion.matches && moving && speed > 4 ? 0.12 : 0;
-    player.model.position.y = Math.abs(gait) * 0.067;
-    player.boots[0].position.z = 0.045 + gait * 0.082;
-    player.boots[1].position.z = 0.045 - gait * 0.082;
+    player.pose(gait, reducedMotion.matches ? 0 : time, wateringSince !== null);
     if (marker.visible) {
       const age = time - markerStart;
       marker.scale.setScalar(1 + age * 0.46);
@@ -895,6 +904,7 @@ function startGame() {
   renderer.setAnimationLoop(now => {
     const delta = Math.min((now - previous) / 1000, 0.05);
     previous = now;
+    if (wardrobe.dialog.open) return wardrobe.animate(now / 1000);
     time += delta;
     updatePlayer(delta);
     if (inside) {

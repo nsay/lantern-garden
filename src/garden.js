@@ -371,35 +371,6 @@ export function makeGiftLantern(world) {
   return lantern;
 }
 
-export function makePlayer(world) {
-  const root = group(world, 0, 0, 0);
-  const model = group(root, 0, 0, 0);
-  shadow(root, 0, 0, 0.68, 0.49);
-  const boots = [-0.17, 0.17].map(x => oval(model, 0x785750, x, 0.16, 0.045, 0.15, 0.16, 0.22));
-  oval(model, 0x63928a, 0, 0.42, 0, 0.31, 0.31, 0.24);
-  oval(model, 0xf6cd9e, 0, 0.75, 0.027, 0.32, 0.30, 0.29);
-  oval(model, 0x523c42, -0.102, 0.75, 0.292, 0.038, 0.052, 0.023);
-  oval(model, 0x523c42, 0.102, 0.75, 0.292, 0.038, 0.052, 0.023);
-  oval(model, 0xd28e82, 0, 0.663, 0.307, 0.033, 0.014, 0.012);
-  for (const side of [-1, 1]) {
-    oval(model, 0xeaa68b, side * 0.166, 0.685, 0.260, 0.053, 0.029, 0.015);
-    const arm = oval(model, 0xe6ac76, side * 0.30, 0.444, 0.02, 0.087, 0.15, 0.095);
-    arm.rotation.z = side * 0.26;
-  }
-  oval(model, 0xa76856, 0, 0.95, -0.022, 0.38, 0.18, 0.36);
-  oval(model, 0xd59066, 0, 1.04, -0.045, 0.32, 0.23, 0.29);
-  oval(model, 0x96a97e, 0.07, 1.28, -0.037, 0.16, 0.052, 0.065).rotation.z = 0.51;
-  oval(model, 0x557967, 0, 0.45, -0.206, 0.20, 0.205, 0.125);
-
-  const can = group(model, 0.11, 0.51, 0.33);
-  oval(can, 0x78b4b5, 0, 0, 0, 0.18, 0.145, 0.15);
-  mesh(can, new THREE.TorusGeometry(0.092, 0.022, 6, 14), 0x527d83, 0, 0.044, -0.15, 1, 1, 1).rotation.y = Math.PI / 2;
-  mesh(can, stem, 0x78b4b5, 0, 0.045, 0.20, 0.044, 0.22, 0.044).rotation.x = Math.PI * 0.39;
-  oval(can, 0xd1c6a2, 0, 0.087, 0.302, 0.075, 0.052, 0.041);
-  can.visible = false;
-  return { root, model, boots, can };
-}
-
 export function makeSparks(world) {
   const glow = radialTexture("255,220,128", 1, 0.44);
   return Array.from({ length: 24 }, () => {

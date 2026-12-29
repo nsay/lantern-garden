@@ -11,7 +11,8 @@ const glow = new THREE.MeshBasicMaterial({ color: 0xffdd8b });
 const cylinder = new THREE.CylinderGeometry(1, 1, 1, 24);
 const saveKey = "lantern-garden:cottage-v1";
 const spots = [
-  [-3.15, -2.37], [-1.58, -2.37], [0, -2.37], [1.58, -2.37], [3.15, -2.37],
+  // Keep the five saved back-row indices, with a gap for the wardrobe.
+  [-3.32, -2.37], [-1.99, -2.37], [0.66, -2.37], [1.99, -2.37], [3.32, -2.37],
   [-3.15, -0.48], [3.15, -0.48], [-3.15, 1.5], [3.15, 1.5],
 ];
 const defaults = [0, 4, 6, 7, 2];
@@ -146,6 +147,17 @@ export function makeRoom() {
   for (const side of [-1, 1]) {
     mesh(exit, box, ivory, side * 0.14, 0.09, 0, 0.41, 0.012, 0.09).rotation.y = side * 0.64;
   }
+  const wardrobe = group(scene, -0.66, 0, -2.46);
+  mesh(wardrobe, box, wood, 0, 1.02, 0, 1.23, 2, 0.78);
+  oval(wardrobe, rose, 0, 2, 0, 0.62, 0.28, 0.4);
+  for (const side of [-1, 1]) {
+    mesh(wardrobe, box, rose, side * 0.3, 1.04, 0.41, 0.56, 1.83, 0.1);
+    oval(wardrobe, glow, side * 0.11, 0.88, 0.49, 0.078, 0.078, 0.065);
+    mesh(wardrobe, box, ivory, side * 0.265, 1.64, 0.48, 0.19, 0.23, 0.05).rotation.z = side * 0.62;
+  }
+  mesh(wardrobe, stem, ivory, 0, 1.41, 0.49, 0.33, 0.39, 0.04);
+  mesh(wardrobe, box, ivory, 0, 1.64, 0.49, 0.4, 0.22, 0.05);
+  mesh(wardrobe, box, honey, 0, 2, 0, 1.32, 0.1, 0.96);
   const items = defaults.map(() => group(scene, 0, 0, 0));
   const [bed, shelf, lamp, chair, plant] = items;
   for (const item of items) shadow(item, 0, 0, 0.98, 0.91);
@@ -221,6 +233,7 @@ export function makeRoom() {
     [paint, rug, trim].forEach((material, i) => material.color.setHex(palette[i]));
     items.forEach((item, i) => {
       const [x, z] = spots[state.layout[i]];
+      item.scale.x = z < -2 ? 0.94 : 1;
       item.position.set(x, selected === i ? 0.32 : 0, z);
     });
     pads.forEach((pad, i) => { pad.visible = selected !== null && !state.layout.includes(i); });
@@ -234,5 +247,5 @@ export function makeRoom() {
     }
   }
   refresh(null);
-  return { scene, items, pads, state, refresh, save, palettes, unlock };
+  return { scene, wardrobe, items, pads, state, refresh, save, palettes, unlock };
 }

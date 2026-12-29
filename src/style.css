@@ -365,3 +365,79 @@ button:focus-visible {
   box-shadow: inset 0 2px 4px #55352824;
 }
 #neighbors > :last-child svg { background: #cde6db; }
+
+#map-legend { flex-wrap: wrap; }
+#map-legend .gardener { overflow-wrap: anywhere; }
+#wardrobe {
+  padding: 10px;
+  width: min(368px, 96vw);
+  max-width: 96vw;
+  max-height: 96dvh;
+  color: #fff1d6;
+  border: 1px solid #ffedbf80;
+  border-radius: 26px;
+  background: #203637;
+  text-align: center;
+  font-size: 14px;
+}
+#wardrobe::backdrop { background: #12232cb3; }
+#wardrobe[open] { display: grid; gap: 10px; }
+.mirror {
+  position: relative;
+  background: radial-gradient(ellipse at center, #fffbe2, #f6d5a0);
+  border-radius: 18px;
+  color: #503326;
+  display: grid;
+  justify-items: center;
+  align-content: space-between;
+  padding: 9px;
+}
+.mirror h2 { font: 650 23px "Fraunces Variable", serif; margin: 0; }
+.mirror canvas { width: min(26dvh, 218px, 100%); display: block; }
+.mirror label { display: flex; align-items: center; gap: 9px; font-weight: bold; }
+.mirror input {
+  border: 1px solid #ae7949;
+  padding: 7px 10px;
+  border-radius: 12px;
+  width: min(44vw, 167px);
+  font: inherit;
+  font-size: 16px;
+  background: #fff9e9;
+  color: inherit;
+}
+#wardrobe button {
+  background: #395958;
+  color: inherit;
+  min-height: 44px;
+  border-radius: 14px;
+  padding: 4px 8px;
+}
+#wardrobe #turn { position: absolute; bottom: 55px; right: 6px; background: #fff9e9; }
+.dresser { display: grid; grid-template-rows: auto 1fr auto auto; min-height: 0; }
+.dresser nav, .dresser footer { display: flex; gap: 5px; }
+.dresser nav button, .dresser footer button { flex: 1; }
+#wardrobe button[aria-pressed=true], #wardrobe #wear { background: #ffce8c; color: #39271f; }
+.choices { overflow-y: auto; height: clamp(147px, 96dvh - min(26dvh, 218px) - 226px, 308px); }
+.choices fieldset { display: flex; margin: 7px 0; border: none; padding: 0; gap: 3px; min-width: 0; }
+.choices legend { text-align: left; font-weight: 700; margin-bottom: 4px; }
+#wardrobe .choices button { flex: 1; min-width: 0; font-size: 13px; padding: 3px; }
+#wardrobe .choices [data-label=Separates] { flex: 2; }
+.choices button[style]::before {
+  display: grid;
+  place-items: center;
+  content: "";
+  margin: auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 2px #ffffff55;
+}
+.choices button[style][aria-pressed=true]::before { content: "✓"; font-size: 21px; color: white; text-shadow: 0 1px 3px #332126, 0 0 2px #332126; }
+.dresser footer { margin-top: 6px; }
+@media (min-width: 650px), (orientation: landscape) {
+  #wardrobe { width: min(680px, 96vw); grid-template-columns: 44% 1fr; }
+  .mirror canvas { width: min(44dvh, 248px, 100%); }
+  .mirror input { width: min(23vw, 167px); }
+  .choices { height: clamp(120px, 95dvh - 126px, 310px); }
+}

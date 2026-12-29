@@ -13,18 +13,6 @@
       <div id="place" role="status"></div>
       <svg width="0" height="0" style="position:absolute" aria-hidden="true">
         <defs>
-          <symbol id="gardener-face" viewBox="0 0 80 80">
-            <g stroke="#603d36" stroke-width="3">
-              <ellipse cx="40" cy="65" rx="19" ry="11" fill="#73b3a1"/>
-              <circle cx="40" cy="42" r="25" fill="#ffcf99"/>
-              <path fill="#b1694d" d="M11 38C11 5 69 5 69 38Q40 29 11 38Z"/>
-              <path fill="#e3935c" d="M16 29C19 2 61 2 64 29Q40 22 16 29Z"/>
-              <path fill="#99cb75" d="M40 13Q42 1 59 3Q55 15 40 13Z"/>
-            </g>
-            <g fill="#523c42"><ellipse cx="31" cy="44" rx="3" ry="4"/><ellipse cx="49" cy="44" rx="3" ry="4"/></g>
-            <g fill="#ef9283"><ellipse cx="25" cy="51" rx="5" ry="3"/><ellipse cx="55" cy="51" rx="5" ry="3"/></g>
-            <path d="M36 53Q40 57 44 53" fill="none" stroke="#86483d" stroke-width="3" stroke-linecap="round"/>
-          </symbol>
           <symbol id="moth-face" viewBox="0 0 80 80">
             <g stroke="#58384c" stroke-width="3" stroke-linejoin="round">
               <path fill="#ce9eda" d="M40 44C3 -7 -6 34 13 47C0 64 24 74 40 55C56 74 80 64 67 47C86 34 77 -7 40 44Z"/>
@@ -151,6 +139,7 @@
         </section>
         <section id="settings" hidden>
           <div id="home-options">
+            <button id="change" hidden>Wardrobe</button>
             <button id="theme" hidden>Change colors</button>
             <button id="leave" hidden>Go outside</button>
           </div>
@@ -165,6 +154,20 @@
           </div>
         </section>
         <button id="close">Back to garden</button>
+      </dialog>
+      <dialog id="wardrobe" aria-labelledby="wardrobe-title">
+        <div class="mirror">
+          <h2 id="wardrobe-title">My wardrobe</h2>
+          <canvas aria-label="Gardener preview"></canvas>
+          <button id="turn" autofocus><span aria-hidden="true">↻</span> Turn</button>
+          <label>Name <input maxlength="14" placeholder="Gardener" autocomplete="off"></label>
+        </div>
+        <div class="dresser">
+          <nav aria-label="Wardrobe categories"></nav>
+          <div class="choices"></div>
+          <div role="status"></div>
+          <footer><button id="discard">Cancel</button><button id="wear">Save</button></footer>
+        </div>
       </dialog>
       <div class="guide">
         <p id="hint" role="status"><strong id="speaker" hidden>Moth</strong><span id="message">Tap the ground to walk.</span></p>
