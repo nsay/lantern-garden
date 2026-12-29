@@ -50,18 +50,19 @@
         <section id="pack" hidden>
           <p>Found <strong id="pack-count"></strong></p>
           <div id="collection"></div>
+          <p id="goal"></p>
+          <div id="targets"></div>
         </section>
         <section id="friends" hidden>
           <p id="friend-hint"></p>
           <div id="neighbors"></div>
         </section>
         <section id="map" hidden>
-          <strong id="area">Lantern Meadow</strong>
-          <p id="goal"></p>
-          <div id="targets"></div>
-          <nav id="routes" aria-label="Walk to"></nav>
+          <canvas id="island-map" width="1560" height="1080" role="img" aria-label="Whispering Woods in the west, Lantern Meadow in the middle, and Hearth Hill across Moonbeam Creek in the east. Cross by the bridge or the stones to the south."></canvas>
+          <p><span class="location-dot"></span>You’re here · <strong id="area"></strong></p>
+        </section>
+        <section id="settings" hidden>
           <div id="home-options">
-            <button id="enter">Enter cottage</button>
             <button id="theme" hidden>Change colors</button>
             <button id="leave" hidden>Go outside</button>
           </div>
@@ -69,8 +70,6 @@
             <button id="move" hidden>Move lantern</button>
             <button id="mat" hidden>Move picnic</button>
           </div>
-        </section>
-        <section id="settings" hidden>
           <button id="sky" aria-pressed="false">Night sky</button>
           <div id="audio" role="group" aria-label="Sound">
             <button id="music">Music</button>

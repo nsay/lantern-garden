@@ -1,3 +1,4 @@
+import { drawMap } from "./map.js";
 import { makeAudio } from "./audio.js";
 import { makeFriends } from "./friends.js";
 import { makeBackpack } from "./backpack.js";
@@ -84,8 +85,6 @@ function startGame() {
   const approach = new THREE.Vector3();
   const projectedTarget = new THREE.Vector3();
   const area = document.querySelector("#area");
-  const routes = document.querySelector("#routes");
-  const enter = document.querySelector("#enter");
   const leave = document.querySelector("#leave");
   const theme = document.querySelector("#theme");
   const closeMenu = document.querySelector("#close");
@@ -165,6 +164,7 @@ function startGame() {
     const shortcut = shortcuts.querySelector('[data-panel="' + panel + '"]');
     document.querySelector("#panel-title").textContent = shortcut.textContent.trim();
     if (panel === "friends") showFriends();
+    if (panel === "map") drawMap(inside ? doorway : player.root.position, pip.visible);
     menu.showModal();
     menu.scrollTop = 0;
   }
@@ -173,17 +173,6 @@ function startGame() {
     if (event.target === menu) menu.close();
   });
   matButton.onclick = () => beginPlacement("mat");
-  for (const place of destinations) {
-    const button = document.createElement("button");
-    button.textContent = place.name;
-    button.onclick = () => {
-      menu.close();
-      if (dialogue || wateringSince !== null || placing) return;
-      walkTo(new THREE.Vector3(place.x, 0, place.z), () => { traveling = null; });
-      traveling = place;
-    };
-    routes.append(button);
-  }
   if (quest.lantern && !canPlaceLantern(quest.lantern)) quest.lantern = null;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   quest.picnic ??= readPicnic();
@@ -397,7 +386,6 @@ function startGame() {
     canvas.parentElement.classList.toggle("inside", inside);
     menu.classList.toggle("inside", inside);
     closeMenu.textContent = inside ? "Back to room" : "Back to garden";
-    enter.hidden = inside;
     leave.hidden = theme.hidden = !inside;
     const world = inside ? room.scene : scene;
     world.add(player.root, marker);
@@ -424,7 +412,6 @@ function startGame() {
     walkTo(new THREE.Vector3(doorway.x, 0, doorway.z + 0.72), () => switchRoom(true));
     traveling = destinations[3];
   }
-  enter.onclick = visitCottage;
   leave.onclick = () => switchRoom(false);
 
   function changeColors() {

@@ -135,10 +135,9 @@ button:focus-visible {
   padding: 7px;
   background: #fff1d7;
 }
-#targets, #routes, #options, #audio:not([hidden]) { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-#routes, #options, #audio { margin-top: 10px; }
+#targets, #options, #audio:not([hidden]) { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+#options, #audio { margin-top: 10px; }
 #targets button:not([hidden]):only-child, #close { grid-column: 1 / -1; }
-#menu #routes button { background: #40605a; color: inherit; }
 #menu #close { width:100%; margin-top: 14px; background: #ffce8c; }
 #lesson, #place {
   position: absolute;
@@ -160,14 +159,14 @@ button:focus-visible {
 #targets span { margin-right: 5px; }
 @media (orientation: landscape) and (max-height: 500px) {
   #menu { width: min(590px, 88vw); padding: 12px; }
-  #routes, #options { grid-template-columns: repeat(4, 1fr); }
+  #options { grid-template-columns: repeat(4, 1fr); }
   #options { display: flex; }
   #options button { flex: 1; }
 }
 
 #home-options { display: flex; gap: 6px; }
 #home-options button { flex: 1; margin-top: 10px; background: #ffce8c; }
-#menu.inside #routes, #menu.inside #targets, #menu.inside #options, #menu.inside #sky { display: none; }
+#menu.inside #targets, #menu.inside #options, #menu.inside #sky { display: none; }
 .game.inside { background: radial-gradient(ellipse at center, #78565e, #302837 80%); }
 
 @media (orientation: landscape) {
@@ -243,4 +242,30 @@ button:focus-visible {
   #shortcuts button { width: 60px; font-size: 11px; padding: 2px 0; border-radius: 17px; }
   #shortcuts svg { width: 27px; height: 27px; }
   #place { font-size: 19px; }
+}
+
+#menu:has(#map:not([hidden])) {
+  max-width: 97vw; width: min(760px, 97vw, 136dvh);
+  max-height: 96dvh;
+  padding: 12px;
+}
+#island-map { display: block; width: 100%; border-radius: 17px; }
+#map p { margin: 12px 0 0; }
+.location-dot {
+  display: inline-block;
+  vertical-align: middle;
+  width: 15px;
+  height: 15px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #de355c;
+  margin-right: 8px;
+}
+#pack #targets:has(button:not([hidden])) { padding: 0 10px 10px; }
+#options:has(button:not([hidden])) { margin-bottom: 10px; }
+@media (max-height: 520px) {
+  #menu:has(#map:not([hidden])) { width: min(95vw, calc(136dvh - 120px)); }
+  #menu:has(#map:not([hidden])) h2 { display: none; }
+  #map p { margin-top: 5px; font-size: 14px; }
+  #menu:has(#map:not([hidden])) #close { margin-top: 5px; }
 }
