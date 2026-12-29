@@ -393,7 +393,6 @@ function startGame() {
       canvas.setAttribute("aria-label", "My cottage");
       player.root.position.set(0, 0, 1.94);
       area.textContent = "My cottage";
-      goal.textContent = "Tap furniture to move it. Tap the rug for new colors.";
       roomHint("Tap furniture to move it, or tap the rug to change colors.");
     } else {
       canvas.setAttribute("aria-label", "A 3D garden at twilight");
@@ -498,6 +497,8 @@ function startGame() {
       lantern: quest.lantern ? "Your garden is glowing." : "Find a home for your lantern.",
     };
     let text = instructions[step];
+    document.querySelector("#quest-title").textContent = picnic.mat ? "Garden friends"
+      : quest.lantern ? "Pip’s picnic" : "Moth’s lantern";
     goal.textContent = text;
     let buttonText = "";
     if (exploring && !busy) {
@@ -511,7 +512,6 @@ function startGame() {
       if (!traveling && region === destinations[3]) {
         text = pack.count(2) === 3 ? "Tap your cottage to go inside." : "Find the berries by the cottage · " + pack.count(2) + " / 3";
       }
-      goal.textContent = text;
     } else if (dialogue) {
       text = dialogue.text;
       buttonText = dialogue.button;

@@ -29,6 +29,14 @@
             <path d="M31 19L34 25L39 27L34 29L31 35L29 29L23 27L29 25Z" fill="#ffda6e"/>
           </svg>Friends
         </button>
+        <button data-panel="quests" aria-haspopup="dialog">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="6" y="6" width="28" height="31" rx="5" fill="#98c48b"/>
+            <rect x="10" y="10" width="20" height="23" rx="2" fill="#fff9d9"/>
+            <rect x="14" y="3" width="12" height="9" rx="3" fill="#ffc45a"/>
+            <path d="M14 21L18 25L26 17" fill="none" stroke="#43846a" stroke-width="3.5"/>
+          </svg>Quests
+        </button>
         <button data-panel="map" aria-haspopup="dialog">
           <svg viewBox="0 0 40 40" aria-hidden="true">
             <path fill="#a5d8a4" d="M3 10L14 5L26 10L37 5V30L26 35L14 30L3 35Z"/>
@@ -48,10 +56,44 @@
       <dialog id="menu" aria-labelledby="panel-title">
         <h2 id="panel-title"></h2>
         <section id="pack" hidden>
-          <p>Found <strong id="pack-count"></strong></p>
+          <p id="pack-count"></p>
+          <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+            <defs>
+              <symbol id="acorn" viewBox="0 0 64 64">
+                <g transform="rotate(24 32 32)" stroke="#653c35" stroke-width="3" stroke-linejoin="round">
+                  <path fill="currentColor" d="M13 25Q11 50 26 54L32 60L38 54Q53 50 51 25Z"/>
+                  <path fill="#6e3336" opacity=".2" stroke="none" d="M44 27Q45 51 24 52L32 58Q53 48 49 27Z"/>
+                  <path d="M32 16Q30 7 37 5" stroke-width="6" fill="none" stroke-linecap="round"/>
+                  <path fill="#c17a44" d="M9 26C10 4 54 4 55 26Q54 33 43 29Q32 34 21 29Q8 33 9 26Z"/>
+                  <path d="M17 23L21 19M28 22L32 18M39 23L43 19" stroke="#ffe0a1" stroke-linecap="round"/>
+                  <path d="M20 36L22 42" stroke="#fff5ce" stroke-width="5" stroke-linecap="round"/>
+                </g>
+              </symbol>
+              <symbol id="crystal" viewBox="0 0 64 64">
+                <path fill="currentColor" stroke="#364368" stroke-width="3" stroke-linejoin="round" d="M32 3L53 21L48 44L32 61L12 39L15 18Z"/>
+                <path fill="#fff" opacity=".65" d="M32 5L17 19L26 25L40 19Z"/>
+                <path fill="#38258a" opacity=".32" d="M40 19L51 21L47 43L32 59Z"/>
+                <path fill="#fff" opacity=".4" d="M17 19L26 25L32 59L14 39Z"/>
+                <path fill="#fff" d="M20 12L23 20L31 23L23 26L20 34L17 26L9 23L17 20Z"/>
+              </symbol>
+              <symbol id="berry" viewBox="0 0 64 64">
+                <path fill="currentColor" stroke="#733143" stroke-width="3" d="M32 17C65 9 59 57 32 59C5 57 -1 9 32 17Z"/>
+                <path fill="#872038" opacity=".25" d="M50 24Q54 47 18 51Q31 64 46 49Q58 35 50 24"/>
+                <path fill="#84bd57" stroke="#365834" stroke-width="3" stroke-linejoin="round" d="M32 18Q34 3 52 5Q48 19 32 18Q19 20 14 6Q29 4 32 18Z"/>
+                <ellipse fill="#fff5dc" cx="21" cy="28" rx="5" ry="4"/>
+                <path d="M32 32V35M22 41V43M40 40V42" stroke="#ffdf99" stroke-width="4" stroke-linecap="round"/>
+              </symbol>
+            </defs>
+          </svg>
           <div id="collection"></div>
+          <div id="variants" aria-live="polite"></div>
+        </section>
+        <section id="quests" hidden>
+          <strong id="quest-title"></strong>
           <p id="goal"></p>
+          <p id="outside-tip">Go outside to continue.</p>
           <div id="targets"></div>
+          <div id="collection-goals"></div>
         </section>
         <section id="friends" hidden>
           <p id="friend-hint"></p>

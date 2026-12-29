@@ -181,8 +181,8 @@ button:focus-visible {
 
 #pack { margin-top: 10px; background: #162e30; border-radius: 16px; text-align: left; }
 #pack-count { color: #ffce8c; }
-#collection div { padding: 9px 16px 12px; border-top: 1px solid #ffffff21; }
-#collection span { display: block; margin-top: 3px; font-size: 14px; color: #f9d69d; }
+#collection-goals div { padding: 9px 16px 12px; border-top: 1px solid #ffffff21; }
+#collection-goals span { display: block; margin-top: 3px; font-size: 14px; color: #f9d69d; }
 
 .hearts {
   display: block;
@@ -220,7 +220,7 @@ button:focus-visible {
   line-height: 15px;
 }
 #shortcuts button:active { transform: translateY(2px); }
-#shortcuts [data-panel="map"] { margin-left: auto; }
+#shortcuts [data-panel="quests"] { margin-inline: auto; }
 #shortcuts svg {
   width: 34px;
   height: 34px;
@@ -261,7 +261,7 @@ button:focus-visible {
   background: #de355c;
   margin-right: 8px;
 }
-#pack #targets:has(button:not([hidden])) { padding: 0 10px 10px; }
+#menu:not(.inside) #outside-tip { display: none; }
 #options:has(button:not([hidden])) { margin-bottom: 10px; }
 @media (max-height: 520px) {
   #menu:has(#map:not([hidden])) { width: min(95vw, calc(136dvh - 120px)); }
@@ -269,3 +269,66 @@ button:focus-visible {
   #map p { margin-top: 5px; font-size: 14px; }
   #menu:has(#map:not([hidden])) #close { margin-top: 5px; }
 }
+
+#collection-goals {
+  margin-top: 14px;
+  background: #162e30;
+  border-radius: 16px;
+  text-align: left;
+  overflow: hidden;
+}
+#collection, #variants {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 10px 12px;
+  text-align: center;
+}
+#collection > * {
+  position: relative;
+  min-height: 88px;
+  border-radius: 16px;
+  background: #294344;
+  box-shadow: inset 0 3px 5px #10272c88;
+}
+#menu #collection button {
+  background: #ffedc9;
+  border: 3px solid #fff6df;
+  padding: 4px 0;
+  font-size: 14px;
+}
+#menu #collection button[aria-pressed="true"] {
+  background: #ffd592;
+  border-color: #ffb35b;
+  box-shadow: 0 0 0 2px #fff6cf;
+}
+#collection svg, #variants svg {
+  display: block;
+  margin: 0 auto 3px;
+  width: 52px;
+  height: 52px;
+  filter: drop-shadow(0 2px 1px #48283136);
+}
+#collection span {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  background: #9d3851;
+  color: white;
+  border: 2px solid #fff1d7;
+  border-radius: 50%;
+  width: 26px;
+  line-height: 22px;
+}
+#variants { border-top: 1px solid #ffffff25; padding-top: 10px; font-size: 13px; font-weight: 700; }
+#variants:empty { display: none; }
+#variants svg { width: 42px; height: 42px; }
+@media (max-width: 390px) {
+  #shortcuts { gap: 4px; }
+  #shortcuts button { min-width: 0; font-size: clamp(10px, 3.1vw, 12px); }
+}
+
+#collection .missing svg, #variants .missing svg { opacity: 0.42; }
+#collection .missing span { background: #685b57; }
+#variants small { display: block; margin-top: 3px; font-size: 12px; color: #a4e6b9; }
+#variants .missing small { color: #ffce8c; }
