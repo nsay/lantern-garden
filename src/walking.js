@@ -1,7 +1,9 @@
 import * as THREE from "three";
-import { island, pond } from "./garden.js";
+import { island, crossing, trees } from "./island.js";
+import { pond } from "./garden.js";
 
 const obstacles = [
+  ...trees.map(([x, z]) => [x, z, 0.62]),
   [-6.0, -3.35, 0.60], [-4.7, -4.65, 0.72], [-2.35, -4.8, 0.66],
   [-0.1, -5.2, 0.60], [2.3, -4.95, 0.62], [4.85, -3.7, 0.76],
   [6.6, -2.2, 0.58], [-6.2, 2.15, 0.64], [6.55, 2.0, 0.58],
@@ -9,7 +11,7 @@ const obstacles = [
 ];
 
 export function canWalk(x, z) {
-  return (x / (island.x - 0.39)) ** 2 + (z / (island.z - 0.39)) ** 2 <= 1 &&
+  return crossing(x, z) && (x / (island.x - 0.39)) ** 2 + (z / (island.z - 0.39)) ** 2 <= 1 &&
     ((x - pond.x) / (pond.width + 0.28)) ** 2 + ((z - pond.z) / (pond.depth + 0.27)) ** 2 >= 1 &&
     !obstacles.some(([ox, oz, radius]) => (x - ox) ** 2 + (z - oz) ** 2 < radius ** 2);
 }
@@ -24,8 +26,8 @@ function clearLine(from, to) {
 }
 
 const spacing = 0.4;
-const columns = 43;
-const rows = 33;
+const columns = 117;
+const rows = 73;
 const nodes = Array.from({ length: columns * rows }, (_, index) => {
   const x = (index % columns - (columns - 1) / 2) * spacing;
   const z = (Math.floor(index / columns) - (rows - 1) / 2) * spacing;

@@ -2,7 +2,8 @@ import * as THREE from "three";
 import "@fontsource-variable/dm-sans/wght.css";
 import "@fontsource-variable/fraunces/wght.css";
 import "./style.css";
-import { makeFirefly, makePip, makePicnic, makeFlower, makeGarden, makeGiftLantern, makeMoth, makePlantingSpot, makePlayer, makeSeed, makeSparks } from "./garden.js";
+import { areaAt, destinations, elevation, treasures } from "./island.js";
+import { makeIsland, makeFirefly, makePip, makePicnic, makeFlower, makeGarden, makeGiftLantern, makeMoth, makePlantingSpot, makePlayer, makeSeed, makeSparks } from "./garden.js";
 import { readPicnic, pipSpot, fireflySpots, petalColors, loadQuest, mothSpot, plantingSpots, saveQuest, seedSpot } from "./quest.js";
 import { canWalk, findRoute } from "./walking.js";
 
@@ -35,6 +36,7 @@ function startGame() {
   scene.add(dusk);
 
   const ripples = makeGarden(scene);
+  const landscape = makeIsland(scene);
   const flowers = [makeFlower(scene), makeFlower(scene)];
   const pip = makePip(scene, pipSpot);
   const bugs = fireflySpots.map(spot => makeFirefly(scene, spot));
@@ -70,7 +72,35 @@ function startGame() {
   const direction = new THREE.Vector3();
   const approach = new THREE.Vector3();
   const projectedTarget = new THREE.Vector3();
+  const area = document.querySelector("#area");
+  const routes = document.querySelector("#routes");
   const quest = loadQuest();
+  const collected = new Set();
+  try {
+    const names = JSON.parse(localStorage.getItem("lantern-garden:acorns") || "[]");
+    for (const fruit of treasures) if (names.includes(fruit.name)) collected.add(fruit.name);
+  } catch {
+    saveNotice.hidden = false;
+  }
+  landscape.acorns.forEach((fruit, i) => { fruit.visible = !collected.has(treasures[i].name); });
+  let region = destinations[0];
+  let traveling = null;
+  function toggleRoutes(open) {
+    routes.hidden = !open;
+    area.setAttribute("aria-expanded", String(open));
+  }
+  area.onclick = () => toggleRoutes(routes.hidden);
+  for (const place of destinations) {
+    const button = document.createElement("button");
+    button.textContent = place.name;
+    button.onclick = () => {
+      toggleRoutes(false);
+      if (dialogue || wateringSince !== null || placing) return;
+      walkTo(new THREE.Vector3(place.x, 0, place.z), () => { traveling = null; });
+      traveling = place;
+    };
+    routes.append(button);
+  }
   if (quest.lantern && !canPlaceLantern(quest.lantern)) quest.lantern = null;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   quest.picnic ??= readPicnic();
@@ -109,7 +139,7 @@ function startGame() {
     viewportHeight = canvas.clientHeight;
     if (!viewportWidth || !viewportHeight) return;
     const aspect = viewportWidth / viewportHeight;
-    const halfHeight = Math.max(5.8, 5.85 / aspect);
+    const halfHeight = Math.max(3.45, 4.38 / aspect);
     camera.left = -halfHeight * aspect;
     camera.right = halfHeight * aspect;
     camera.top = halfHeight;
@@ -174,7 +204,7 @@ function startGame() {
   }
 
   function canPlaceLantern({ x, z }) {
-    return canWalk(x, z) &&
+    return Math.abs(x) < 8.35 && canWalk(x, z) &&
       Math.hypot(x - mothSpot.x, z - mothSpot.z) >= 0.65 &&
       plantingSpots.every(spot => Math.hypot(x - spot.x, z - spot.z) >= 1.03);
   }
@@ -251,9 +281,15 @@ function startGame() {
     const step = currentStep();
     const readyToWater = ["water", "drink"].includes(step) && nearFlower();
     move.hidden = !quest.lantern || Boolean(dialogue || placing || wateringSince !== null);
+    region = areaAt(player.root.position.x);
+    if (area.textContent !== region.name) area.textContent = region.name;
+    const exploring = region !== destinations[0] || traveling;
     const busy = dialogue || placing || wateringSince !== null;
+    area.disabled = Boolean(busy);
+    if (busy) toggleRoutes(false);
+    if (exploring) move.hidden = true;
     for (const target of targets) {
-      const hidden = Boolean(busy) || !target.stages.includes(step) || (target.kind === "bug" && picnic.found[target.index]) ||
+      const hidden = Boolean(busy || exploring) || !target.stages.includes(step) || (target.kind === "bug" && picnic.found[target.index]) ||
         (target.kind === "flower" && readyToWater);
       if (target.button.hidden === hidden) continue;
       if (!hidden) positionTarget(target);
@@ -276,7 +312,14 @@ function startGame() {
     };
     let text = instructions[step];
     let buttonText = "";
-    if (dialogue) {
+    if (exploring && !busy) {
+      text = traveling ? "Walking to " + traveling.name + "…" : region.name;
+      if (!traveling && region === destinations[1]) {
+        text = collected.size === 3 ? "You found all three acorns!" : "Find the glowing acorns · " + collected.size + " / 3";
+      }
+      if (!traveling && region === destinations[2]) text = "Try the stepping stones downstream.";
+      if (!traveling && region === destinations[3]) text = "A hilltop spot for a little cottage.";
+    } else if (dialogue) {
       text = dialogue.text;
       buttonText = dialogue.button;
     } else if (placing) {
@@ -300,20 +343,24 @@ function startGame() {
   }
 
   function markDestination(destination) {
-    marker.position.set(destination.x, 0.075, destination.z);
+    marker.position.set(destination.x, elevation(destination.x) + 0.14, destination.z);
     markerStart = time;
     marker.visible = !reducedMotion.matches;
   }
 
   function walkTo(destination, onArrival = null) {
-    const path = findRoute(player.root.position, destination);
+    const start = player.root.position.clone();
+    start.y = 0;
+    const path = findRoute(start, destination);
     if (!path.length) return;
+    traveling = null;
     waypoints = path;
     arrival = onArrival;
     markDestination(destination);
   }
 
   function stopWalking() {
+    traveling = null;
     waypoints = [];
     arrival = null;
     marker.visible = false;
@@ -344,10 +391,28 @@ function startGame() {
 
   canvas.addEventListener("pointerup", event => {
     if (!event.isPrimary || event.button !== 0 || dialogue || wateringSince !== null) return;
+    if (!routes.hidden) {
+      toggleRoutes(false);
+      return;
+    }
     const rect = canvas.getBoundingClientRect();
     cursor.set((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2);
     raycaster.setFromCamera(cursor, camera);
+    ground.constant = 0;
     if (!raycaster.ray.intersectPlane(ground, tapped)) return;
+    for (let i = 0; i < 4; i++) {
+      ground.constant = -elevation(tapped.x);
+      raycaster.ray.intersectPlane(ground, tapped);
+    }
+    tapped.y = 0;
+    if (!placing && region === destinations[1]) {
+      for (const fruit of landscape.acorns) {
+        if (fruit.visible && Math.hypot(tapped.x - fruit.position.x, tapped.z - fruit.position.z) < 1.2) {
+          walkTo(fruit.position);
+          return;
+        }
+      }
+    }
 
     if (placing) {
       const mat = picnic.mat;
@@ -426,6 +491,7 @@ function startGame() {
   });
 
   function updatePlayer(delta) {
+    player.root.position.y = 0;
     const next = waypoints[0];
     const moving = Boolean(next);
     if (next) {
@@ -446,6 +512,19 @@ function startGame() {
           arrival = null;
           onArrival();
         }
+      }
+    }
+    const { x, z } = player.root.position;
+    player.root.position.y = elevation(x);
+    if (Math.abs(x - 10) < 2 && (Math.abs(z) < 1 || Math.abs(z - 5) < 0.5)) player.root.position.y = 0.1;
+    for (const [i, fruit] of landscape.acorns.entries()) {
+      if (!fruit.visible || player.root.position.distanceToSquared(fruit.position) > 0.8) continue;
+      fruit.visible = false;
+      collected.add(treasures[i].name);
+      try {
+        localStorage.setItem("lantern-garden:acorns", JSON.stringify([...collected]));
+      } catch {
+        saveNotice.hidden = false;
       }
     }
     const gait = moving && !reducedMotion.matches ? Math.sin(time * 15) : 0;
@@ -494,11 +573,11 @@ function startGame() {
   }
 
   function updateCamera(delta) {
-    const narrow = viewportWidth < viewportHeight;
-    cameraTarget.x = (narrow ? 0.22 : -0.24) + player.root.position.x * (narrow ? 0.42 : 0.20);
-    cameraTarget.y = narrow ? 0.76 : 0.60;
-    cameraTarget.z = 0.12 + player.root.position.z * (narrow ? 0.39 : 0.22);
-    softFollow.lerp(cameraTarget, 1 - Math.exp(-delta * 3.2));
+    cameraTarget.copy(player.root.position);
+    cameraTarget.y += 0.7;
+    cameraTarget.z -= 0.65;
+    if (delta === 0) softFollow.copy(cameraTarget);
+    else softFollow.lerp(cameraTarget, 1 - Math.exp(-delta * 5.5));
     camera.position.copy(softFollow).add(cameraOffset);
     camera.lookAt(softFollow);
     camera.updateMatrixWorld();
@@ -511,7 +590,8 @@ function startGame() {
   function positionTarget(target) {
     projected.set(target.position.x, target.height, target.position.z).project(camera);
     const x = THREE.MathUtils.clamp(Math.round((projected.x + 1) * viewportWidth / 2), 76, viewportWidth - 76);
-    const y = Math.round((1 - projected.y) * viewportHeight / 2);
+    const top = x < 260 || x > viewportWidth - 130 ? 112 : 58;
+    const y = THREE.MathUtils.clamp(Math.round((1 - projected.y) * viewportHeight / 2), top, viewportHeight - 95);
     target.button.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
   }
 
@@ -530,6 +610,7 @@ function startGame() {
     updateGuide();
     updateCamera(delta);
     const ambientTime = reducedMotion.matches ? 0 : time;
+    landscape.animate(ambientTime, player.root.position, delta);
     for (const [i, bug] of bugs.entries()) {
       if (!bug.visible) continue;
       const angle = ambientTime * 1.3 + i * Math.PI;

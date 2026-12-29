@@ -1,0 +1,38 @@
+export const island = { x: 23, z: 14 };
+export const creek = { x: 10, width: 3.2, stones: 5 };
+export const destinations = [
+  { name: "Lantern Meadow", x: -0.95, z: 2.85 },
+  { name: "Whispering Woods", x: -15, z: -1 },
+  { name: "Moonbeam Creek", x: 10, z: 0 },
+  { name: "Hearth Hill", x: 17, z: 0 },
+];
+
+export function areaAt(x) {
+  if (x < -7.5) return destinations[1];
+  if (x > 13) return destinations[3];
+  if (x > 7) return destinations[2];
+  return destinations[0];
+}
+
+export function elevation(x) {
+  const t = Math.min(1, Math.max(0, (x - 12) / 5));
+  return 2.4 * t * t * (3 - 2 * t);
+}
+
+export function crossing(x, z) {
+  return Math.abs(x - creek.x) >= creek.width / 2 ||
+    Math.abs(z) <= 0.9 || Math.abs(z - creek.stones) <= 0.37;
+}
+
+export const trees = [
+  [-9,-3], [-11,-5], [-13,-3.8], [-15,-6], [-17,-4], [-19,-2], [-20,1],
+  [-18,3], [-15,4.8], [-13,3.5], [-11,6], [-9,4], [-16.9,0.7],
+  [-6,-8], [-3,-9], [1,-8], [5,-8], [7,-5], [6,7], [-3,8], [-7,7],
+  [13,-6], [16,-4], [19,-4], [20,2], [15,5], [13,7],
+];
+
+export const treasures = [
+  { name: "Rose acorn", x: -18, z: -0.65, color: 0xff91a8 },
+  { name: "Honey acorn", x: -12, z: 2, color: 0xffca59 },
+  { name: "Moon acorn", x: -14.8, z: -4, color: 0x94eaff },
+];

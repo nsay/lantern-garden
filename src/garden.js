@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { plantingSpots } from "./quest.js";
 
-export const island = { x: 8.6, z: 6.6 };
+import { island, creek, elevation, trees, treasures } from "./island.js";
 export const pond = { x: -3.9, z: -0.7, width: 2.55, depth: 1.82 };
 
 const ball = new THREE.SphereGeometry(1, 14, 10);
@@ -174,10 +174,29 @@ function makeLantern(world, x, z, height) {
 }
 
 export function makeGarden(world) {
-  const slab = new THREE.CylinderGeometry(1, 0.86, 0.68, 64);
-  mesh(world, slab, 0x4c5755, 0, -0.36, 0, island.x, 1, island.z);
-  mesh(world, slab, 0x64715c, 0, -0.13, 0, island.x, 0.34, island.z);
-  mesh(world, disk, grassMaterial(), 0, 0.001, 0, island.x, 1, island.z);
+  const ground = new THREE.CircleGeometry(1, 128).rotateX(-Math.PI / 2);
+  // Concentric rings keep the hill slope smooth across the island.
+  const terrain = new THREE.RingGeometry(0, 1, 128, 96).rotateX(-Math.PI / 2);
+  const points = terrain.attributes.position;
+  for (let i = 0; i < points.count; i++) {
+    const x = points.getX(i) * island.x;
+    points.setXYZ(i, x, elevation(x), points.getZ(i) * island.z);
+  }
+  terrain.computeVertexNormals();
+  const cliff = new THREE.CylinderGeometry(1, 1.01, 1, 128, 1, true);
+  const rim = cliff.attributes.position;
+  for (let i = 0; i < rim.count; i++) {
+    const x = rim.getX(i) * island.x;
+    rim.setXYZ(i, x, rim.getY(i) > 0 ? elevation(x) : -0.1, rim.getZ(i) * island.z);
+  }
+  cliff.computeVertexNormals();
+  world.add(new THREE.Mesh(cliff, material(0xb18a68)));
+  const turf = grassMaterial();
+  turf.map.wrapS = turf.map.wrapT = THREE.MirroredRepeatWrapping;
+  turf.map.repeat.set(3, 2);
+  world.add(new THREE.Mesh(terrain, turf));
+  mesh(world, ground, 0xada583, 0, -0.04, 0, island.x + 0.38, 1, island.z + 0.38);
+  mesh(world, ground, 0x477681, 0, -0.12, 0, 70, 1, 70);
 
   for (let i = 0; i < 14; i++) {
     const angle = 0.39 * i + 0.4;
@@ -196,7 +215,7 @@ export function makeGarden(world) {
     stone.rotation.y = (random() - 0.5) * 1.15;
   }
 
-  const trees = [
+  const meadowTrees = [
     [-6.0, -3.35, 1.06, [0x4f7772, 0x628c80, 0x8da68a], true],
     [-4.7, -4.65, 1.48, [0x3f656b, 0x59817a, 0x7c9c85], true],
     [-2.35, -4.8, 1.58, [0x68848a, 0x7b9697, 0xa0aca0]],
@@ -207,7 +226,7 @@ export function makeGarden(world) {
     [-6.2, 2.15, 0.92, [0x5e8a84, 0x83a199, 0xa1b2a0]],
     [6.55, 2.0, 0.89, [0x527f77, 0x75a093, 0x94af98]],
   ];
-  for (const tree of trees) makeTree(world, ...tree);
+  for (const tree of meadowTrees) makeTree(world, ...tree);
 
   const bench = group(world, 4.65, 0, 1.5);
   bench.rotation.y = -0.41;
@@ -447,4 +466,145 @@ export function makePicnic(world) {
   mesh(picnic, stem, 0xc5854f, -0.31, 0.28, -0.06, 0.3, 0.32, 0.3);
   mesh(picnic, new THREE.TorusGeometry(0.2, 0.035, 8, 20), 0xf4b974, -0.31, 0.45, -0.06, 1, 1, 1);
   return picnic;
+}
+
+// Batch repeated pieces of the landscape into one draw per shape and material.
+function batchScenery(world, scenery) {
+  scenery.updateMatrixWorld();
+  const batches = new Map();
+  scenery.traverse(part => {
+    if (!part.isMesh) return;
+    const key = part.geometry.id + "/" + part.material.id;
+    if (!batches.has(key)) batches.set(key, []);
+    batches.get(key).push(part);
+  });
+  for (const parts of batches.values()) {
+    const batch = new THREE.InstancedMesh(parts[0].geometry, parts[0].material, parts.length);
+    parts.forEach((part, i) => batch.setMatrixAt(i, part.matrixWorld));
+    world.add(batch);
+  }
+}
+
+export function makeIsland(world) {
+  const scenery = new THREE.Group();
+  const water = new THREE.MeshStandardMaterial({ color: 0x469eae, roughness: 0.37 });
+  mesh(scenery, box, water, creek.x, 0, 0, creek.width, 0.04, 25.6);
+  for (const side of [-1, 1]) {
+    for (let i = -23; i <= 23; i++) {
+      const x = creek.x + side * creek.width / 2;
+      const z = i * 0.5;
+      if (Math.abs(z) < 1.3 || Math.abs(z - creek.stones) < 0.6) continue;
+      oval(scenery, i % 2 ? 0x8c9988 : 0xb0ad91, x, 0.035, z, 0.13 + random() * 0.22, 0.13, 0.34);
+      if (i % 3 === 0) {
+        for (let j = -1; j <= 1; j++) {
+          oval(scenery, 0x86b873, x + side * 0.21, 0.23, z + j * 0.1, 0.055, 0.41, 0.065).rotation.x = j * 0.38;
+        }
+      }
+    }
+    for (const x of [8.1, 10, 11.9]) {
+      mesh(scenery, box, 0x86584c, x, 0.35, side, 0.15, 0.76, 0.15);
+      oval(scenery, 0xeac28a, x, 0.75, side, 0.12, 0.1, 0.12);
+    }
+    mesh(scenery, box, 0xb47954, 10, 0.57, side, 4, 0.11, 0.11);
+  }
+  for (let i = -6; i <= 6; i++) {
+    mesh(scenery, box, i % 2 ? 0xd19a68 : 0xe0ad79, 10 + i * 0.32, 0.045, 0, 0.312, 0.1, 2.18);
+  }
+  for (let i = -2; i <= 2; i++) {
+    oval(scenery, 0xc5bda2, 10 + i * 0.7, 0.025, creek.stones, 0.395, 0.095, 0.48);
+  }
+  const groves = [];
+  for (const [x, z] of trees) {
+    const forest = x < -7;
+    const base = group(scenery, x, elevation(x), z);
+    const colors = forest ? [0x345e60, 0x477b71, 0x76a47f] : [0x976a84, 0xd38e96, 0xf6b1a2];
+    const crown = group(world, x, elevation(x), z);
+    makeTree(crown, 0, 0, (forest ? 1.65 : 1.28) + random() * 0.66, colors, forest || x < 7);
+    groves.push(crown);
+    for (let j = 0; j < 4; j++) {
+      const dx = 0.67 * Math.cos(j * 2);
+      const dz = 0.77 * Math.sin(j * 2);
+      oval(base, 0x578564, dx, 0.15, dz, 0.4, 0.29, 0.4);
+      if (!forest) continue;
+      const mushroom = group(base, dx * 1.65, 0, dz * 1.65);
+      mesh(mushroom, stem, 0xffddb0, 0, 0.14, 0, 0.08, 0.25, 0.08);
+      oval(mushroom, 0xe77860, 0, 0.28, 0, 0.22, 0.145, 0.22);
+      oval(mushroom, 0xffe8bc, 0.065, 0.403, 0.05, 0.057, 0.025, 0.057);
+    }
+  }
+  for (let i = -34; i <= 34; i++) {
+    const x = i * 0.52;
+    if (Math.abs(x) < 5.6 || Math.abs(x - 10) < 2.2) continue;
+    const z = x < 0 ? Math.sin(x * 0.72) * 1.67 : Math.sin(x * 0.86) * 0.38;
+    oval(scenery, i % 3 ? 0xc6b38a : 0xd7c39d, x, elevation(x) + 0.02, z, 0.34, 0.055, 0.52).rotation.z = Math.atan(elevation(x + 0.5) - elevation(x - 0.5));
+  }
+  for (let i = 0; i < 220; i++) {
+    const x = random() * 42 - 21;
+    const z = random() * 22 - 11;
+    if ((x / 22) ** 2 + (z / 13) ** 2 > 1 || Math.abs(x - 10) < 2 ||
+      (Math.abs(x) < 6 && Math.abs(z) < 4) || Math.abs(z) < 0.9) continue;
+    const patch = group(scenery, x, elevation(x), z);
+    for (const side of [-1, 1]) {
+      oval(patch, 0x8db36a, side * 0.09, 0.09, 0, 0.055, 0.18, 0.06).rotation.z = -side * 0.66;
+    }
+    if (i % 2) continue;
+    for (let j = 0; j < 5; j++) {
+      const a = j * Math.PI * 0.4;
+      oval(patch, i % 4 ? 0xffbbad : 0xffefcf, Math.cos(a) * 0.09, 0.25, Math.sin(a) * 0.09, 0.075, 0.055, 0.075);
+    }
+    oval(patch, 0xffc450, 0, 0.29, 0, 0.073, 0.05, 0.073);
+  }
+  batchScenery(world, scenery);
+
+  const currents = Array.from({ length: 54 }, () =>
+    oval(world, 0x9ed9cf, 8.7 + random() * 2.6, 0.027, 0, 0.021, 0.01, 0.1 + random() * 0.26));
+  const leaves = Array.from({ length: 24 }, () =>
+    oval(world, 0xe8b870, -19 + random() * 11, 0, random() * 9 - 5, 0.096, 0.021, 0.047));
+  const butterflies = [-16, -10, -4, 3, 7, 13, 17].map((x, i) => {
+    const body = group(world, x, 0, 0);
+    oval(body, 0x603c58, 0, 0, 0, 0.036, 0.035, 0.14);
+    const wings = [-1, 1].map(side => {
+      const wing = group(body, 0, 0, 0);
+      oval(wing, i % 2 ? 0xff986b : 0xbca2ff, side * 0.13, 0, 0, 0.16, 0.025, 0.18);
+      return wing;
+    });
+    return { x, body, wings };
+  });
+  const glint = radialTexture("255,212,106", 0.8, 0.28);
+  const acorns = treasures.map(({ x, z, color }) => {
+    const fruit = group(world, x, 0, z);
+    oval(fruit, new THREE.MeshBasicMaterial({ color }), 0, 0.36, 0, 0.21, 0.3, 0.21);
+    oval(fruit, 0x93644b, 0, 0.57, 0, 0.26, 0.13, 0.26);
+    mesh(fruit, stem, 0x795441, 0, 0.72, 0, 0.04, 0.2, 0.04);
+    const sparkle = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glint, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    }));
+    sparkle.scale.set(1.7, 1.7, 1);
+    sparkle.position.y = 0.39;
+    fruit.add(sparkle);
+    return fruit;
+  });
+  function animate(time, player, delta) {
+    // Lower foreground trees when they cover the walker from this camera angle.
+    for (const tree of groves) {
+      const dz = tree.position.z - player.z;
+      const dx = tree.position.x - player.x - dz * 0.156;
+      const inFront = dz > -0.2 && dz < 5 && Math.abs(dx) < 1.8;
+      const scale = THREE.MathUtils.damp(tree.scale.x, inFront ? 0.23 : 1, 9, delta);
+      tree.scale.setScalar(scale);
+    }
+    currents.forEach((part, i) => { part.position.z = (time * 0.93 + i * 4.37) % 24 - 12; });
+    leaves.forEach((leaf, i) => {
+      leaf.position.y = 4 - (time * 0.54 + i * 1.61) % 4;
+      leaf.rotation.set(time + i, i + time * 2, Math.sin(time + i));
+    });
+    butterflies.forEach(({ x, body, wings }, i) => {
+      const t = time + i * 2;
+      body.position.set(x + Math.cos(t) * 0.77, elevation(x) + 1.12 + 0.3 * Math.sin(t * 2), Math.sin(t) * 1.8);
+      body.rotation.y = -t;
+      wings[0].rotation.z = Math.sin(t * 12) * 0.8;
+      wings[1].rotation.z = -wings[0].rotation.z;
+    });
+  }
+  return { acorns, animate };
 }
