@@ -1,10 +1,11 @@
+import { makeBackpack } from "./backpack.js";
 import { bindControls, slide } from "./controls.js";
 import * as THREE from "three";
 import "@fontsource-variable/dm-sans/wght.css";
 import "@fontsource-variable/fraunces/wght.css";
 import "./style.css";
 import { makeCottage, makeRoom, roomWalkable } from "./cottage.js";
-import { doorway, areaAt, destinations, elevation, treasures } from "./island.js";
+import { doorway, areaAt, destinations, elevation } from "./island.js";
 import { makeIsland, makeFirefly, makePip, makePicnic, makeFlower, makeGarden, makeGiftLantern, makeMoth, makePlantingSpot, makePlayer, makeSeed, makeSparks } from "./garden.js";
 import { readPicnic, pipSpot, fireflySpots, petalColors, loadQuest, mothSpot, plantingSpots, saveQuest, seedSpot } from "./quest.js";
 import { canWalk, findRoute } from "./walking.js";
@@ -86,14 +87,8 @@ function startGame() {
   const theme = document.querySelector("#theme");
   const closeMenu = document.querySelector("#close");
   const quest = loadQuest();
-  const collected = new Set();
-  try {
-    const names = JSON.parse(localStorage.getItem("lantern-garden:acorns") || "[]");
-    for (const fruit of treasures) if (names.includes(fruit.name)) collected.add(fruit.name);
-  } catch {
-    saveNotice.hidden = false;
-  }
-  landscape.acorns.forEach((fruit, i) => { fruit.visible = !collected.has(treasures[i].name); });
+  const pack = makeBackpack(scene, landscape.acorns, saveNotice);
+  if (!room.unlock(pack.count)) saveNotice.hidden = false;
   let region = destinations[0];
   let traveling = null;
   const menu = document.querySelector("#menu");
@@ -437,7 +432,7 @@ function startGame() {
     const exploring = region !== destinations[0] || traveling;
     const busy = dialogue || placing || wateringSince !== null;
     const state = [step, region.name, traveling?.name, dialogue?.text, placing, invalidSpot,
-      wateringSince, picnic.found.join(), Boolean(picnic.mat), collected.size].join("|");
+      wateringSince, picnic.found.join(), Boolean(picnic.mat), pack.found.size].join("|");
     if (state === lastHint) return;
     lastHint = state;
     area.textContent = region.name;
@@ -465,10 +460,15 @@ function startGame() {
     if (exploring && !busy) {
       text = traveling ? "Walking to " + traveling.name + "…" : region.name;
       if (!traveling && region === destinations[1]) {
-        text = collected.size === 3 ? "You found all three acorns!" : "Find the glowing acorns · " + collected.size + " / 3";
+        text = pack.count(0) === 3 ? "You found all three acorns!" : "Find the glowing acorns · " + pack.count(0) + " / 3";
       }
-      if (!traveling && region === destinations[2]) text = "Try the stepping stones downstream.";
-      if (!traveling && region === destinations[3]) text = "Tap your cottage to go inside.";
+      if (!traveling && region === destinations[2]) {
+        text = pack.count(1) === 3 ? "Try the stepping stones downstream." : "Look for crystals on both banks · " + pack.count(1) + " / 3";
+      }
+      if (!traveling && region === destinations[3]) {
+        text = pack.count(2) === 3 ? "Tap your cottage to go inside." : "Find the berries by the cottage · " + pack.count(2) + " / 3";
+      }
+      goal.textContent = text;
     } else if (dialogue) {
       text = dialogue.text;
       buttonText = dialogue.button;
@@ -582,10 +582,10 @@ function startGame() {
       visitCottage();
       return;
     }
-    if (!placing && region === destinations[1]) {
-      for (const fruit of landscape.acorns) {
+    if (!placing) {
+      for (const fruit of pack.objects) {
         if (fruit.visible && Math.hypot(tapped.x - fruit.position.x, tapped.z - fruit.position.z) < 1.2) {
-          walkTo(fruit.position);
+          walkTo(new THREE.Vector3(fruit.position.x, 0, fruit.position.z));
           return;
         }
       }
@@ -716,15 +716,10 @@ function startGame() {
     const { x, z } = player.root.position;
     player.root.position.y = elevation(x);
     if (Math.abs(x - 10) < 2 && (Math.abs(z) < 1 || Math.abs(z - 5) < 0.5)) player.root.position.y = 0.1;
-    for (const [i, fruit] of landscape.acorns.entries()) {
-      if (!fruit.visible || player.root.position.distanceToSquared(fruit.position) > 0.8) continue;
-      fruit.visible = false;
-      collected.add(treasures[i].name);
-      try {
-        localStorage.setItem("lantern-garden:acorns", JSON.stringify([...collected]));
-      } catch {
-        saveNotice.hidden = false;
-      }
+    const discovery = pack.collect(player.root.position);
+    if (discovery) {
+      if (!room.unlock(pack.count)) saveNotice.hidden = false;
+      showPlace(discovery);
     }
     if (!dialogue && !menu.open && !placing && wateringSince === null) {
       for (const target of targets) {

@@ -24,8 +24,8 @@ const palettes = [
 function loadRoom() {
   try {
     const saved = JSON.parse(localStorage.getItem(saveKey));
-    if (Array.isArray(saved?.layout) && saved.layout.length === defaults.length &&
-      new Set(saved.layout).size === defaults.length &&
+    if (Array.isArray(saved?.layout) && saved.layout.length >= defaults.length && saved.layout.length <= defaults.length + 3 &&
+      new Set(saved.layout).size === saved.layout.length &&
       saved.layout.every(i => Number.isInteger(i) && spots[i]) &&
       Number.isInteger(saved.theme) && palettes[saved.theme]) return saved;
   } catch {
@@ -175,6 +175,44 @@ export function makeRoom() {
   for (const side of [-1, 1]) oval(chair, rug, side * 0.51, 0.67, 0, 0.18, 0.29, 0.52);
   oval(chair, trim, 0, 0.96, -0.1, 0.33, 0.32, 0.11);
   planter(plant, 0, 0, 0, 1.16);
+  const prizes = [group(scene, 0, 0, 0), group(scene, 0, 0, 0), group(scene, 0, 0, 0)];
+  const [bunny, crystal, stool] = prizes;
+  oval(bunny, ivory, 0, 0.4, 0, 0.37, 0.43, 0.33);
+  oval(bunny, ivory, 0, 0.94, 0, 0.44, 0.39, 0.38);
+  for (const side of [-1, 1]) {
+    oval(bunny, ivory, side * 0.21, 1.46, 0, 0.14, 0.41, 0.12);
+    oval(bunny, rose, side * 0.21, 1.46, 0.08, 0.078, 0.3, 0.055);
+    oval(bunny, 0x39293a, side * 0.16, 0.97, 0.35, 0.04, 0.05, 0.03);
+    oval(bunny, rose, side * 0.24, 0.22, 0.25, 0.17, 0.16, 0.18);
+  }
+  oval(bunny, rose, 0, 0.86, 0.38, 0.065, 0.045, 0.035);
+  mesh(crystal, cylinder, wood, 0, 0.16, 0, 0.48, 0.32, 0.48);
+  mesh(crystal, new THREE.OctahedronGeometry(1), new THREE.MeshBasicMaterial({ color: 0x95f7ff }), 0, 0.85, 0, 0.45, 0.69, 0.45);
+  const blue = new THREE.PointLight(0x56eaff, 2, 2.5);
+  blue.position.y = 0.85;
+  crystal.add(blue);
+  mesh(stool, stem, honey, 0, 0.33, 0, 0.31, 0.63, 0.31);
+  oval(stool, 0xe55368, 0, 0.72, 0, 0.59, 0.29, 0.59);
+  for (let i = 0; i < 6; i++) {
+    oval(stool, ivory, Math.cos(i * Math.PI / 3) * 0.41, 0.92, Math.sin(i * Math.PI / 3) * 0.41, 0.065, 0.04, 0.065);
+  }
+  for (const prize of prizes) prize.visible = false;
+  // Keep the earned order stable so older layouts retain their slot numbers.
+  state.prizes = Array.isArray(state.prizes) ? [...new Set(state.prizes.filter(i => Number.isInteger(i) && prizes[i]))] : [];
+  state.layout.length = Math.min(state.layout.length, defaults.length + state.prizes.length);
+  function unlock(count) {
+    const previous = state.prizes.length;
+    for (const [i, prize] of prizes.entries()) {
+      if (count(i) === 3 && !state.prizes.includes(i)) state.prizes.push(i);
+      prize.visible = state.prizes.includes(i);
+    }
+    items.splice(defaults.length, items.length, ...state.prizes.map(i => prizes[i]));
+    while (state.layout.length < items.length) {
+      state.layout.push(spots.findIndex((_, index) => !state.layout.includes(index)));
+    }
+    refresh(null);
+    return previous === state.prizes.length || save();
+  }
   const pads = spots.map(([x, z]) => mesh(scene, cylinder, glow, x, 0.026, z, 0.46, 0.035, 0.46));
   function refresh(selected) {
     const palette = palettes[state.theme];
@@ -194,5 +232,5 @@ export function makeRoom() {
     }
   }
   refresh(null);
-  return { scene, items, pads, state, refresh, save, palettes };
+  return { scene, items, pads, state, refresh, save, palettes, unlock };
 }

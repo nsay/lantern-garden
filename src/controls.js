@@ -54,6 +54,7 @@ export function bindControls(canvas, { tap, interrupt, blocked, menu }) {
   window.addEventListener("keydown", event => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.code === "Escape" && !event.repeat) {
+      event.preventDefault();
       reset();
       menu();
     }
