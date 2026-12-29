@@ -85,7 +85,28 @@ h1 {
   box-shadow: 0 5px 16px #142a3138;
 }
 
-#hint:empty { display: none; }
+#hint:has(#speaker:not([hidden])) {
+  max-width: 335px;
+  padding: 12px 18px;
+  border-color: #e7c8a97b;
+  border-radius: 18px;
+  line-height: 1.45;
+}
+
+#speaker {
+  display: block;
+  margin-bottom: 3px;
+  color: #ffcc98;
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-size: 18px;
+}
+
+#save-notice {
+  margin: 0;
+  color: #fff2d4;
+  font-size: 13px;
+  text-shadow: 0 1px 6px #142a31;
+}
 
 button {
   border: 0;
@@ -101,7 +122,7 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
-#water {
+#action {
   min-height: 54px;
   padding: 0 26px;
   border-bottom: 3px solid #c57f54;
@@ -112,9 +133,9 @@ button:focus-visible {
   font-size: 18px;
 }
 
-#water:active { transform: translateY(2px); }
+#action:active { transform: translateY(2px); }
 
-.flower-label {
+.target-label {
   position: absolute;
   top: 0;
   left: 0;
@@ -128,11 +149,14 @@ button:focus-visible {
   font-size: 14px;
 }
 
-.flower-label span {
+.target-label span {
   margin-right: 3px;
   color: #9a562d;
   font-size: 17px;
 }
+
+.target-label[data-kind="moth"] { background: #f3e2eb; border-color: #ffe4f3; }
+.target-label[data-kind="moth"] span { color: #86516b; }
 
 @media (max-width: 560px) {
   .title { top: max(20px, calc(env(safe-area-inset-top) + 4px)); left: max(17px, env(safe-area-inset-left)); }

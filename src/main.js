@@ -2,20 +2,23 @@ import * as THREE from "three";
 import "@fontsource-variable/dm-sans/wght.css";
 import "@fontsource-variable/fraunces/wght.css";
 import "./style.css";
-import { flowerPosition, makeFlower, makeGarden, makePlayer, makeSparks } from "./garden.js";
-import { findRoute } from "./walking.js";
+import { makeFlower, makeGarden, makeGiftLantern, makeMoth, makePlantingSpot, makePlayer, makeSeed, makeSparks } from "./garden.js";
+import { loadQuest, mothSpot, plantingSpots, saveQuest, seedSpot } from "./quest.js";
+import { canWalk, findRoute } from "./walking.js";
 
 const canvas = document.querySelector("#garden");
-const hint = document.querySelector("#hint");
-const label = document.querySelector("#flower");
-const water = document.querySelector("#water");
+const message = document.querySelector("#message");
+const speaker = document.querySelector("#speaker");
+const action = document.querySelector("#action");
+const targetContainer = document.querySelector("#targets");
+const saveNotice = document.querySelector("#save-notice");
 
 function startGame() {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   } catch (error) {
-    hint.textContent = "This browser couldn’t open the 3D garden.";
+    message.textContent = "This browser couldn’t open the 3D garden.";
     console.error(error);
     return;
   }
@@ -33,6 +36,11 @@ function startGame() {
 
   const ripples = makeGarden(scene);
   const flower = makeFlower(scene);
+  const flowerPosition = flower.plant.position;
+  const moth = makeMoth(scene, mothSpot);
+  const seed = makeSeed(scene, seedSpot);
+  const plotRings = plantingSpots.map(spot => makePlantingSpot(scene, spot));
+  const lantern = makeGiftLantern(scene);
   const player = makePlayer(scene);
   player.root.position.set(-0.95, 0, 2.85);
   const sparks = makeSparks(scene);
@@ -46,15 +54,21 @@ function startGame() {
   const tapped = new THREE.Vector3();
   const projected = new THREE.Vector3();
   const direction = new THREE.Vector3();
-  const approach = flowerPosition.clone().add(new THREE.Vector3(-0.43, 0, 0.99));
+  const approach = new THREE.Vector3();
+  const projectedTarget = new THREE.Vector3();
+  const quest = loadQuest();
+  if (quest.lantern && !canPlaceLantern(quest.lantern)) quest.lantern = null;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let viewportWidth = 0;
   let viewportHeight = 0;
   let waypoints = [];
-  let phase = "seeking";
-  let hasWalked = false;
+  let arrival = null;
+  let dialogue = null;
+  let placing = false;
+  let invalidSpot = false;
   let time = 0;
-  let animationStart = 0;
+  let wateringSince = null;
+  let bloomSince = null;
 
   const ringMaterial = new THREE.MeshBasicMaterial({ color: 0xffde9c, transparent: true, depthWrite: false });
   const marker = new THREE.Mesh(new THREE.RingGeometry(0.19, 0.228, 32).rotateX(-Math.PI / 2), ringMaterial);
@@ -85,56 +99,222 @@ function startGame() {
     renderer.setSize(viewportWidth, viewportHeight, false);
   }
 
-  function updateGuide() {
-    const near = player.root.position.distanceTo(flowerPosition) <= 1.52;
-    const ready = phase === "seeking" && near;
-    water.hidden = !ready;
-    label.hidden = phase !== "seeking" || near;
-    let message = "";
-    if (phase === "bloomed") message = "You made the glowflower bloom!";
-    if (phase === "seeking" && !ready) message = hasWalked ? "Find the glowflower." : "Tap the ground to walk.";
-    if (hint.textContent !== message) hint.textContent = message;
+  const mothPosition = new THREE.Vector3(mothSpot.x, 0, mothSpot.z);
+  const seedPosition = new THREE.Vector3(seedSpot.x, 0, seedSpot.z);
+  const targets = [
+    createTarget("moth", "Talk to Moth", "✦", mothPosition, 1.55, ["meet", "reward"], talkToMoth),
+    createTarget("seed", "Pick up seed", "✧", seedPosition, 0.82, ["seed"], () => {
+      updateQuest({ stage: "plant" });
+    }),
+    ...plantingSpots.map(spot => createTarget("plot", spot.label, "✧", new THREE.Vector3(spot.x, 0, spot.z), 0.45, ["plant"], () => {
+      updateQuest({ stage: "water", plot: spot.id });
+    })),
+    createTarget("flower", "Glowflower", "✧", flowerPosition, 1.59, ["water"]),
+  ];
+
+  function createTarget(kind, name, icon, position, height, stages, interact) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "target-label";
+    button.dataset.kind = kind;
+    button.hidden = true;
+    const glyph = document.createElement("span");
+    glyph.setAttribute("aria-hidden", "true");
+    glyph.textContent = icon;
+    button.append(glyph, name);
+    targetContainer.append(button);
+    const target = { kind, position, height, stages, interact, button };
+    button.addEventListener("click", () => approachTarget(target));
+    return target;
   }
 
-  function walkTo(destination) {
-    if (phase === "watering") return;
-    const path = findRoute(player.root.position, destination);
-    if (!path.length) return;
-    hasWalked = true;
-    waypoints = path;
+  function canPlaceLantern({ x, z }) {
+    return canWalk(x, z) &&
+      Math.hypot(x - mothSpot.x, z - mothSpot.z) >= 0.65 &&
+      plantingSpots.every(spot => Math.hypot(x - spot.x, z - spot.z) >= 1.03);
+  }
+
+  function updateQuest(changes) {
+    Object.assign(quest, changes);
+    saveNotice.hidden = saveQuest(quest);
+    showQuestObjects();
+    updateGuide();
+  }
+
+  function showQuestObjects() {
+    seed.visible = quest.stage === "seed";
+    for (const ring of plotRings) ring.visible = quest.stage === "plant";
+    flower.plant.visible = quest.plot !== null;
+    if (quest.plot) {
+      const spot = plantingSpots.find(item => item.id === quest.plot);
+      flowerPosition.set(spot.x, 0, spot.z);
+    }
+    const bloomed = quest.stage === "reward" || quest.stage === "lantern";
+    flower.bud.visible = !bloomed;
+    flower.bloom.visible = bloomed;
+    flower.glow.visible = bloomed;
+    lantern.visible = quest.lantern !== null;
+    if (quest.lantern) lantern.position.set(quest.lantern.x, 0, quest.lantern.z);
+  }
+
+  function talkToMoth() {
+    if (quest.stage === "meet") {
+      dialogue = {
+        text: "I keep bumping into my own doorstep. Could you grow me a light?",
+        button: "I’ll find a seed",
+      };
+      updateQuest({ stage: "seed" });
+    } else if (quest.stage === "reward") {
+      dialogue = {
+        text: "I can see my doorstep! Take this lantern. Where should it glow?",
+        button: "Place my lantern",
+      };
+      updateQuest({ stage: "lantern" });
+    }
+  }
+
+  function nearFlower() {
+    return player.root.position.distanceToSquared(flowerPosition) <= 1.52 ** 2;
+  }
+
+  function updateGuide() {
+    const readyToWater = quest.stage === "water" && nearFlower();
+    const busy = dialogue || placing || wateringSince !== null;
+    for (const target of targets) {
+      const hidden = Boolean(busy) || !target.stages.includes(quest.stage) ||
+        (target.kind === "flower" && readyToWater);
+      if (target.button.hidden === hidden) continue;
+      if (!hidden) positionTarget(target);
+      target.button.hidden = hidden;
+    }
+
+    const instructions = {
+      meet: "Tap to walk, or tap Moth to talk.",
+      seed: "Find the seed by the pond.",
+      plant: "Choose where to plant your seed.",
+      water: readyToWater ? "Give your seed a drink." : "Walk over to your glowflower.",
+      reward: "It bloomed! Go tell Moth.",
+      lantern: quest.lantern ? "Your garden is glowing." : "Find a home for your lantern.",
+    };
+    let text = instructions[quest.stage];
+    let buttonText = "";
+    if (dialogue) {
+      text = dialogue.text;
+      buttonText = dialogue.button;
+    } else if (placing) {
+      text = invalidSpot ? "Pick an open spot on the grass." : "Tap the grass to set down your lantern.";
+      buttonText = "Cancel";
+    } else if (wateringSince !== null) {
+      text = "A little sip for the glowflower…";
+    } else if (readyToWater) {
+      buttonText = "Water flower";
+    } else if (quest.stage === "lantern") {
+      buttonText = quest.lantern ? "Move lantern" : "Place lantern";
+    }
+    speaker.hidden = !dialogue;
+    if (message.textContent !== text) message.textContent = text;
+    if (action.textContent !== buttonText) action.textContent = buttonText;
+    action.hidden = !buttonText;
+  }
+
+  function markDestination(destination) {
     marker.position.set(destination.x, 0.075, destination.z);
     markerStart = time;
     marker.visible = !reducedMotion.matches;
   }
 
-  function goToFlower() {
-    walkTo(approach);
+  function walkTo(destination, onArrival = null) {
+    const path = findRoute(player.root.position, destination);
+    if (!path.length) return;
+    waypoints = path;
+    arrival = onArrival;
+    markDestination(destination);
+  }
+
+  function stopWalking() {
+    waypoints = [];
+    arrival = null;
+    marker.visible = false;
+  }
+
+  function face(target) {
+    direction.subVectors(target, player.root.position);
+    player.model.rotation.y = Math.atan2(direction.x, direction.z);
+  }
+
+  function approachTarget(target) {
+    if (target.button.hidden) return;
+    const interact = () => {
+      face(target.position);
+      target.interact?.();
+    };
+    if (target.interact && player.root.position.distanceToSquared(target.position) <= 1.1 ** 2) {
+      stopWalking();
+      interact();
+      return;
+    }
+
+    approach.copy(target.position);
+    approach.x += target.kind === "moth" ? -0.03 : 0.22;
+    approach.z += target.kind === "moth" ? 0.68 : 0.83;
+    walkTo(approach, interact);
   }
 
   canvas.addEventListener("pointerup", event => {
-    if (!event.isPrimary || event.button !== 0) return;
+    if (!event.isPrimary || event.button !== 0 || dialogue || wateringSince !== null) return;
     const rect = canvas.getBoundingClientRect();
     cursor.set((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2);
     raycaster.setFromCamera(cursor, camera);
-    if (phase === "seeking") {
-      projected.copy(flowerPosition).add(new THREE.Vector3(0, 0.65, 0)).project(camera);
-      if (Math.hypot((projected.x - cursor.x) * rect.width, (projected.y - cursor.y) * rect.height) < 65) {
-        goToFlower();
-        return;
+    if (!raycaster.ray.intersectPlane(ground, tapped)) return;
+
+    if (placing) {
+      invalidSpot = !canPlaceLantern(tapped);
+      if (!invalidSpot) {
+        placing = false;
+        markDestination(tapped);
+        updateQuest({ lantern: { x: tapped.x, z: tapped.z } });
+      } else {
+        updateGuide();
       }
+      return;
     }
-    if (raycaster.ray.intersectPlane(ground, tapped)) walkTo(tapped);
+
+    let hit = null;
+    let hitDistance = 32;
+    for (const target of targets) {
+      if (target.button.hidden) continue;
+      projectedTarget.copy(target.position);
+      projectedTarget.y = target.height * 0.50;
+      projectedTarget.project(camera);
+      const distance = Math.hypot((projectedTarget.x - cursor.x) * rect.width / 2,
+        (projectedTarget.y - cursor.y) * rect.height / 2);
+      if (distance >= hitDistance) continue;
+      hit = target;
+      hitDistance = distance;
+    }
+    if (hit) approachTarget(hit);
+    else walkTo(tapped);
   });
 
-  label.addEventListener("click", goToFlower);
-  water.addEventListener("click", () => {
-    if (phase !== "seeking" || player.root.position.distanceTo(flowerPosition) > 1.52) return;
-    phase = "watering";
-    animationStart = time;
-    waypoints = [];
-    marker.visible = false;
-    direction.subVectors(flowerPosition, player.root.position);
-    player.model.rotation.y = Math.atan2(direction.x, direction.z);
+  function beginPlacement() {
+    stopWalking();
+    invalidSpot = false;
+    placing = true;
+  }
+
+  action.addEventListener("click", () => {
+    if (dialogue) {
+      dialogue = null;
+      if (quest.stage === "lantern") beginPlacement();
+    } else if (placing) {
+      placing = false;
+    } else if (quest.stage === "water" && nearFlower() && wateringSince === null) {
+      stopWalking();
+      face(flowerPosition);
+      wateringSince = time;
+    } else if (quest.stage === "lantern") {
+      beginPlacement();
+    }
     updateGuide();
   });
 
@@ -154,6 +334,11 @@ function startGame() {
       if (step >= distance) {
         player.root.position.copy(next);
         waypoints.shift();
+        if (!waypoints.length && arrival) {
+          const onArrival = arrival;
+          arrival = null;
+          onArrival();
+        }
       }
     }
     const gait = moving && !reducedMotion.matches ? Math.sin(time * 15) : 0;
@@ -169,8 +354,8 @@ function startGame() {
   }
 
   function updateFlower() {
-    if (phase === "watering") {
-      const age = time - animationStart;
+    if (wateringSince !== null) {
+      const age = time - wateringSince;
       const bloomTime = reducedMotion.matches ? 0.38 : 0.86;
       player.can.visible = true;
       player.can.rotation.x = THREE.MathUtils.smoothstep(age, 0, 0.22) * 0.55;
@@ -184,15 +369,15 @@ function startGame() {
         drop.position.y = THREE.MathUtils.lerp(0.84, 0.17, t) + Math.sin(t * Math.PI) * 0.46;
       }
       if (age >= bloomTime) {
-        phase = "bloomed";
+        wateringSince = null;
+        bloomSince = time;
         player.can.visible = false;
-        flower.bud.visible = false;
-        flower.bloom.visible = true;
-        flower.glow.visible = true;
+        for (const drop of drops) drop.visible = false;
+        updateQuest({ stage: "reward" });
       }
     }
-    if (phase === "bloomed") {
-      const growth = reducedMotion.matches ? 1 : THREE.MathUtils.smoothstep(time - animationStart, 0.86, 1.45);
+    if (flower.bloom.visible) {
+      const growth = reducedMotion.matches || bloomSince === null ? 1 : THREE.MathUtils.smoothstep(time - bloomSince, 0, 0.59);
       flower.bloom.scale.setScalar(Math.max(0.015, growth));
       flower.glow.material.opacity = growth * 0.66;
       flower.light.intensity = growth * 10;
@@ -210,17 +395,23 @@ function startGame() {
     camera.lookAt(softFollow);
     camera.updateMatrixWorld();
 
-    if (!label.hidden) {
-      projected.set(flowerPosition.x, 1.59, flowerPosition.z).project(camera);
-      const x = Math.round((projected.x + 1) * viewportWidth / 2);
-      const y = Math.round((1 - projected.y) * viewportHeight / 2);
-      label.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+    for (const target of targets) {
+      if (!target.button.hidden) positionTarget(target);
     }
+  }
+
+  function positionTarget(target) {
+    projected.set(target.position.x, target.height, target.position.z).project(camera);
+    const x = THREE.MathUtils.clamp(Math.round((projected.x + 1) * viewportWidth / 2), 76, viewportWidth - 76);
+    const y = Math.round((1 - projected.y) * viewportHeight / 2);
+    target.button.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
   }
 
   resize();
   window.addEventListener("resize", resize);
+  showQuestObjects();
   updateGuide();
+  updateCamera(0);
   let previous = performance.now();
   renderer.setAnimationLoop(now => {
     const delta = Math.min((now - previous) / 1000, 0.05);
@@ -231,6 +422,8 @@ function startGame() {
     updateGuide();
     updateCamera(delta);
     const ambientTime = reducedMotion.matches ? 0 : time;
+    moth.position.y = 0.81 + Math.sin(ambientTime * 2.4) * 0.075;
+    moth.rotation.z = Math.sin(ambientTime * 1.8) * 0.04;
     for (const [i, ripple] of ripples.entries()) {
       const age = (ambientTime * 0.35 + i * 0.36) % 1;
       const radius = 0.18 + age * 0.51;
@@ -238,7 +431,7 @@ function startGame() {
       ripple.material.opacity = Math.sin(age * Math.PI) * 0.36;
     }
     for (const [i, { mote, angle, radius, height }] of sparks.entries()) {
-      const lit = phase === "bloomed" && i < 12;
+      const lit = flower.bloom.visible && i < 12;
       const a = angle + ambientTime * (lit ? 0.64 : 0.25);
       const orbit = lit ? radius * 0.9 : radius * 6.1;
       mote.position.set(

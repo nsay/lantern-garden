@@ -1,8 +1,8 @@
 import * as THREE from "three";
+import { plantingSpots } from "./quest.js";
 
 export const island = { x: 8.6, z: 6.6 };
 export const pond = { x: -3.9, z: -0.7, width: 2.55, depth: 1.82 };
-export const flowerPosition = new THREE.Vector3(1.85, 0, -1.1);
 
 const ball = new THREE.SphereGeometry(1, 14, 10);
 const box = new THREE.BoxGeometry();
@@ -228,7 +228,7 @@ export function makeGarden(world) {
     const z = (random() * 2 - 1) * 5.9;
     if ((x / 8.1) ** 2 + (z / 6) ** 2 > 1 || Math.abs(x) < 1.0 ||
       ((x - pond.x) / 2.8) ** 2 + ((z - pond.z) / 2.12) ** 2 < 1 ||
-      Math.hypot(x - flowerPosition.x, z - flowerPosition.z) < 1.25) continue;
+      plantingSpots.some(spot => Math.hypot(x - spot.x, z - spot.z) < 1.25)) continue;
     const patch = group(grass, x, 0, z);
     patch.rotation.y = random() * Math.PI;
     for (let j = -1; j <= 1; j++) {
@@ -249,16 +249,23 @@ export function makeGarden(world) {
   return ripples;
 }
 
-export function makeFlower(world) {
-  const plant = group(world, flowerPosition.x, 0, flowerPosition.z);
-  mesh(plant, disk, 0x597b62, 0, 0.008, 0, 1.04, 1, 0.82);
-  oval(plant, 0x80695c, 0, 0.021, 0, 0.72, 0.10, 0.55);
+export function makePlantingSpot(world, { x, z }) {
+  const bed = group(world, x, 0, z);
+  mesh(bed, disk, 0x597b62, 0, 0.008, 0, 1.04, 1, 0.82);
+  oval(bed, 0x80695c, 0, 0.021, 0, 0.72, 0.10, 0.55);
   for (let i = 0; i < 9; i++) {
     const angle = i * Math.PI * 2 / 9;
-    const pebble = oval(plant, i % 2 ? 0xb1b39c : 0x939b8b, Math.cos(angle) * 0.81, 0.041, Math.sin(angle) * 0.64, 0.155, 0.072, 0.122);
+    const pebble = oval(bed, i % 2 ? 0xb1b39c : 0x939b8b, Math.cos(angle) * 0.81, 0.041, Math.sin(angle) * 0.64, 0.155, 0.072, 0.122);
     pebble.rotation.y = -angle;
   }
+  const ring = mesh(bed, new THREE.RingGeometry(0.962, 1, 48).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: 0xf7d999 }), 0, 0.03, 0, 1.05, 1, 0.82);
+  ring.visible = false;
+  return ring;
+}
 
+export function makeFlower(world) {
+  const plant = group(world, 0, 0, 0);
   const stalk = group(plant, 0, 0.09, 0);
   mesh(stalk, stem, 0x477c61, 0, 0.46, 0, 0.062, 0.92, 0.062);
   oval(stalk, 0x6eaa77, -0.20, 0.29, 0, 0.25, 0.082, 0.12).rotation.z = -0.42;
@@ -290,6 +297,59 @@ export function makeFlower(world) {
   light.position.y = 0.9;
   plant.add(light);
   return { plant, stalk, bud, bloom, glow, light };
+}
+
+export function makeMoth(world, { x, z }) {
+  shadow(world, x, z, 0.84, 0.55);
+  const body = group(world, x, 0.81, z);
+  oval(body, 0xab7896, 0, -0.03, 0, 0.25, 0.31, 0.20);
+  for (const side of [-1, 1]) {
+    const wing = group(body, side * 0.15, 0.03, -0.13);
+    oval(wing, 0xb999c6, side * 0.32, 0.14, 0, 0.41, 0.23, 0.07).rotation.z = side * 0.56;
+    oval(wing, 0xceacd1, side * 0.26, -0.09, 0.02, 0.32, 0.20, 0.072).rotation.z = side * -0.37;
+    oval(wing, 0xeec5bf, side * 0.40, 0.20, 0.065, 0.10, 0.084, 0.023);
+    const antenna = mesh(body, stem, 0x7a516b, side * 0.13, 0.55, 0.033, 0.026, 0.24, 0.026);
+    antenna.rotation.z = side * -0.42;
+    oval(body, 0xefbea6, side * 0.18, 0.66, 0.033, 0.051, 0.056, 0.049);
+  }
+  oval(body, 0xedd0be, 0, 0.25, 0.12, 0.27, 0.26, 0.23);
+  for (const side of [-1, 1]) {
+    oval(body, 0x443448, side * 0.091, 0.25, 0.334, 0.024, 0.033, 0.013);
+    oval(body, 0xda909b, side * 0.146, 0.17, 0.311, 0.043, 0.023, 0.016);
+  }
+  return body;
+}
+
+export function makeSeed(world, { x, z }) {
+  const seedling = group(world, x, 0, z);
+  shadow(seedling, 0, 0, 0.43, 0.33);
+  const kernel = oval(seedling, 0xe9ab70, 0, 0.28, 0, 0.208, 0.27, 0.165);
+  kernel.rotation.z = -0.31;
+  oval(seedling, 0xffd9a0, -0.052, 0.36, 0.115, 0.076, 0.145, 0.064).rotation.z = -0.31;
+  oval(seedling, 0x8cab76, 0.10, 0.54, 0, 0.125, 0.049, 0.07).rotation.z = 0.62;
+  return seedling;
+}
+
+export function makeGiftLantern(world) {
+  const lantern = group(world, 0, 0, 0);
+  shadow(lantern, 0, 0, 0.57, 0.54);
+  const frame = new THREE.CylinderGeometry(1, 1.14, 1, 6);
+  mesh(lantern, frame, 0x77535d, 0, 0.13, 0, 0.29, 0.21, 0.29);
+  mesh(lantern, frame, new THREE.MeshBasicMaterial({ color: 0xffcc86 }), 0, 0.37, 0, 0.23, 0.33, 0.23);
+  for (let i = 0; i < 6; i++) {
+    const angle = i * Math.PI / 3;
+    mesh(lantern, box, 0x986375, Math.sin(angle) * 0.245, 0.37, Math.cos(angle) * 0.245, 0.038, 0.39, 0.038);
+  }
+  mesh(lantern, stem, 0x986375, 0, 0.57, 0, 0.34, 0.18, 0.34);
+  mesh(lantern, new THREE.TorusGeometry(0.09, 0.027, 8, 20), 0xca8a82, 0, 0.72, 0, 1, 1, 1);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: radialTexture("255,162,74", 0, 0.27),
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  }));
+  halo.position.y = 0.37;
+  halo.scale.set(1.85, 1.85, 1);
+  lantern.add(halo);
+  return lantern;
 }
 
 export function makePlayer(world) {
