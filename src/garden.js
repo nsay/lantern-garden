@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { plantingSpots } from "./quest.js";
 
-import { island, creek, elevation, trees, treasures } from "./island.js";
+import { island, creek, doorway, elevation, trees, treasures } from "./island.js";
 export const pond = { x: -3.9, z: -0.7, width: 2.55, depth: 1.82 };
 
 const ball = new THREE.SphereGeometry(1, 14, 10);
@@ -568,7 +568,9 @@ export function makeIsland(world) {
       oval(wing, i % 2 ? 0xff986b : 0xbca2ff, side * 0.13, 0, 0, 0.16, 0.025, 0.18);
       return wing;
     });
-    return { x, body, wings };
+    // Keep the hill butterfly's whole orbit in front of the cottage.
+    const z = Math.abs(x - doorway.x) < 3 ? doorway.z + 3 : 0;
+    return { x, z, body, wings };
   });
   const glint = radialTexture("255,212,106", 0.8, 0.28);
   const acorns = treasures.map(({ x, z, color }) => {
@@ -598,9 +600,9 @@ export function makeIsland(world) {
       leaf.position.y = 4 - (time * 0.54 + i * 1.61) % 4;
       leaf.rotation.set(time + i, i + time * 2, Math.sin(time + i));
     });
-    butterflies.forEach(({ x, body, wings }, i) => {
+    butterflies.forEach(({ x, z, body, wings }, i) => {
       const t = time + i * 2;
-      body.position.set(x + Math.cos(t) * 0.77, elevation(x) + 1.12 + 0.3 * Math.sin(t * 2), Math.sin(t) * 1.8);
+      body.position.set(x + Math.cos(t) * 0.77, elevation(x) + 1.12 + 0.3 * Math.sin(t * 2), z + Math.sin(t) * 1.8);
       body.rotation.y = -t;
       wings[0].rotation.z = Math.sin(t * 12) * 0.8;
       wings[1].rotation.z = -wings[0].rotation.z;

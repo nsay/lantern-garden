@@ -56,7 +56,9 @@ export function makeCottage(scene) {
   const house = group(scene, doorway.x, elevation(doorway.x), doorway.z);
   shadow(house, 0, -1, 3.5, 2.5);
   mesh(house, box, wood, 0, -0.28, -1.5, 4.38, 0.83, 3.06);
-  mesh(house, box, ivory, 0, 1.11, -1.5, 4.2, 2.1, 3);
+  // The wall and gable share an edge. Overlapping their flat faces causes depth flicker.
+  const eaves = 2;
+  mesh(house, box, ivory, 0, eaves / 2, -1.5, 4.2, eaves, 3);
   for (const side of [-1, 1]) {
     mesh(house, box, wood, side * 2, 1.11, 0, 0.17, 2.14, 0.17);
     roundWindow(house, side * 1.39, 1.2, 0, 0.47);
@@ -65,9 +67,9 @@ export function makeCottage(scene) {
   }
   // Layered clay tiles fan out from the ridge.
   const gable = new THREE.Shape();
-  gable.moveTo(-2.1, 2);
+  gable.moveTo(-2.1, eaves);
   gable.lineTo(0, 3.45);
-  gable.lineTo(2.1, 2);
+  gable.lineTo(2.1, eaves);
   const face = new THREE.ExtrudeGeometry(gable, { depth: 3, bevelEnabled: false });
   mesh(house, face, honey, 0, 0, -3, 1, 1, 1);
   for (const side of [-1, 1]) {
