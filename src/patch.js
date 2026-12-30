@@ -227,6 +227,13 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
   const buy = id => buyItem(garden, id, save);
   const craft = id => craftRecipe(garden, id, save);
   const made = id => id === wick.id ? garden.trail === "ready" : garden.crafted.includes(id);
-  return { dialog, harvest, craft, made, get trail() { return garden.trail; },
+  function recordButterfly() {
+    if (garden.caughtButterfly) return true;
+    if (!save({ ...garden, caughtButterfly: true })) return false;
+    garden.caughtButterfly = true;
+    return true;
+  }
+  return { dialog, harvest, craft, made, recordButterfly,
+    get caughtButterfly() { return garden.caughtButterfly; }, get trail() { return garden.trail; },
     progressTrail: next => advanceTrail(garden, next, save), get planter() { return garden.planter; }, get coins() { return garden.coins; }, hearts, advance, owns, buy, sell, hit, open, animate, started };
 }

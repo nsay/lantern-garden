@@ -1,3 +1,4 @@
+import { catchRadius, makeGroveButterfly } from "./butterfly.js";
 import { makeGrove } from "./grove.js";
 import { grove, trailOpen, trailObjective } from "./trail.js";
 import { recipes } from "./recipes.js";
@@ -237,7 +238,7 @@ function startGame() {
     panelTitle.textContent = shortcut.textContent.trim();
     panelTitle.toggleAttribute("autofocus", panel === "friends");
     document.querySelector("#pack-wallet").hidden = panel !== "pack";
-    if (panel === "pack") pack.showInventory(patch.harvest, patch.coins, patch.trail === "found");
+    if (panel === "pack") pack.showInventory(patch.harvest, patch.coins, patch.trail === "found", patch.caughtButterfly);
     if (panel === "friends") showFriends();
     if (panel === "quests") questLog.show(questEntries(quest, patch, pack.collectionProgress()));
     if (panel === "map") drawMap(inside ? doorway : player.root.position, pip.visible, wardrobe.mapProfile(), trailOpen(patch.trail));
@@ -272,6 +273,31 @@ function startGame() {
   } });
 
   const falls = makeGrove(scene, patch);
+  const butterfly = makeGroveButterfly(scene);
+  function nearButterfly() {
+    const playerPos = player.root.position;
+    const spot = butterfly.root.position;
+    return butterfly.visible && Math.hypot(playerPos.x - spot.x, playerPos.z - spot.z) <= catchRadius;
+  }
+  function tryButterfly() {
+    if (!butterfly.visible) return;
+    if (!butterfly.resting) return showPlace("It’ll land on another flower soon.");
+    if (!nearButterfly()) {
+      const spot = butterfly.root.position.clone();
+      spot.y = 0;
+      walkTo(spot, () => {
+        if (nearButterfly() && butterfly.resting) tryButterfly();
+        else showPlace("It’ll land on another flower soon.");
+      });
+      return;
+    }
+    stopWalking();
+    const firstCatch = !patch.caughtButterfly;
+    if (!patch.recordButterfly()) return;
+    butterfly.release();
+    play("pickup");
+    showPlace(firstCatch ? "Goldenwing butterfly found!" : "You caught and released a Goldenwing!");
+  }
   setTrailOpen(trailOpen(patch.trail));
   function useLamp() {
     stopWalking();
@@ -345,6 +371,7 @@ function startGame() {
   window.addEventListener("keydown", event => {
     if (event.code !== "KeyE" || event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
         document.querySelector("dialog[open]") || inside || placing || wateringSince !== null) return;
+    if (nearButterfly()) return tryButterfly();
     if (player.root.position.distanceTo(falls.lamp.position) < 2.3) return useLamp();
     if (falls.drop.visible && player.root.position.distanceTo(falls.drop.position) < 2) return seekDrop();
     const person = residents.find(n => player.root.position.distanceTo(n.root.position) <= 2.25);
@@ -700,7 +727,9 @@ function startGame() {
     }
     const exploring = region !== destinations[0] || traveling;
     const busy = visitDialog.open || placing || wateringSince !== null;
-    const state = [step, patch.trail, region.name, traveling?.name, visitDialog.open, placing, invalidSpot,
+    const butterflyNearby = region === grove && nearButterfly();
+    const canCatch = butterflyNearby && butterfly.resting;
+    const state = [step, butterflyNearby, canCatch, patch.caughtButterfly, patch.trail, region.name, traveling?.name, visitDialog.open, placing, invalidSpot,
       wateringSince, picnic.found.join(), Boolean(picnic.mat), pack.found.size].join("|");
     if (state === lastHint) return;
     lastHint = state;
@@ -738,7 +767,14 @@ function startGame() {
       if (!traveling && region === destinations[2]) {
         text = pack.count(1) === 3 ? "Try the stepping stones downstream." : "Look for crystals on both banks · " + pack.count(1) + " / 3";
       }
-      if (!traveling && region === grove) text = patch.trail === "found" ? "Waterfall Grove" : trailObjective(patch.trail);
+      if (!traveling && region === grove) {
+        if (canCatch) {
+          text = "The butterfly is resting.";
+          buttonText = "Catch butterfly";
+        } else if (butterflyNearby) text = "Wait for the butterfly to land.";
+        else if (patch.trail !== "found") text = trailObjective(patch.trail);
+        else text = patch.caughtButterfly ? "Waterfall Grove" : "Look for a golden butterfly across the bridge.";
+      }
       if (!traveling && region === destinations[2] && patch.trail === "ready") text = trailObjective("ready");
       if (!traveling && region === destinations[3]) {
         text = "Follow the path south to Bloom Isle.";
@@ -898,6 +934,7 @@ function startGame() {
         if (raycaster.intersectObject(person.root, true).length || distanceToObject(person.root.position, 0.75) < 29) return visitNeighbor(person);
       }
       if (raycaster.intersectObject(falls.lamp, true).length || distanceToObject(falls.lamp.position, 1.4) < 24) return useLamp();
+      if (butterfly.visible && distanceToObject(butterfly.root.position, 0) < 28) return tryButterfly();
       if (falls.drop.visible && distanceToObject(falls.drop.position, 0.65) < 28) return seekDrop();
       if (raycaster.intersectObject(shop.root, true).length) return visitMarket();
       if (raycaster.intersectObject(workbench.root, true).length) return useWorkbench();
@@ -964,6 +1001,7 @@ function startGame() {
       else openDecor();
       return;
     }
+    if (!placing && nearButterfly() && butterfly.resting) return tryButterfly();
     if (placing) {
       placing = false;
     } else if (currentStep() === "decorate") {
@@ -1007,6 +1045,7 @@ function startGame() {
       }
       for (const n of residents) add(n, "Talk to " + n.name, () => visitNeighbor(n), 2.25);
       add(falls.lamp.position, patch.trail === "ready" ? "Light lantern" : "Trail lantern", useLamp, 2.3);
+      if (butterfly.visible && butterfly.resting) add(butterfly.root.position, "Catch butterfly", tryButterfly, catchRadius);
       if (falls.drop.visible) add(falls.drop.position, "Collect Mistdrop", seekDrop, 2);
       add(counter, "Visit Maple", visitMarket, 2.65);
       add(benchPosition, "Use workbench", useWorkbench, 2.2);
@@ -1294,6 +1333,8 @@ function startGame() {
       return;
     }
     updateFlower();
+    const butterflyActive = player.root.position.z < -15 && !document.querySelector("dialog[open]");
+    butterfly.update(delta, trailOpen(patch.trail), butterflyActive, reducedMotion.matches);
     updateGuide();
     updateCamera(delta);
     const ambientTime = reducedMotion.matches ? 0 : time;

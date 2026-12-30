@@ -32,7 +32,7 @@ export function loadGarden(data) {
     (Array.isArray(data?.crafted) && data.crafted.includes(id)) || (id === "daisy-planter" && planter === "crafted")
   ).map(({ id }) => id);
   const trail = ["accepted", "ready", "lit", "found"].includes(data?.trail) ? data.trail : "waiting";
-  return { plots, harvest, coins, trail, owned, planter: crafted.includes("daisy-planter") ? "crafted" : planter, crafted, visits: loadVisits(data?.visits) };
+  return { plots, harvest, coins, trail, caughtButterfly: data?.caughtButterfly === true, owned, planter: crafted.includes("daisy-planter") ? "crafted" : planter, crafted, visits: loadVisits(data?.visits) };
 }
 
 export function growth(plot, now) {

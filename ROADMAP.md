@@ -1,6 +1,6 @@
 # Lantern Garden — Roadmap
 
-The playable build includes **Phases 1–11**. **Phase 12** is next.
+The playable build includes **Phases 1–12**. **Phase 13** is next.
 
 The goal is a garden worth revisiting, with a short story to follow and room for the player to choose her own activity. Build one playable phase at a time. Use feedback from the private playtest to adjust the order and scope.
 
@@ -64,13 +64,16 @@ Harvest a daisy to learn the first recipe at the Bloom Isle workbench. Craft one
 
 Talk to Lark, craft a lantern wick on Bloom Isle, and follow the west bank of Moonbeam Creek north to the trail lantern. Light it and check the new route on the map. Cross the wooden footbridge to collect the Mistdrop. Reload to check the open trail, completed quest, and Backpack discovery.
 
+## Phase 12 · Butterfly catching
+
+Watch for the Goldenwing on the far side of the Waterfall Grove bridge. Try while it’s flying, then catch it when it rests. It flies between two flowers and can be caught again. Reload and check the first catch in the Backpack.
+
 ## Later phases
 
 These are proposed gameplay milestones. Each row describes one experience to test before expanding that feature.
 
 | Phase | Planned features | First playable check |
 | --- | --- | --- |
-| 12 · Activities | Fishing, bug catching, treasure hunting, and cooking | Start with one activity, such as catching a butterfly with one hand. Let the player retry freely and keep the discovery. |
 | 13 · Living world | Weather, time of day, seasonal events, and visiting merchants | Return after several days to a changed scene with healthy crops and a way to revisit missed activities. |
 | 14 · Progression | Collection books, achievements, home upgrades, and connected lantern unlocks | Find a restored lantern in the collection book and revisit its permanent island change. |
 | 15 · Visual polish | Character animation, lighting, scenery, transitions, and mobile performance | Walk the island, enter the cottage, and return in both lighting modes on an iPhone. Check movement, visibility, and frame stability. |
