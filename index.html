@@ -13,6 +13,14 @@
       <div id="place" role="status"></div>
       <svg width="0" height="0" style="position:absolute" aria-hidden="true">
         <defs>
+          <symbol id="day-sky-icon" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4.5" fill="#ffbd47" stroke="#92511e" stroke-width="1.5"/>
+            <path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2" fill="none" stroke="#fff2d4" stroke-width="1.5" stroke-linecap="round"/>
+          </symbol>
+          <symbol id="night-sky-icon" viewBox="0 0 24 24">
+            <path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z" fill="#bcb9ed" stroke="#4e4783" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M17 3v6m-3-3h6" stroke="#fff2d4" stroke-width="1.5" stroke-linecap="round"/>
+          </symbol>
           <symbol id="seed" viewBox="0 0 64 64">
             <path d="M33 36Q28 4 58 5Q58 32 33 36M33 36Q7 35 5 12Q32 9 33 36" fill="#9dd979" stroke="#356943" stroke-width="3"/>
             <ellipse cx="32" cy="45" rx="19" ry="14" fill="#ffd375" stroke="#9a532f" stroke-width="3"/>
@@ -114,9 +122,15 @@
         </button>
       </nav>
       <dialog id="menu" aria-labelledby="panel-title">
-        <h2 id="panel-title" tabindex="-1"></h2>
+        <header class="menu-header">
+          <h2 id="panel-title" tabindex="-1"></h2>
+          <span id="pack-wallet" class="wallet" hidden><span><span id="pack-coins">0</span> Glow Coins</span></span>
+        </header>
         <section id="pack" hidden>
-          <p id="pack-count"></p>
+          <div class="menu-tabs" role="group" aria-label="Backpack categories">
+            <button type="button" aria-controls="collection" aria-pressed="true">Found</button>
+            <button type="button" aria-controls="harvest" aria-pressed="false">Harvest</button>
+          </div>
           <svg width="0" height="0" style="position:absolute" aria-hidden="true">
             <defs>
               <symbol id="acorn" viewBox="0 0 64 64">
@@ -189,21 +203,25 @@
               </symbol>
             </defs>
           </svg>
-          <div id="collection"></div>
-          <div id="variants" aria-live="polite"></div>
-          <p class="harvest-title">Harvest <span class="wallet"><span id="pack-coins">0</span> Glow Coins</span></p>
-          <div id="harvest"></div>
+          <div class="pack-items">
+            <ul id="collection" class="item-grid" role="list" aria-label="Discoveries"></ul>
+            <ul id="harvest" class="item-grid" role="list" aria-label="Harvest" inert></ul>
+          </div>
         </section>
         <section id="quests" hidden>
-          <strong id="quest-title"></strong>
-          <p id="goal"></p>
-          <p id="outside-tip">Go outside to continue.</p>
-          <div id="targets"></div>
-          <div id="requests"></div>
-          <div id="collection-goals"></div>
+          <div class="menu-tabs" role="group" aria-label="Quest status">
+            <button type="button" aria-controls="quests-active" aria-pressed="true">In Progress</button>
+            <button type="button" aria-controls="quests-completed" aria-pressed="false">Completed (0)</button>
+          </div>
+          <div class="quest-pages">
+            <div id="quests-active" class="quest-page" data-dialog-scroll tabindex="0" role="region" aria-label="In Progress">
+              <p id="outside-tip">Go outside to continue.</p>
+              <div id="targets"></div>
+            </div>
+            <div id="quests-completed" class="quest-page" data-dialog-scroll tabindex="0" role="region" aria-label="Completed" inert></div>
+          </div>
         </section>
         <section id="friends" hidden>
-          <p id="friend-hint"></p>
           <div id="letters"></div>
           <div id="neighbors"></div>
         </section>
@@ -218,32 +236,58 @@
           </div>
         </section>
         <section id="settings" hidden>
-          <div id="home-options">
-            <button id="change" hidden>Wardrobe</button>
-            <button id="theme" hidden>Change colors</button>
-            <button id="leave" hidden>Go outside</button>
+          <div id="settings-options">
+            <div id="home-options">
+              <button id="change" hidden>Wardrobe</button>
+              <button id="theme" hidden>Change colors</button>
+              <button id="leave" hidden>Go outside</button>
+            </div>
+            <button id="stars" hidden>Hide star lights</button>
+            <button id="sky"><svg aria-hidden="true"><use href="#night-sky-icon"/></svg><span>Night sky</span></button>
+            <div id="pad-settings" hidden>
+              <button aria-description="Toggle the controller button layout"></button>
+            </div>
+            <div id="audio" role="group" aria-label="Sound">
+              <button id="music">Music</button>
+              <button id="effects">Effects</button>
+            </div>
+            <button id="open-controls" aria-controls="controls-guide">Controls</button>
           </div>
-          <button id="stars" hidden>Hide star lights</button>
-          <div id="options">
-            <button id="move" hidden>Move lantern</button>
-            <button id="mat" hidden>Move picnic</button>
-          </div>
-          <button id="sky" aria-pressed="false">Night sky</button>
-          <div id="pad-settings" hidden>
-            <button aria-description="Toggle the controller button layout"></button>
-            <p></p>
-          </div>
-          <div id="audio" role="group" aria-label="Sound">
-            <button id="music">Music</button>
-            <button id="effects">Effects</button>
+          <div id="controls-guide" hidden>
+            <article>
+              <h3>Phone / Touch</h3>
+              <dl>
+                <dt>Walk</dt><dd>Drag your thumb. Release to stop, or tap the ground to walk there.</dd>
+                <dt>Interact</dt><dd>Tap a friend, object, or top button.</dd>
+              </dl>
+            </article>
+            <article>
+              <h3>Keyboard &amp; Mouse</h3>
+              <dl>
+                <dt>Walk</dt><dd>Use WASD, arrow keys, or click the ground.</dd>
+                <dt>Interact</dt><dd>Click a friend or object. Press E near Maple, Fern, or Lark to visit them.</dd>
+                <dt>Map / Back</dt><dd>Press Esc.</dd>
+              </dl>
+            </article>
+            <article>
+              <h3>Controller</h3>
+              <dl>
+                <dt>Left stick</dt><dd>Walk or aim a lantern or picnic.</dd>
+                <dt>A / B</dt><dd>Interact or confirm / go back.</dd>
+                <dt>D-pad</dt><dd>Move between menu buttons or nearby targets.</dd>
+                <dt>X / Y</dt><dd>Backpack / Quests.</dd>
+                <dt>L / R</dt><dd>Friends / Map.</dd>
+                <dt>+ / Start</dt><dd>Open Settings.</dd>
+              </dl>
+            </article>
           </div>
         </section>
         <button id="close">Back to garden</button>
       </dialog>
       <dialog id="visit" aria-labelledby="visit-name" aria-describedby="story">
-        <span class="friend-level" role="img"></span>
         <svg class="portrait" aria-hidden="true"><use/></svg>
         <h2 id="visit-name"></h2>
+        <span class="friend-level" role="img"></span>
         <p id="story"></p>
         <button hidden></button>
         <button class="farewell">Close</button>

@@ -43,72 +43,73 @@ export function makeBackpack(scene, acorns, saveNotice) {
     mesh(object, gem, new THREE.MeshBasicMaterial({ color: 0xfff5b4 }), -0.22, 0.83, 0, 0.055, 0.13, 0.055);
     return object;
   });
-  const list = document.querySelector("#collection-goals");
-  const progress = sets.map(set => {
-    const row = document.createElement("div");
-    list.append(row);
-    return row;
-  });
   function count(index) {
     return sets[index].items.filter(item => found.has(item.name)).length;
   }
-  function refresh() {
-    sets.forEach((set, index) => {
-      const title = document.createElement("strong");
-      title.textContent = set.name + " · " + count(index) + "/3";
-      const detail = document.createElement("span");
-      detail.textContent = count(index) === 3 ? set.prize + " in your cottage!" : set.place + " · Earn a " + set.prize.toLowerCase();
-      progress[index].replaceChildren(title, detail);
-    });
-    showInventory();
+  function collectionProgress() {
+    return sets.map(({ name, place, prize, items }, index) => ({
+      name, place, prize, found: count(index), total: items.length,
+    }));
   }
 
-  function icon(set, item) {
+  function icon(symbol, item) {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     const use = document.createElementNS(svg.namespaceURI, "use");
-    use.setAttribute("href", "#" + set.icon);
+    use.setAttribute("href", "#" + symbol);
     svg.setAttribute("aria-hidden", "true");
     svg.style.color = "#" + item.color.toString(16).padStart(6, "0");
     svg.append(use);
     return svg;
   }
 
-  function showInventory() {
-    const inventory = document.querySelector("#collection");
-    const variants = document.querySelector("#variants");
-    inventory.replaceChildren();
-    variants.replaceChildren();
-    document.querySelector("#pack-count").textContent = found.size
-      ? "Found " + found.size + "/" + items.length : "Discoveries · 0/9";
-
-    for (const set of sets) {
-      const collected = set.items.filter(item => found.has(item.name));
-      const slot = document.createElement("button");
-      slot.classList.toggle("missing", collected.length === 0);
-      const badge = document.createElement("span");
-      badge.textContent = collected.length;
-      slot.append(icon(set, collected[0] ?? set.items[0]), set.name, badge);
-      slot.setAttribute("aria-pressed", "false");
-      slot.onclick = () => {
-        inventory.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
-        slot.setAttribute("aria-pressed", "true");
-        variants.replaceChildren();
-        for (const item of set.items) {
-          const tile = document.createElement("div");
-          const owned = found.has(item.name);
-          tile.classList.toggle("missing", !owned);
-          const status = document.createElement("small");
-          status.textContent = owned ? "✓ Found" : "To find";
-          tile.append(icon(set, item), item.name, status);
-          variants.append(tile);
-        }
-      };
-      inventory.append(slot);
-    }
-    const firstFind = inventory.querySelector("button:not(.missing)");
-    (firstFind ?? inventory.firstElementChild).click();
+  function itemTile(item, symbol) {
+    const tile = document.createElement("li");
+    const name = document.createElement("span");
+    name.className = "item-name";
+    name.textContent = item.name;
+    tile.append(icon(symbol, item), name);
+    return tile;
   }
-  refresh();
+
+  const collection = document.querySelector("#collection");
+  const discoveries = sets.flatMap(set => set.items.map(item => {
+    const tile = itemTile(item, set.icon);
+    const status = document.createElement("span");
+    status.className = "item-status";
+    status.textContent = " (not yet found)";
+    tile.append(status);
+    collection.append(tile);
+    return { item, tile, status };
+  }));
+  function showDiscoveries() {
+    for (const { item, tile, status } of discoveries) {
+      const missing = !found.has(item.name);
+      tile.classList.toggle("missing", missing);
+      status.hidden = !missing;
+    }
+  }
+
+  const harvestList = document.querySelector("#harvest");
+  const harvestTiles = crops.map(crop => {
+    const tile = itemTile(crop, crop.id);
+    const badge = document.createElement("span");
+    badge.className = "item-count";
+    tile.append(badge);
+    harvestList.append(tile);
+    return { crop, tile, badge };
+  });
+
+  const [foundTab, harvestTab] = document.querySelectorAll("#pack .menu-tabs button");
+  function selectHarvest(showHarvest) {
+    collection.inert = showHarvest;
+    harvestList.inert = !showHarvest;
+    foundTab.setAttribute("aria-pressed", String(!showHarvest));
+    harvestTab.setAttribute("aria-pressed", String(showHarvest));
+  }
+  foundTab.onclick = () => selectHarvest(false);
+  harvestTab.onclick = () => selectHarvest(true);
+
+  showDiscoveries();
   function collect(position) {
     const index = objects.findIndex(object => object.visible && position.distanceToSquared(object.position) < 0.85);
     if (index < 0) return;
@@ -119,21 +120,19 @@ export function makeBackpack(scene, acorns, saveNotice) {
     } catch {
       saveNotice.hidden = false;
     }
-    refresh();
+    showDiscoveries();
     const set = sets.findIndex(entry => entry.items.includes(items[index]));
     return count(set) === 3 ? sets[set].prize + " unlocked!" : items[index].name + " · " + count(set) + "/3";
   }
-  function showHarvest(harvest) {
-    const row = document.querySelector("#harvest");
-    row.replaceChildren();
-    for (const crop of crops) {
-      const tile = document.createElement("div");
-      const badge = document.createElement("span");
-      badge.textContent = harvest[crop.id];
-      tile.classList.toggle("missing", !harvest[crop.id]);
-      tile.append(icon({ icon: crop.id }, crop), crop.name, badge);
-      row.append(tile);
+  function showInventory(harvest, coins) {
+    for (const { crop, tile, badge } of harvestTiles) {
+      const quantity = harvest[crop.id];
+      badge.textContent = quantity;
+      tile.classList.toggle("missing", quantity === 0);
     }
+    document.querySelector("#pack-coins").textContent = coins;
+    selectHarvest(false);
   }
-  return { objects, found, count, collect, showHarvest };
+
+  return { objects, found, count, collect, showInventory, collectionProgress };
 }

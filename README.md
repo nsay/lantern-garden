@@ -18,13 +18,13 @@ You can wander off at any time. Explore Whispering Woods, cross Moonbeam Creek b
 | Expand Bloom Isle | Visit **Maple’s Market → Garden**. Sunflower seeds cost 20 Glow Coins and blueberry seeds cost 35. Buy each once to replant freely. For 50 coins, unlock both beds marked with a plus sign. |
 | Sell your harvest | Take the stone path northwest at the entrance to Whispering Woods. Tap Maple’s striped stall, press E nearby, or use A on the controller. Select a crop and confirm one item or the whole stack. You can cancel before selling. |
 | Spend Glow Coins | Choose **Buy** at Maple’s stall. One daisy pays for a Daisy pin. After buying clothing, select **Try on** and **Save** to wear it. Star lights appear in your cottage automatically. Switch them on or off in Settings while inside. |
-| Check your backpack | Tap a stack to see its colors. Faded items marked **To find** are still out on the island. The Harvest row shows your Glow Coins and how many flowers and fruit you still have. |
+| Check your backpack | Browse individual discoveries in **Found** and crop counts in **Harvest**. Faded icons show missing discoveries or empty crop slots. Your Glow Coins appear in the Backpack header. |
 | Find a friend | Open **Friends** to talk to Fern near Maple’s Market or Lark by Moonbeam Creek. Check **Quests** for their requests. Giving a crop uses one item. Tap the new letter in Friends for a wearable gift. Letters stay available to reread. |
-| Get a clue | Open **Quests** for the current task and collection rewards. |
+| Get a clue | Open **Quests** for current objectives and collection rewards. The **Completed** tab keeps a record of finished quests. |
 | Get your bearings | Open **Map** for your position, friend portraits, and landmarks. On desktop, Escape opens the map or closes a menu. |
 | Dress up | Tap the pink wardrobe in the cottage or open Settings → Wardrobe while inside. Choose a name and look. Tap a shirt or pants to switch from a dress to separates. Turn rotates the preview. Save applies changes and Cancel discards them. |
 | Decorate | Inside the cottage, tap furniture and then a glowing spot. Tap the rug to change colors or the green mat to leave. |
-| Adjust the game | Open **Settings** for sound, day or night lighting outdoors, and available decorating options. |
+| Adjust the game | Open **Settings** for sound, day or night lighting outdoors, and available decorating options. Choose **Controls** for touch, keyboard and mouse, or controller help. |
 
 ## Play with a Switch Pro Controller
 

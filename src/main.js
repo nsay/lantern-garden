@@ -1,4 +1,5 @@
-import { makeConversation, itemText } from "./conversation.js";
+import { makeQuestLog, questEntries } from "./quest-log.js";
+import { makeConversation } from "./conversation.js";
 import { makeMarket } from "./market.js";
 import { bindGamepad, neighbor } from "./gamepad.js";
 import { makePatch } from "./patch.js";
@@ -58,13 +59,12 @@ function startGame() {
   const pip = makePip(scene, pipSpot);
   const bugs = fireflySpots.map(spot => makeFirefly(scene, spot));
   const blanket = makePicnic(scene);
-  const move = document.querySelector("#move");
   const sky = document.querySelector("#sky");
   const hemisphere = scene.children[0];
   sky.addEventListener("click", () => {
     const night = canvas.parentElement.classList.toggle("night");
-    sky.setAttribute("aria-pressed", String(night));
-    sky.textContent = night ? "Day sky" : "Night sky";
+    sky.querySelector("span").textContent = night ? "Day sky" : "Night sky";
+    sky.querySelector("use").setAttribute("href", night ? "#day-sky-icon" : "#night-sky-icon");
     menu.close();
     sun.intensity = night ? 0.35 : 2;
     dusk.intensity = night ? 2.2 : 1.35;
@@ -103,8 +103,7 @@ function startGame() {
   const menu = document.querySelector("#menu");
   const lesson = document.querySelector("#lesson");
   const hint = document.querySelector("#hint");
-  const goal = document.querySelector("#goal");
-  const matButton = document.querySelector("#mat");
+  const questLog = makeQuestLog(targetContainer);
   const placeName = document.querySelector("#place");
   let placeTimer;
   let hintTimer;
@@ -138,10 +137,6 @@ function startGame() {
   function showFriends() {
     const list = document.querySelector("#neighbors");
     list.replaceChildren();
-    document.querySelector("#friend-hint").textContent = inside ? "Go outside to visit your friends."
-      : picnic.mat ? "Show Moth and Pip an acorn, a crystal and a berry."
-      : quest.lantern ? "Set up Pip’s picnic to earn hearts with Pip and Moth."
-      : "Help Moth light the garden to meet Pip.";
     for (const id of ["moth", "pip", ...residents.map(n => n.id)]) {
       const person = residents.find(n => n.id === id);
       const target = targets.find(item => item.kind === id);
@@ -181,56 +176,52 @@ function startGame() {
     }
   }
 
-  function showRequests() {
-    const requests = document.querySelector("#requests");
-    requests.replaceChildren();
-    for (const person of residents) {
-      const hearts = patch.hearts(person.id);
-      const row = document.createElement("div");
-      const title = document.createElement("strong");
-      title.textContent = person.title;
-      const note = document.createElement("span");
-      note.textContent = [
-        "Meet " + person.name + " in " + person.place + ".",
-        patch.harvest[person.crop] ? "Bring 1 " + person.crop + " to " + person.name + " in " + person.place + "." : "Grow a " + person.crop + " on Bloom Isle.",
-        "Open Friends to read your letter from " + person.name + ".",
-        "✓ " + person.gift.label + " unlocked in Wardrobe."
-      ][hearts];
-      if (hearts === 1) itemText(note, note.textContent, person.crop);
-      row.append(title, note);
-      requests.append(row);
+  const settingsOptions = document.querySelector("#settings-options");
+  const controlsGuide = document.querySelector("#controls-guide");
+  const controlsButton = document.querySelector("#open-controls");
+  const panelTitle = document.querySelector("#panel-title");
+
+  function showControls(show) {
+    controlsGuide.hidden = !show;
+    settingsOptions.hidden = show;
+    closeMenu.textContent = show ? "Back to settings" : inside ? "Back to room" : "Back to garden";
+    if (menu.open) {
+      panelTitle.textContent = show ? "Controls" : "Settings";
+      (show ? panelTitle : controlsButton).focus({ preventScroll: true });
+      menu.scrollTop = 0;
     }
   }
 
+  function backFromMenu() {
+    if (!controlsGuide.hidden) showControls(false);
+    else menu.close();
+  }
+
+  controlsButton.onclick = () => showControls(true);
+
   function openMenu(panel = "map") {
-    if (menu.open) {
-      menu.close();
-      return;
-    }
+    if (menu.open) return backFromMenu();
     if (placing || visitDialog.open || selected !== null || wateringSince !== null) return;
     finishLesson();
     stopWalking();
     updateGuide();
     for (const section of menu.querySelectorAll("section")) section.hidden = section.id !== panel;
     const shortcut = shortcuts.querySelector('[data-panel="' + panel + '"]');
-    const title = document.querySelector("#panel-title");
-    title.textContent = shortcut.textContent.trim();
-    title.toggleAttribute("autofocus", panel === "friends");
-    if (panel === "pack") {
-      pack.showHarvest(patch.harvest);
-      document.querySelector("#pack-coins").textContent = patch.coins;
-    }
+    showControls(false);
+    panelTitle.textContent = shortcut.textContent.trim();
+    panelTitle.toggleAttribute("autofocus", panel === "friends");
+    document.querySelector("#pack-wallet").hidden = panel !== "pack";
+    if (panel === "pack") pack.showInventory(patch.harvest, patch.coins);
     if (panel === "friends") showFriends();
-    if (panel === "quests") showRequests();
+    if (panel === "quests") questLog.show(questEntries(quest, patch, pack.collectionProgress()));
     if (panel === "map") drawMap(inside ? doorway : player.root.position, pip.visible, wardrobe.mapProfile());
     menu.showModal();
     menu.scrollTop = 0;
   }
-  document.querySelector("#close").onclick = () => menu.close();
+  closeMenu.onclick = backFromMenu;
   menu.addEventListener("click", event => {
     if (event.target === menu) menu.close();
   });
-  matButton.onclick = () => beginPlacement("mat");
   if (quest.lantern && !canPlaceLantern(quest.lantern)) quest.lantern = null;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   quest.picnic ??= readPicnic();
@@ -606,9 +597,6 @@ function startGame() {
     lastHint = state;
     shortcuts.hidden = Boolean(busy);
     area.textContent = region.name;
-    move.hidden = !quest.lantern || Boolean(exploring);
-    matButton.hidden = step !== "decorate" || Boolean(exploring);
-    matButton.textContent = picnic.mat ? "Move picnic" : "Place picnic";
     for (const target of targets) {
       target.button.hidden = !available(target);
       if (friendly(target)) {
@@ -632,9 +620,6 @@ function startGame() {
       lantern: quest.lantern ? "Your garden is glowing." : "Find a home for your lantern.",
     };
     let text = instructions[step];
-    document.querySelector("#quest-title").textContent = picnic.mat ? "Garden friends"
-      : quest.lantern ? "Pip’s picnic" : "Moth’s lantern";
-    goal.textContent = text;
     let buttonText = "";
     if (exploring && !busy) {
       text = traveling ? "Walking to " + traveling.name + "…" : region.name;
@@ -858,8 +843,6 @@ function startGame() {
     updateGuide();
   }
 
-  move.addEventListener("click", () => beginPlacement("lantern"));
-
   action.addEventListener("click", () => {
     if (inside) return selectFurniture(null);
     if (placing) {
@@ -883,7 +866,7 @@ function startGame() {
   scene.add(cursorRing);
   const placementPoint = new THREE.Vector3();
   let aiming = false, furnitureSpot, candidateIndex = 0, padInput;
-  const controller = bindGamepad({ announce: showPlace, handle: controllerAction, menu });
+  const controller = bindGamepad({ announce: showPlace, handle: controllerAction, menu, backFromMenu });
 
   function nearby() {
     const choices = [];

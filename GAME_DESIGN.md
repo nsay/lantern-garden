@@ -33,7 +33,7 @@ Moth notices tiny, magical details. Pip imagines practical uses for treasures, l
 
 A short path leads south from the cottage to a lantern bridge. The garden has its own island across the bridge, leaving room to explore around the cottage. Start with four beds and three free seed varieties. One watering starts a daisy (20 seconds), strawberry (40 seconds), or peach (60 seconds). The plant grows while the game is closed and stays ready until picked. Once planted, a crop stays in its bed until harvest.
 
-Harvesting adds one item to the Backpack’s Harvest row and frees the bed. Wild discoveries still count toward furniture and friendship rewards. Moth’s glowflower and Pip’s starflower stay in Lantern Meadow.
+Harvesting adds one item to the Backpack’s Harvest tab and frees the bed. Wild discoveries still count toward furniture and friendship rewards. Moth’s glowflower and Pip’s starflower stay in Lantern Meadow.
 
 ### Maple’s Market
 
@@ -53,7 +53,7 @@ Each friend gives a heart for meeting, a second for a gift, and a third for read
 
 ### Conversations
 
-Moth, Pip, Fern, and Lark share a portrait dialog. Three hearts in the upper right show current friendship. Keep each requested item’s icon beside its name in the request and the action. Closing a story request leaves it available. Showing a discovery keeps it in the Backpack. Giving a harvest removes one crop after confirmation.
+Moth, Pip, Fern, and Lark share a portrait dialog. Three hearts beneath the friend’s name show current friendship. Keep each requested item’s icon beside its name in the request and the action. Closing a story request leaves it available. Showing a discovery keeps it in the Backpack. Giving a harvest removes one crop after confirmation.
 
 ### Collections and friendships
 
@@ -67,9 +67,9 @@ Moth, Pip, Fern, and Lark share a portrait dialog. Three hearts in the upper rig
 | Surface | Design decision |
 | --- | --- |
 | Garden | Drag anywhere to steer. Release to stop. Tapping a spot or an object is also supported. Keep the walking area clear of permanent movement controls. |
-| Backpack | Use illustrated stacks, owned counts, and named variants. Pair faded previews with **To find** so the distinction survives low brightness. |
+| Backpack | Show one named tile per item in Found and Harvest. Fade the icons for missing discoveries and crops with zero stock. Show harvest counts on the tiles and Glow Coins in the header. |
 | Friends | Match portraits across the garden, menu, and map. Open with neutral cards. Show **Talk** when a conversation is available. |
-| Quests | Give the current objective, a short clue, and available actions. Keep collection progress and reward hints here. |
+| Quests | Show quest titles and objectives in In Progress and Completed tabs. Keep current story actions, collection progress, and reward hints with their quests. |
 | Map | Show the island’s actual geography. Match character portraits to the legend and keep the player marker readable near friends. Let the player plan her own route. |
 | Wardrobe | Open the pink wardrobe in the cottage to name the gardener and try on clothes. Preview changes while walking in place. Save updates the gardener and map together. Cancel keeps the last saved look. |
 | Settings | Keep music and effects independently adjustable. Make lighting and decorating actions available in the places where they work. |

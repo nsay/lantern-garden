@@ -43,14 +43,14 @@ function navigate(dialog, command) {
     next.button.focus({ preventScroll: true });
     next.button.scrollIntoView({ block: "nearest", inline: "nearest" });
   } else if (command === "down" || command === "up") {
-    dialog.scrollBy(0, command === "down" ? 110 : -110);
+    const scrollArea = dialog.querySelector("[data-dialog-scroll]:not([inert])") ?? dialog;
+    scrollArea.scrollBy(0, command === "down" ? 110 : -110);
   }
 }
 
-export function bindGamepad({ announce, handle, menu }) {
+export function bindGamepad({ announce, handle, menu, backFromMenu }) {
   const settings = document.querySelector("#pad-settings");
   const layout = settings.querySelector("button");
-  const help = settings.querySelector("p");
   let id, index, right, previous = [], active = false, wasMoving = false;
   let held, repeatAt, lastDialog;
   function setActive(value) {
@@ -63,7 +63,6 @@ export function bindGamepad({ announce, handle, menu }) {
   window.addEventListener("blur", () => setActive(false));
   function describe() {
     layout.textContent = right ? "Switch layout · A on right" : "Standard layout · A below";
-    help.textContent = "D-pad to navigate · A select · B back · X backpack · Y quests · L friends · R map · + settings";
   }
   layout.onclick = () => {
     right = !right;
@@ -125,7 +124,10 @@ export function bindGamepad({ announce, handle, menu }) {
     }
     lastDialog = dialog;
     if (command) {
-      if (dialog && command === "back") dialog.close();
+      if (dialog && command === "back") {
+        if (dialog === menu) backFromMenu();
+        else dialog.close();
+      }
       else if (["pack", "quests", "friends", "map", "settings"].includes(command)) {
         if (!dialog || dialog === menu) {
           const same = menu.open && !document.getElementById(command).hidden;

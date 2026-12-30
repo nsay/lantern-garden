@@ -23,13 +23,13 @@ The goal is a garden worth revisiting, with a short story to follow and room for
 
 - Five visible shortcuts for Backpack, Friends, Quests, Map, and Settings.
 - An illustrated map with player and friend portraits, a legend, and both creek crossings.
-- Inventory stacks with counts, full-color finds, and faded previews of missing items.
+- Separate Found and Harvest grids with individual items, faded icons for missing items, and Glow Coins in the header.
 - A dedicated quest panel and neutral friend cards with explicit Talk actions.
 - A repair to the cottage wall and a butterfly flight path that clears the doorway.
 
 ## Phase 7 · Gardening and harvesting
 
-The first playtest felt crowded around the cottage. The four beds now have their own space on Bloom Isle, across a bridge south of Hearth Hill. Existing plants keep their bed positions and watering times. Try a daisy (20 seconds), strawberry (40 seconds), or peach (60 seconds). Seeds are free. Each crop stays in its bed until harvest. Water once, return to harvest, and plant again. Check the Harvest row in the Backpack. The nine permanent discoveries and two story flowers stay separate.
+The first playtest felt crowded around the cottage. The four beds now have their own space on Bloom Isle, across a bridge south of Hearth Hill. Existing plants keep their bed positions and watering times. Try a daisy (20 seconds), strawberry (40 seconds), or peach (60 seconds). Seeds are free. Each crop stays in its bed until harvest. Water once, return to harvest, and plant again. Check the Harvest tab in the Backpack. The nine permanent discoveries and two story flowers stay separate.
 
 ### Playtest checks
 
