@@ -111,10 +111,26 @@
                 <ellipse fill="#fff5dc" cx="21" cy="28" rx="5" ry="4"/>
                 <path d="M32 32V35M22 41V43M40 40V42" stroke="#ffdf99" stroke-width="4" stroke-linecap="round"/>
               </symbol>
+              <symbol id="daisy" viewBox="0 0 64 64">
+                <path fill="#fffbee" stroke="#9a5840" stroke-width="2.5" d="M22 13Q32 -8 42 13Q65 9 54 30Q73 46 48 48Q42 70 31 54Q12 70 13 47Q-8 39 10 28Q1 7 22 13Z"/>
+                <circle cx="32" cy="31" r="12" fill="#ffbc34" stroke="#ae602e" stroke-width="3"/>
+                <circle cx="28" cy="27" r="4" fill="#fff4ac"/>
+              </symbol>
+              <symbol id="strawberry" viewBox="0 0 64 64">
+                <use href="#berry" color="#fc5364"/>
+              </symbol>
+              <symbol id="peach" viewBox="0 0 64 64">
+                <path fill="#ff9d67" stroke="#983f37" stroke-width="3" d="M32 16C4 4 -9 45 32 60C73 46 59 4 32 16Z"/>
+                <path d="M32 16Q48 34 33 52" fill="none" stroke="#df6251" stroke-width="3"/>
+                <path fill="#7bb753" stroke="#3a6537" stroke-width="3" d="M32 16Q34 2 53 4Q48 19 32 16Z"/>
+                <ellipse fill="#ffe4a4" cx="18" cy="28" rx="5" ry="6"/>
+              </symbol>
             </defs>
           </svg>
           <div id="collection"></div>
           <div id="variants" aria-live="polite"></div>
+          <p>Harvest</p>
+          <div id="harvest"></div>
         </section>
         <section id="quests" hidden>
           <strong id="quest-title"></strong>
@@ -129,7 +145,7 @@
         </section>
         <section id="map" hidden>
           <div class="map-art">
-            <canvas id="island-map" width="1560" height="1080" role="img" aria-label="Whispering Woods in the west, Lantern Meadow in the middle, and Hearth Hill across Moonbeam Creek in the east. Cross by the bridge or the stones to the south."></canvas>
+            <canvas id="island-map" width="1560" height="1080" role="img" aria-label="Whispering Woods in the west, Lantern Meadow in the middle, and Hearth Hill across Moonbeam Creek in the east. A second bridge south of Hearth Hill leads to the garden on Bloom Isle."></canvas>
             <svg id="map-pins" viewBox="-260 -180 520 360" aria-hidden="true"></svg>
           </div>
           <div class="map-key">
@@ -148,12 +164,22 @@
             <button id="mat" hidden>Move picnic</button>
           </div>
           <button id="sky" aria-pressed="false">Night sky</button>
+          <div id="pad-settings" hidden>
+            <button aria-description="Toggle the controller button layout"></button>
+            <p></p>
+          </div>
           <div id="audio" role="group" aria-label="Sound">
             <button id="music">Music</button>
             <button id="effects">Effects</button>
           </div>
         </section>
         <button id="close">Back to garden</button>
+      </dialog>
+      <dialog id="patch" aria-labelledby="patch-title">
+        <h2 id="patch-title"></h2>
+        <p></p>
+        <div class="patch-options"></div>
+        <button id="patch-close">Close</button>
       </dialog>
       <dialog id="wardrobe" aria-labelledby="wardrobe-title">
         <div class="mirror">
@@ -174,6 +200,7 @@
         <div class="actions">
           <button id="action" type="button" hidden></button>
         </div>
+        <p id="pad-prompt" hidden></p>
         <p id="save-notice" role="status" hidden>This browser couldn’t save your garden.</p>
       </div>
     </main>

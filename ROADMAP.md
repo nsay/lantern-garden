@@ -1,6 +1,6 @@
 # Lantern Garden — Roadmap
 
-The playable build includes **Phases 1–5** and the first round of playtest feedback. **Phase 6** character customization is ready for playtesting.
+The playable build includes **Phases 1–6** and the first round of playtest feedback. **Phase 7** gardening is ready for playtesting.
 
 The goal is a garden worth revisiting, with a short story to follow and room for the player to choose her own activity. Build one playable phase at a time. Use feedback from the private playtest to adjust the order and scope.
 
@@ -17,6 +17,7 @@ The goal is a garden worth revisiting, with a short story to follow and room for
 | 3 · Backpack | Nine discoveries across three sets, with a movable reward for each complete set |
 | 4 · Friendships | Show finds to Moth and Pip, earn hearts, unlock blossoms, and chat again |
 | 5 · Audio | Original garden music, interaction sounds, and saved music and effects preferences |
+| 6 · Gardener | Cottage wardrobe, live outfit preview, editable name, saved appearance, and matching map portrait |
 
 ### Playtest improvements
 
@@ -26,25 +27,18 @@ The goal is a garden worth revisiting, with a short story to follow and room for
 - A dedicated quest panel and neutral friend cards with explicit Talk actions.
 - A repair to the cottage wall and a butterfly flight path that clears the doorway.
 
-## Phase 6 · Make the gardener her own
+## Phase 7 · Gardening and harvesting
 
-**First playable step.** Put a wardrobe in the cottage. Let the player open it, preview two different outfits on her moving 3D character, choose one, and see it outdoors after a reload. Start with the existing appearance as the default for returning players.
+The first playtest felt crowded around the cottage. The four beds now have their own space on Bloom Isle, across a bridge south of Hearth Hill. Existing plants keep their bed positions and watering times. Try a daisy (20 seconds), strawberry (40 seconds), or peach (60 seconds). Seeds are free. Each crop stays in its bed until harvest. Water once, return to harvest, and plant again. Check the Harvest row in the Backpack. The nine permanent discoveries and two story flowers stay separate.
 
-### Implemented for playtesting
+### Playtest checks
 
-- [x] Give the gardener a name and make it editable later.
-- [x] Offer skin tones, hairstyles, and hair colors.
-- [x] Offer dresses, mix-and-match shirts and pants, shoes, hats, bows, and accessories.
-- [x] Show changes immediately on a 3D preview. Provide clear Save and Cancel actions.
-- [x] Refine facial expressions, proportions, and walking animations. Check that clothes fit while walking and watering.
-- [x] Reflect the chosen look in the map portrait so the player can recognize herself.
-- [x] Save appearance locally and load older gardens with a valid default outfit.
+- Browser checks covered a fresh garden and an existing save, reloads while growing and after harvest, and planting again. Desktop and simulated mobile checks included touch, landscape, portrait, night lighting, and muted effects.
+- On a physical phone, check whether players find the path from the cottage to Bloom Isle, recognize a ripe plant, and find their harvests in the Backpack.
 
-### Before calling Phase 6 complete
+## Phase 7.5 · Controller playtest
 
-A new player can find the wardrobe, try an outfit, cancel, and return to the original look. A returning player can save a new look, leave the cottage, and reload with the same appearance, quest progress, items, friendships, and furniture. Check both flows on a small phone screen and desktop.
-
-During the first child playtest, watch whether she finds the wardrobe by herself and whether she returns to change outfits again.
+Check the left stick at different speeds, D-pad navigation, nearby interactions, placement, menu shortcuts, and reconnecting. The first hardware target is a Bluetooth Switch Pro Controller on macOS. Browser checks used simulated gamepad input. Confirm the face button layout on the actual controller.
 
 ## Later phases
 
@@ -52,7 +46,6 @@ These are proposed gameplay milestones. Each row describes one experience to tes
 
 | Phase | Planned features | First playable check |
 | --- | --- | --- |
-| 7 · Gardening and harvesting | Seeds, flower beds, fruit, watering, growth, and rearranging plants | Plant a seed, come back to a healthy plant, harvest it, and plant again. Keep Moth’s and Pip’s story flowers safe. |
 | 8 · Economy and shopping | Glow Coins, selling harvests, a merchant, seeds, clothes, and decorations | Sell a harvest, buy an item, use it, and reload with the correct balance and purchase. |
 | 9 · More neighbors | New friends, personal stories, letters, gifts, and friendship rewards | Meet a neighbor, complete a request, and receive a follow-up letter that remembers the visit. |
 | 10 · Crafting | Gather materials, discover recipes, and make furniture | Craft and place one item. Verify the correct supplies were used and the discovery record is intact. |
@@ -64,7 +57,6 @@ These are proposed gameplay milestones. Each row describes one experience to tes
 
 ## Decisions to make as features connect
 
-- **Before Phase 7**, decide how long growth takes and how repeat harvests fit alongside permanent discoveries. Include something a player can grow in one short visit.
 - **Before Phase 8**, decide what the first harvest buys and how a player with zero coins can always start growing again.
 - **Before Phase 11**, decide which neighbor introduces the first restoration site and what changes when it lights. Record the unlock independently of movable decorations.
 

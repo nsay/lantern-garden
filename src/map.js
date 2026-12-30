@@ -1,4 +1,4 @@
-import { island, creek, trees, doorway, destinations } from "./island.js";
+import { island, creek, trees, beds, bloom, gardenBridge, doorway, destinations } from "./island.js";
 import { pond } from "./garden.js";
 import { mothSpot, pipSpot } from "./quest.js";
 
@@ -83,6 +83,23 @@ export function drawMap(position, pipVisible, profile) {
   stroke("#914236",3);
   ctx.restore();
 
+  const bx = bloom.x * 10, bz = bloom.z * 10;
+  oval(bx, bz, bloom.rx * 10 + 5, bloom.rz * 10 + 5, "#ffe3a4");
+  oval(bx, bz, bloom.rx * 10, bloom.rz * 10, "#99cf87");
+  const bridge = gardenBridge;
+  ctx.save();
+  ctx.translate(bridge.x * 10, bridge.start * 10);
+  ctx.rotate(-Math.atan2(bloom.x - bridge.x, bridge.end - bridge.start));
+  const length = Math.hypot(bloom.x - bridge.x, bridge.end - bridge.start) * 10;
+  rect(-10, 0, 20, length, "#8c5247");
+  for (let i = 0; i < 8; i++) rect(-8, i * length / 8, 16, length / 8 - 1, "#ebbb79");
+  ctx.restore();
+  for (const { x, z } of beds) {
+    rect(x*10-8,z*10-7,16,14,"#995839");
+    rect(x*10-6,z*10-5,12,10,"#693f32");
+    oval(x*10-3,z*10-2,3,2,"#b8dc69");
+    oval(x*10+2,z*10-4,3,3,"#83bf55");
+  }
   ctx.textAlign = "center";
   function label(name,x,y,size) {
     ctx.font = "800 " + size + "px 'DM Sans Variable', sans-serif";
@@ -92,7 +109,7 @@ export function drawMap(position, pipVisible, profile) {
     ctx.fillStyle = "#243f3d";
     ctx.fillText(name,x,y);
   }
-  const labels = [[-10,-110],[-168,-80],[95,123],[183,-80]];
+  const labels = [[-10,-110],[-168,-80],[58,110],[183,-80],[145,142]];
   destinations.forEach((place,i) => {
     const [x,y] = labels[i];
     place.name.split(" ").forEach((word,j) => label(word,x,y+j*21,21));

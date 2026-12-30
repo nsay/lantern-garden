@@ -17,7 +17,8 @@ A short visit should have a satisfying stopping point within about five minutes.
 | Lantern Meadow | Moth’s pond, two planting spots, Pip and the fireflies | A placeable lantern and picnic mat |
 | Whispering Woods | Glowing acorns among the trees | Three acorns earn a bunny plush |
 | Moonbeam Creek | Crystals on both banks, a wooden bridge and stepping stones | Three crystals earn a crystal lamp |
-| Hearth Hill | Berries around a cottage she can decorate | Three berries earn a berry stool |
+| Hearth Hill | A cottage to decorate and the path to Bloom Isle | Three wild berries earn a berry stool |
+| Bloom Isle | Four raised garden beds across a lantern bridge | Daisies, strawberries, and peaches |
 
 ### The first two stories
 
@@ -26,6 +27,12 @@ A short visit should have a satisfying stopping point within about five minutes.
 **Pip’s picnic.** Two firefly guests are lost. Finding them brings a star seed for the other planting spot. The player waters the starflower, talks to Pip, then chooses a place for the picnic. She can move the picnic later and tap flowers to change their colors.
 
 Moth notices tiny, magical details. Pip imagines practical uses for treasures, like turning an acorn cap into a teacup. Write their conversations in short turns. Give each character a reason to care about what the player found.
+
+### Bloom Isle
+
+A short path leads south from the cottage to a lantern bridge. The garden has its own island across the bridge, leaving room to explore around the cottage. Each of the four beds has free seeds. One watering starts a daisy (20 seconds), strawberry (40 seconds), or peach (60 seconds). The plant grows while the game is closed and stays ready until picked. Once planted, a crop stays in its bed until harvest.
+
+Harvesting adds one item to the Backpack’s Harvest row and frees the bed. Wild discoveries still count toward furniture and friendship rewards. Moth’s glowflower and Pip’s starflower stay in Lantern Meadow.
 
 ### Collections and friendships
 
@@ -60,7 +67,7 @@ The current game introduces this idea through Moth’s movable lantern. Future r
 
 The next stretch of development should connect choices the player already enjoys. She can dress her gardener, grow something, harvest it, and decide what to do with it. Later she might sell a berry for Glow Coins, use it in a recipe, or bring it to a neighbor.
 
-Keep the nine permanent discoveries distinct from future spendable supplies. A player should be able to use a berry in a pie and still see credit for finding that color. Decide how repeat harvests are stored before introducing sales or crafting.
+Keep the nine permanent discoveries distinct from harvest supplies. A player should be able to use a berry in a pie and still see credit for finding that color.
 
 ### An example future visit
 

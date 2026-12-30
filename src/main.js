@@ -1,3 +1,5 @@
+import { bindGamepad, neighbor } from "./gamepad.js";
+import { makePatch } from "./patch.js";
 import { makeWardrobe } from "./wardrobe.js";
 import { makePlayer } from "./gardener.js";
 import { drawMap } from "./map.js";
@@ -10,7 +12,7 @@ import "@fontsource-variable/dm-sans/wght.css";
 import "@fontsource-variable/fraunces/wght.css";
 import "./style.css";
 import { makeCottage, makeRoom, roomWalkable } from "./cottage.js";
-import { doorway, areaAt, destinations, elevation } from "./island.js";
+import { beds, bloom, doorway, areaAt, destinations, elevation } from "./island.js";
 import { makeIsland, makeFirefly, makePip, makePicnic, makeFlower, makeGarden, makeGiftLantern, makeMoth, makePlantingSpot, makeSeed, makeSparks } from "./garden.js";
 import { readPicnic, pipSpot, fireflySpots, petalColors, loadQuest, mothSpot, plantingSpots, saveQuest, seedSpot } from "./quest.js";
 import { canWalk, findRoute } from "./walking.js";
@@ -181,6 +183,7 @@ function startGame() {
     const title = document.querySelector("#panel-title");
     title.textContent = shortcut.textContent.trim();
     title.toggleAttribute("autofocus", panel === "friends");
+    if (panel === "pack") pack.showHarvest(patch.harvest);
     if (panel === "friends") showFriends();
     if (panel === "map") drawMap(inside ? doorway : player.root.position, pip.visible, wardrobe.mapProfile());
     menu.showModal();
@@ -209,6 +212,11 @@ function startGame() {
   let time = 0;
   let wateringSince = null;
   let bloomSince = null;
+  let wateringBed = null;
+  const patch = makePatch(scene, { play, showPlace, saveNotice, water(position) {
+    wateringBed = position;
+    waterFlower();
+  } });
 
   const ringMaterial = new THREE.MeshBasicMaterial({ color: 0xffde9c, transparent: true, depthWrite: false });
   const marker = new THREE.Mesh(new THREE.RingGeometry(0.19, 0.228, 32).rotateX(-Math.PI / 2), ringMaterial);
@@ -291,7 +299,7 @@ function startGame() {
     glyph.textContent = icon;
     button.append(glyph, name);
     targetContainer.append(button);
-    const target = { kind, position, height, stages, interact, index, button };
+    const target = { kind, name, position, height, stages, interact, index, button };
     button.addEventListener("click", () => {
       menu.close();
       approachTarget(target);
@@ -371,7 +379,7 @@ function startGame() {
 
   function waterFlower() {
     stopWalking();
-    face(flowerPosition);
+    face(wateringBed ?? flowerPosition);
     wateringSince = time;
     play("water");
   }
@@ -483,7 +491,7 @@ function startGame() {
   function updateGuide() {
     if (inside) return;
     const step = currentStep();
-    const nextRegion = areaAt(player.root.position.x);
+    const nextRegion = areaAt(player.root.position.x, player.root.position.z);
     if (nextRegion !== region) {
       region = nextRegion;
       showPlace(region.name);
@@ -535,7 +543,10 @@ function startGame() {
         text = pack.count(1) === 3 ? "Try the stepping stones downstream." : "Look for crystals on both banks · " + pack.count(1) + " / 3";
       }
       if (!traveling && region === destinations[3]) {
-        text = pack.count(2) === 3 ? "Tap your cottage to go inside." : "Find the berries by the cottage · " + pack.count(2) + " / 3";
+        text = "Follow the path south to Bloom Isle.";
+      }
+      if (!traveling && region === bloom) {
+        text = patch.started() ? "Tap a bed to check your plants." : "Tap a bed to plant your first seed.";
       }
     } else if (dialogue) {
       text = dialogue.text;
@@ -618,13 +629,45 @@ function startGame() {
 
   const readMovement = bindControls(canvas, {
     tap: handleTap,
-    blocked: () => Boolean(selected !== null || dialogue || placing || wardrobe.dialog.open || menu.open || wateringSince !== null),
+    blocked: () => Boolean(selected !== null || dialogue || placing || patch.dialog.open || wardrobe.dialog.open || menu.open || wateringSince !== null),
     interrupt() {
       finishLesson();
       stopWalking();
     },
     menu: openMenu,
   });
+
+  function approachBed(index) {
+    const bed = beds[index];
+    const lane = bed.z < bloom.z ? bed.z + 1.2 : bed.z - 1.2;
+    walkTo(new THREE.Vector3(bed.x, 0, lane), () => {
+      face(new THREE.Vector3(bed.x, 0, bed.z));
+      patch.open(index);
+    });
+  }
+
+  function placeAt(point) {
+    const mat = picnic.mat;
+    invalidSpot = placing === "mat" ? !canSetMat(point) :
+      !canPlaceLantern(point) || Math.hypot(point.x - pipSpot.x, point.z - pipSpot.z) < 0.7 ||
+      (mat && Math.hypot(point.x - mat.x, point.z - mat.z) < 1.2);
+    if (!invalidSpot) {
+      const spot = { x: point.x, z: point.z };
+      if (placing === "mat") picnic.mat = spot;
+      else quest.lantern = spot;
+      play("wood");
+      placing = false;
+      markDestination(point);
+      updateQuest({});
+    } else {
+      updateGuide();
+    }
+  }
+
+  function changePetals(i) {
+    picnic.colors[i] = (picnic.colors[i] + 1) % petalColors.length;
+    updateQuest({});
+  }
 
   function handleTap(event) {
     if (dialogue || wateringSince !== null || menu.open) return;
@@ -653,6 +696,11 @@ function startGame() {
       return;
     }
     if (!placing) {
+      const index = patch.hit(raycaster);
+      if (index >= 0) {
+        approachBed(index);
+        return;
+      }
       for (const fruit of pack.objects) {
         if (fruit.visible && Math.hypot(tapped.x - fruit.position.x, tapped.z - fruit.position.z) < 1.2) {
           walkTo(new THREE.Vector3(fruit.position.x, 0, fruit.position.z));
@@ -662,21 +710,7 @@ function startGame() {
     }
 
     if (placing) {
-      const mat = picnic.mat;
-      invalidSpot = placing === "mat" ? !canSetMat(tapped) :
-        !canPlaceLantern(tapped) || Math.hypot(tapped.x - pipSpot.x, tapped.z - pipSpot.z) < 0.7 ||
-        (mat && Math.hypot(tapped.x - mat.x, tapped.z - mat.z) < 1.2);
-      if (!invalidSpot) {
-        const spot = { x: tapped.x, z: tapped.z };
-        if (placing === "mat") picnic.mat = spot;
-        else quest.lantern = spot;
-        play("wood");
-        placing = false;
-        markDestination(tapped);
-        updateQuest({});
-      } else {
-        updateGuide();
-      }
+      placeAt(tapped);
       return;
     }
 
@@ -687,8 +721,7 @@ function startGame() {
         projectedTarget.project(camera);
         if (Math.hypot((projectedTarget.x - cursor.x) * rect.width / 2,
           (projectedTarget.y - cursor.y) * rect.height / 2) < 32) {
-          picnic.colors[i] = (picnic.colors[i] + 1) % petalColors.length;
-          updateQuest({});
+          changePetals(i);
           return;
         }
       }
@@ -742,10 +775,147 @@ function startGame() {
   let speed = 0;
   let stride = 0;
   const yaw = Math.atan2(cameraOffset.x, cameraOffset.z);
+  const padPrompt = document.querySelector("#pad-prompt");
+  const cursorRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.49, 32).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: 0xffdc7c, depthTest: false, transparent: true }));
+  cursorRing.renderOrder = 20;
+  cursorRing.visible = false;
+  scene.add(cursorRing);
+  const placementPoint = new THREE.Vector3();
+  let aiming = false, furnitureSpot, candidateIndex = 0, padInput;
+  const controller = bindGamepad({ announce: showPlace, handle: controllerAction, menu });
+
+  function nearby() {
+    const choices = [];
+    const playerPos = player.root.position;
+    function add(pos, label, run, radius = 1.85) {
+      const distance = Math.hypot(playerPos.x - pos.x, playerPos.z - pos.z);
+      if (distance <= radius) choices.push({ pos, label, run, distance });
+    }
+    if (inside) {
+      add(room.wardrobe.position, "Wardrobe", openWardrobe);
+      add({ x: 0, z: 3.03 }, "Go outside", () => switchRoom(false), 1.3);
+      add({ x: 0, z: 0.25 }, "Change colors", changeColors, 1.15);
+      room.items.forEach((item, i) => add(item.position, "Move furniture", () => selectFurniture(i)));
+    } else {
+      for (const target of targets) {
+        if (available(target)) add(target.position, target.kind === "flower" ? "Water flower" : target.name,
+          () => approachTarget(target), 2.25);
+      }
+      add(doorway, "Enter cottage", visitCottage, 2.4);
+      beds.forEach((bed, i) => add(bed, "Tend bed", () => approachBed(i), 2.1));
+      if (picnic.mat) {
+        flowers.forEach((plant, i) => add(plant.plant.position, "Change petals", () => changePetals(i)));
+        add(picnic.mat, "Move picnic", () => beginPlacement("mat"));
+      }
+      if (quest.lantern) add(quest.lantern, "Move lantern", () => beginPlacement("lantern"));
+    }
+    return choices.sort((a, b) => a.distance - b.distance);
+  }
+
+  function controllerAction(command) {
+    finishLesson();
+    if (wateringSince !== null) return;
+    if (["pack", "quests", "friends", "map", "settings"].includes(command)) return openMenu(command);
+    if (command === "back") {
+      stopWalking();
+      if (selected !== null || placing) action.click();
+      else if (dialogue) {
+        dialogue = null;
+        updateGuide();
+      }
+      return;
+    }
+    if (selected !== null) {
+      const spots = room.pads.filter(p => p.visible).map(p => ({ x: p.position.x, y: p.position.z, pad: p }));
+      const current = spots.find(s => s.pad === furnitureSpot) ?? spots[0];
+      if (command === "accept") {
+        tapped.copy(current.pad.position);
+        tapRoom();
+      } else {
+        furnitureSpot = (neighbor(spots, current, command) ?? current).pad;
+      }
+      return;
+    }
+    if (placing) {
+      if (aiming && command === "accept") placeAt(placementPoint);
+      return;
+    }
+    if (dialogue) {
+      if (command === "accept") action.click();
+      return;
+    }
+    const choices = nearby();
+    if (command === "accept") {
+      stopWalking();
+      if (choices.length) choices[candidateIndex % choices.length].run();
+      else if (!action.hidden) action.click();
+      candidateIndex = 0;
+    } else if (choices.length) {
+      const offset = command === "left" || command === "up" ? -1 : 1;
+      candidateIndex = (candidateIndex + choices.length + offset) % choices.length;
+    }
+  }
+
+  function updateController(now, delta) {
+    const stick = controller.poll(now);
+    padInput = null;
+    cursorRing.visible = false;
+    if (!placing || !controller.active) aiming = false;
+    if (!controller.active || menu.open || patch.dialog.open || wardrobe.dialog.open || wateringSince !== null) {
+      if (!padPrompt.hidden) padPrompt.hidden = true;
+      return;
+    }
+    finishLesson();
+    if (cursorRing.parent !== player.root.parent) player.root.parent.add(cursorRing);
+    let label, point;
+    if (dialogue) label = action.textContent;
+    else if (placing) {
+      if (!aiming) {
+        placementPoint.copy(player.root.position);
+        placementPoint.z += 1.3;
+        aiming = true;
+      }
+      if (stick) {
+        const angle = yaw + Math.atan2(stick.x, stick.y);
+        placementPoint.x += Math.sin(angle) * delta * stick.speed;
+        placementPoint.z += Math.cos(angle) * delta * stick.speed;
+        placementPoint.sub(player.root.position).clampLength(0, 3.25).add(player.root.position);
+      }
+      point = placementPoint;
+      label = "Place here · Stick to aim · B Cancel";
+    } else if (selected !== null) {
+      if (!furnitureSpot?.visible) furnitureSpot = room.pads.find(p => p.visible);
+      point = furnitureSpot.position;
+      label = "Place · D-pad to choose · B Cancel";
+    } else {
+      if (stick) {
+        stopWalking();
+        candidateIndex = 0;
+        padInput = stick;
+      }
+      const choices = nearby();
+      if (choices.length) {
+        const choice = choices[candidateIndex % choices.length];
+        label = choice.label + (choices.length > 1 ? " · D-pad to switch" : "");
+        point = choice.pos;
+      } else if (!action.hidden) label = action.textContent;
+    }
+    if (point) {
+      cursorRing.position.set(point.x, (inside ? 0 : elevation(point.x)) + 0.13, point.z);
+      cursorRing.visible = true;
+    }
+    if (label) {
+      const text = "Ⓐ " + label;
+      if (padPrompt.textContent !== text) padPrompt.textContent = text;
+    }
+    if (padPrompt.hidden === Boolean(label)) padPrompt.hidden = !label;
+  }
+
   function updatePlayer(delta) {
     player.root.position.y = 0;
     const next = waypoints[0];
-    const input = readMovement();
+    const input = readMovement() ?? padInput;
     let moving = Boolean(next);
     if (input) {
       speed = THREE.MathUtils.damp(speed, input.speed, 16, delta);
@@ -827,16 +997,21 @@ function startGame() {
         const t = (age - i * 0.035) / 0.40;
         drop.visible = !reducedMotion.matches && t >= 0 && t < 1;
         if (!drop.visible) continue;
-        drop.position.lerpVectors(player.root.position, flowerPosition, 0.26 + t * 0.74);
+        drop.position.lerpVectors(player.root.position, wateringBed ?? flowerPosition, 0.26 + t * 0.74);
         drop.position.x += Math.sin(i * 6.7) * t * 0.17;
         drop.position.z += Math.cos(i * 6.7) * t * 0.17;
-        drop.position.y = THREE.MathUtils.lerp(0.84, 0.17, t) + Math.sin(t * Math.PI) * 0.46;
+        drop.position.y = player.root.position.y + THREE.MathUtils.lerp(0.84, wateringBed ? 0.33 : 0.17, t) + Math.sin(t * Math.PI) * 0.46;
       }
       if (age >= bloomTime) {
         wateringSince = null;
-        bloomSince = time;
         player.can.visible = false;
         for (const drop of drops) drop.visible = false;
+        if (wateringBed) {
+          wateringBed = null;
+          showPlace("Growing!");
+          return;
+        }
+        bloomSince = time;
         if (currentStep() === "drink") advance("thanks");
         else updateQuest({ stage: "reward" });
       }
@@ -904,6 +1079,7 @@ function startGame() {
   renderer.setAnimationLoop(now => {
     const delta = Math.min((now - previous) / 1000, 0.05);
     previous = now;
+    updateController(now, delta);
     if (wardrobe.dialog.open) return wardrobe.animate(now / 1000);
     time += delta;
     updatePlayer(delta);
@@ -915,6 +1091,7 @@ function startGame() {
     updateGuide();
     updateCamera(delta);
     const ambientTime = reducedMotion.matches ? 0 : time;
+    patch.animate(ambientTime);
     landscape.animate(ambientTime, player.root.position, delta);
     for (const [i, bug] of bugs.entries()) {
       if (!bug.visible) continue;

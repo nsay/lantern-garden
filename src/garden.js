@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { plantingSpots } from "./quest.js";
 
-import { island, creek, doorway, elevation, trees, treasures } from "./island.js";
+import { island, creek, doorway, elevation, trees, bloom, gardenBridge, treasures } from "./island.js";
 export const pond = { x: -3.9, z: -0.7, width: 2.55, depth: 1.82 };
 
 const ball = new THREE.SphereGeometry(1, 14, 10);
@@ -456,6 +456,53 @@ function batchScenery(world, scenery) {
   }
 }
 
+function makeBloomIsle(world, scenery) {
+  const { x, z, rx, rz } = bloom;
+  const y = elevation(x);
+  const land = group(scenery, x, y, z);
+  const turf = grassMaterial();
+  const circle = new THREE.CircleGeometry(1, 72).rotateX(-Math.PI / 2);
+  mesh(land, new THREE.CylinderGeometry(1, 1.04, 1, 72, 1, true), 0xb18a68,
+    0, -(y + 0.1) / 2, 0, rx, y + 0.1, rz);
+  mesh(land, circle, turf, 0, 0, 0, rx, 1, rz);
+  mesh(land, circle, 0xe2ba88, 0, -y - 0.04, 0, rx + 0.38, 1, rz + 0.38);
+
+  const bridge = gardenBridge;
+  const length = Math.hypot(bridge.end - bridge.start, x - bridge.x);
+  const deck = group(scenery, bridge.x, y, bridge.start);
+  const lamps = group(world, bridge.x, y, bridge.start);
+  deck.rotation.y = lamps.rotation.y = Math.atan2(x - bridge.x, bridge.end - bridge.start);
+  for (let i = 0; i < 15; i++) {
+    mesh(deck, box, i % 2 ? 0xd19a68 : 0xe0ad79, 0, -0.03, (i + 0.5) * length / 15,
+      bridge.halfWidth * 2.15, 0.15, length / 15 - 0.008);
+  }
+  for (const side of [-1, 1]) {
+    const edge = bridge.halfWidth * side;
+    mesh(deck, box, 0xa6674d, edge, 0.52, length / 2, 0.12, 0.12, length);
+    mesh(deck, box, 0x81513d, edge, -0.12, length / 2, 0.16, 0.22, length);
+    mesh(deck, box, 0x895240, edge, 0.26, length / 2, 0.15, 0.8, 0.15);
+    for (const end of [0, length]) makeLantern(lamps, edge, end, 0.89);
+  }
+  for (let i = 0; i < 8; i++) {
+    const t = i / 7;
+    oval(scenery, i % 2 ? 0xc69c73 : 0xe0ba8c, doorway.x + (bridge.x - doorway.x) * t,
+      y + 0.02, 1.65 + t * (bridge.start - 1.9), 0.43, 0.052, 0.32);
+  }
+  // A low flowering border leaves the view of all four beds clear.
+  for (let i = 0; i < 32; i++) {
+    const a = i * Math.PI / 16;
+    const px = Math.cos(a) * (rx - 0.26), pz = Math.sin(a) * (rz - 0.26);
+    if (pz < 0 && Math.abs(px + 0.3) < 1.4) continue;
+    oval(land, i % 2 ? 0x54885f : 0x6c9e61, px, 0.12, pz, 0.48, 0.28, 0.46);
+    for (let j = 0; j < 5; j++) {
+      const angle = j * Math.PI * 0.4;
+      oval(land, i % 3 ? 0xffa8ae : 0xffefb5, px + 0.11 * Math.cos(angle), 0.4,
+        pz + 0.11 * Math.sin(angle), 0.115, 0.058, 0.076).rotation.y = -angle;
+    }
+    oval(land, 0xffc45c, px, 0.44, pz, 0.084, 0.06, 0.084);
+  }
+}
+
 export function makeIsland(world) {
   const scenery = new THREE.Group();
   const water = new THREE.MeshStandardMaterial({ color: 0x469eae, roughness: 0.37 });
@@ -509,11 +556,13 @@ export function makeIsland(world) {
     const z = x < 0 ? Math.sin(x * 0.72) * 1.67 : Math.sin(x * 0.86) * 0.38;
     oval(scenery, i % 3 ? 0xc6b38a : 0xd7c39d, x, elevation(x) + 0.02, z, 0.34, 0.055, 0.52).rotation.z = Math.atan(elevation(x + 0.5) - elevation(x - 0.5));
   }
+  makeBloomIsle(world, scenery);
   for (let i = 0; i < 220; i++) {
     const x = random() * 42 - 21;
     const z = random() * 22 - 11;
     if ((x / 22) ** 2 + (z / 13) ** 2 > 1 || Math.abs(x - 10) < 2 ||
       (Math.abs(x) < 6 && Math.abs(z) < 4) || Math.abs(z) < 0.9) continue;
+    if (Math.abs(x - gardenBridge.x) < 1.5 && z > 1.5) continue;
     const patch = group(scenery, x, elevation(x), z);
     for (const side of [-1, 1]) {
       oval(patch, 0x8db36a, side * 0.09, 0.09, 0, 0.055, 0.18, 0.06).rotation.z = -side * 0.66;

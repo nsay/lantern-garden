@@ -1,3 +1,4 @@
+import { crops } from "./harvest.js";
 import * as THREE from "three";
 import { group, mesh, oval, shadow } from "./garden.js";
 import { treasures, elevation } from "./island.js";
@@ -78,7 +79,7 @@ export function makeBackpack(scene, acorns, saveNotice) {
     inventory.replaceChildren();
     variants.replaceChildren();
     document.querySelector("#pack-count").textContent = found.size
-      ? "Found " + found.size + "/" + items.length : "Your backpack is empty.";
+      ? "Found " + found.size + "/" + items.length : "Discoveries · 0/9";
 
     for (const set of sets) {
       const collected = set.items.filter(item => found.has(item.name));
@@ -122,5 +123,17 @@ export function makeBackpack(scene, acorns, saveNotice) {
     const set = sets.findIndex(entry => entry.items.includes(items[index]));
     return count(set) === 3 ? sets[set].prize + " unlocked!" : items[index].name + " · " + count(set) + "/3";
   }
-  return { objects, found, count, collect };
+  function showHarvest(harvest) {
+    const row = document.querySelector("#harvest");
+    row.replaceChildren();
+    for (const crop of crops) {
+      const tile = document.createElement("div");
+      const badge = document.createElement("span");
+      badge.textContent = harvest[crop.id];
+      tile.classList.toggle("missing", !harvest[crop.id]);
+      tile.append(icon({ icon: crop.id }, crop), crop.name, badge);
+      row.append(tile);
+    }
+  }
+  return { objects, found, count, collect, showHarvest };
 }

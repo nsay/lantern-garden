@@ -14,13 +14,29 @@ You can wander off at any time. Explore Whispering Woods, cross Moonbeam Creek b
 | --- | --- |
 | Walk | Drag anywhere in the garden and release to stop, or tap the ground to walk to a spot. On desktop, use WASD or the arrow keys. |
 | Interact | Tap a character, flower, or the cottage. Walk up to a collectible to pick it up. |
-| Check your backpack | Tap a stack to see its colors. Faded items marked **To find** are still out on the island. |
+| Grow a harvest | From the cottage on Hearth Hill, follow the stones south across the lantern bridge to Bloom Isle. Tap one of the four beds, choose a seed, and tap **Water**. Each plant stays in its bed until harvest. Tap the bed to check growth or pick the crop. |
+| Check your backpack | Tap a stack to see its colors. Faded items marked **To find** are still out on the island. The Harvest row counts flowers and fruit you picked. |
 | Find a friend | Open **Friends** to see hearts and available conversations. |
 | Get a clue | Open **Quests** for the current task and collection rewards. |
 | Get your bearings | Open **Map** for your position, friend portraits, and landmarks. On desktop, Escape opens the map or closes a menu. |
 | Dress up | Tap the pink wardrobe in the cottage or open Settings → Wardrobe while inside. Choose a name and look. Tap a shirt or pants to switch from a dress to separates. Turn rotates the preview. Save applies changes and Cancel discards them. |
 | Decorate | Inside the cottage, tap furniture and then a glowing spot. Tap the rug to change colors or the green mat to leave. |
 | Adjust the game | Open **Settings** for sound, day or night lighting outdoors, and available decorating options. |
+
+## Play with a Switch Pro Controller
+
+Pair the controller in Bluetooth settings. Open the HTTPS playtest or localhost in Chrome, click the game once to focus it and enable sound, then press **+**. The browser may wait for a button press before showing the controller. If A and B are reversed, click the layout button in Settings. That choice is saved for this controller in this browser.
+
+| Control | Action |
+| --- | --- |
+| Left stick | Walk, run at full tilt, or aim a lantern or picnic |
+| A / B | Interact or confirm / cancel or go back |
+| D-pad | Navigate menus, switch between nearby targets, or choose a furniture spot |
+| X / Y | Backpack / Quests |
+| L / R | Friends / Map |
+| + | Settings |
+
+A gold ring shows what A will interact with. Move closer if no prompt appears. Use a keyboard for name entry. Touch, mouse and keyboard controls stay available. A secure connection or localhost is required for gamepad access in most browsers.
 
 ## Run on a computer
 
@@ -55,7 +71,7 @@ When developing in a cloud workspace, use its hosted playtest URL on the phone. 
 
 ## Saves and playtesting
 
-The game stores the gardener’s name and appearance, quests, inventory, friendships, cottage layout, and audio preferences in browser local storage. Refreshing resumes the saved garden. Use the same device, browser profile, and site address to return to it. A different hostname, port, or protocol has separate storage.
+The game stores the gardener’s name and appearance, garden beds, harvest counts, quests, inventory, friendships, cottage layout, and audio preferences in browser local storage. Refreshing resumes the saved garden. Use the same device, browser profile, and site address to return to it. A different hostname, port, or protocol has separate storage.
 
 For a fresh playtest, open the game in a new private browsing session. Close all private tabs when finished to end that session. Clearing site data in your regular browser erases its local garden.
 
@@ -71,13 +87,14 @@ Open the URL Vite prints, usually `http://localhost:4173/`. Preview serves the l
 ## Project guides
 
 - [Game design](GAME_DESIGN.md) covers the player experience, island, progression, and design decisions.
-- [Roadmap](ROADMAP.md) tracks completed work, the wardrobe playtest, and proposed phases.
+- [Roadmap](ROADMAP.md) tracks completed work, the Bloom Isle playtest, and proposed phases.
 
 | Files | Purpose |
 | --- | --- |
 | [index.html](index.html), [style.css](src/style.css) | Game screen, icons, menus, and mobile layouts |
-| [main.js](src/main.js), [controls.js](src/controls.js), [walking.js](src/walking.js) | Game loop, camera, interactions, movement, and paths |
+| [main.js](src/main.js), [controls.js](src/controls.js), [gamepad.js](src/gamepad.js), [walking.js](src/walking.js) | Game loop, camera, interactions, movement, and paths |
 | [garden.js](src/garden.js), [island.js](src/island.js), [map.js](src/map.js) | 3D scenery, shared world coordinates, and illustrated map |
 | [quest.js](src/quest.js), [friends.js](src/friends.js), [backpack.js](src/backpack.js) | Story, conversations, and collections |
+| [patch.js](src/patch.js), [harvest.js](src/harvest.js) | Raised beds, plant interactions, growth, and supplies. Run `node --test` to check growth and save loading. |
 | [gardener.js](src/gardener.js), [wardrobe.js](src/wardrobe.js) | Gardener model, movement, outfit preview, map portrait, and appearance save |
 | [cottage.js](src/cottage.js), [audio.js](src/audio.js) | Cottage, furniture, music, and effects |

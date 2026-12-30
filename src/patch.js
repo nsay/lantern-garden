@@ -1,0 +1,183 @@
+import * as THREE from "three";
+import { beds, elevation } from "./island.js";
+import { group, mesh, oval, box, stem, shadow } from "./garden.js";
+import { crops, growth, loadGarden } from "./harvest.js";
+
+const key = "lantern-garden:patch-v1";
+const sparkle = new THREE.OctahedronGeometry(1);
+const light = new THREE.MeshBasicMaterial({ color: 0xffed91 });
+
+function makeBed(scene, { x, z }) {
+  const root = group(scene, x, elevation(x), z);
+  shadow(root, 0, 0, 1.18, 1);
+  mesh(root, box, 0x75432f, 0, 0.11, 0, 1.42, 0.24, 1.2);
+  for (const side of [-1, 1]) {
+    mesh(root, box, 0xcb8151, 0, 0.15, side * 0.61, 1.55, 0.3, 0.11);
+    mesh(root, box, 0xe8a562, side * 0.72, 0.15, 0, 0.11, 0.3, 1.18);
+    for (const edge of [-1, 1]) {
+      mesh(root, box, 0x925439, side * 0.71, 0.19, edge * 0.61, 0.17, 0.38, 0.17);
+      oval(root, 0xfcd28e, side * 0.71, 0.38, edge * 0.61, 0.095, 0.035, 0.095);
+    }
+  }
+  const contents = group(root, 0, 0.23, 0);
+  let previous;
+  function update(plot, now, t) {
+    const { crop, stage } = growth(plot, now);
+    const next = crop ? stage + crop.id : stage;
+    if (previous !== next) {
+      previous = next;
+      contents.clear();
+      const soil = stage === "empty" || stage === "dry" ? 0x955538 : 0x5b362e;
+      for (const row of [-1, 0, 1]) oval(contents, soil, row * 0.41, 0, 0, 0.25, 0.105, 0.53);
+      if (stage === "empty") {
+        mesh(contents, box, 0xe4ae70, 0, 0.31, 0, 0.085, 0.53, 0.08);
+        mesh(contents, box, 0xffdea2, 0, 0.57, 0, 0.61, 0.45, 0.09);
+        for (const side of [-1, 1]) oval(contents, 0x378253, 0.1 * side, 0.59, 0.052, 0.135, 0.072, 0.025).rotation.z = side * 0.57;
+      } else {
+        const height = { dry: 0.16, sprout: 0.35, bud: 0.59, ready: 0.76 }[stage];
+        mesh(contents, stem, 0x427447, 0, height / 2, 0, 0.046, height, 0.046);
+        for (const side of [-1, 1]) {
+          oval(contents, 0x75bb54, 0.18 * side, height * 0.62 + 0.1, 0, 0.25, 0.092, 0.15).rotation.z = side * 0.54;
+          if (stage === "bud" || stage === "ready") {
+            oval(contents, 0x408450, side * 0.19, 0.21, 0.13, 0.31, 0.103, 0.2).rotation.z = side * 0.28;
+          }
+        }
+        if (stage === "dry") {
+          oval(contents, 0x60cfff, 0, 0.68, 0, 0.137, 0.15, 0.137);
+          mesh(contents, stem, 0x60cfff, 0, 0.82, 0, 0.081, 0.18, 0.081);
+          oval(contents, 0xe0ffff, -0.05, 0.74, 0.106, 0.032, 0.05, 0.024);
+        }
+        if (stage === "bud") oval(contents, crop.color, 0, height, 0, 0.118, 0.15, 0.118);
+        if (stage === "ready") {
+          const crown = group(contents, 0, height, 0);
+          crown.rotation.x = -0.52;
+          if (crop.id === "daisy") {
+            for (let i = 0; i < 8; i++) {
+              const a = i * Math.PI / 4;
+              oval(crown, crop.color, Math.cos(a)*0.24, Math.sin(a)*0.24, 0, 0.196, 0.1, 0.085).rotation.z = a;
+            }
+            oval(crown, 0xffb330, 0, 0, 0.05, 0.175, 0.175, 0.112);
+          } else {
+            for (const side of [-1, 1]) {
+              oval(crown, crop.color, side * 0.1, 0.04, 0, 0.235, 0.26, 0.254);
+              oval(crown, 0x43853a, side * 0.105, 0.3, 0.03, 0.168, 0.074, 0.11).rotation.z = side * 0.44;
+            }
+            if (crop.id === "strawberry") {
+              oval(crown, crop.color, 0, -0.111, 0, 0.245, 0.226, 0.212);
+              for (const dx of [-1, 0, 1]) oval(crown, 0xffda87, dx * 0.144, Math.abs(dx)*0.126-0.085, 0.238, 0.026, 0.041, 0.03);
+            }
+          }
+          for (const side of [-1, 1]) mesh(contents, sparkle, light, side * 0.5, 0.8, 0, 0.065, 0.135, 0.065);
+        }
+      }
+    }
+    if (stage === "ready") contents.rotation.y = 0.13 * Math.sin(t * 2);
+    else contents.rotation.y = 0;
+  }
+  return { root, update };
+}
+
+export function makePatch(scene, { play, showPlace, saveNotice, water }) {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(key)); } catch { /* Start with empty beds. */ }
+  const { plots, harvest } = loadGarden(saved);
+  const models = beds.map(bed => makeBed(scene, bed));
+  const dialog = document.querySelector("#patch");
+  const title = dialog.querySelector("h2");
+  const prompt = dialog.querySelector("p");
+  const options = dialog.querySelector(".patch-options");
+  let active, shownStage, lastTick;
+
+  function save() {
+    try {
+      localStorage.setItem(key, JSON.stringify({ plots, harvest }));
+    } catch {
+      saveNotice.hidden = false;
+    }
+  }
+
+  function hit(raycaster) {
+    const hit = raycaster.intersectObjects(models.map(model => model.root), true)[0];
+    return hit ? models.findIndex(model => model.root.getObjectById(hit.object.id)) : -1;
+  }
+
+  function choice(text, act, crop) {
+    const button = document.createElement("button");
+    if (crop) {
+      const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      const use = document.createElementNS(icon.namespaceURI, "use");
+      use.setAttribute("href", "#" + crop.id);
+      icon.setAttribute("aria-hidden", "true");
+      icon.append(use);
+      button.append(icon);
+    }
+    button.append(text);
+    button.onclick = act;
+    options.append(button);
+  }
+
+  function show() {
+    const { stage, crop, seconds } = growth(plots[active], Date.now());
+    shownStage = stage;
+    options.replaceChildren();
+    title.textContent = crop?.name ?? "Bloom Isle";
+    if (!crop) {
+      prompt.textContent = "Pick a seed. You can always plant more!";
+      for (const seed of crops) {
+        choice(seed.name + " · " + seed.seconds + "s", () => {
+          plots[active] = { id: seed.id, watered: null };
+          save();
+          play("wood");
+          show();
+        }, seed);
+      }
+      return;
+    }
+    if (stage === "dry") {
+      prompt.textContent = "A little water will wake this seed.";
+      choice("Water", () => {
+        plots[active].watered = Date.now();
+        save();
+        dialog.close();
+        water(models[active].root.position);
+      }, crop);
+    } else if (stage === "ready") {
+      prompt.textContent = "Ready to pick!";
+      choice("Harvest", () => {
+        harvest[crop.id]++;
+        plots[active] = null;
+        save();
+        play("pickup");
+        dialog.close();
+        showPlace(crop.name + " +1");
+      }, crop);
+    } else {
+      prompt.textContent = "Growing · " + seconds + "s to go";
+    }
+  }
+
+  dialog.querySelector("#patch-close").onclick = () => dialog.close();
+  function open(index) {
+    active = index;
+    show();
+    dialog.showModal();
+  }
+
+  function animate(t) {
+    const now = Date.now();
+    if (dialog.open && lastTick !== Math.floor(now / 250)) {
+      const { stage, seconds } = growth(plots[active], now);
+      if (stage !== shownStage) show();
+      else if (seconds) {
+        const text = "Growing · " + seconds + "s to go";
+        if (prompt.textContent !== text) prompt.textContent = text;
+      }
+    }
+    lastTick = Math.floor(now / 250);
+    models.forEach((model, i) => model.update(plots[i], now, t));
+  }
+  function started() {
+    return plots.some(Boolean) || Object.values(harvest).some(Boolean);
+  }
+  return { dialog, harvest, hit, open, animate, started };
+}

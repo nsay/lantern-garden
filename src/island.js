@@ -1,14 +1,28 @@
 export const island = { x: 23, z: 14 };
 export const creek = { x: 10, width: 3.2, stones: 5 };
 export const doorway = { x: 17.6, z: -0.75 };
+export const bloom = { name: "Bloom Isle", x: 20.9, z: 13, rx: 4.25, rz: 3.98 };
+export const gardenBridge = { x: 19.35, start: 5.9, end: 10.03, halfWidth: 1.02 };
+
+export function bridgeX(z) {
+  const { x, start, end } = gardenBridge;
+  return x + (bloom.x - x) * (z - start) / (end - start);
+}
+
+export function onBloom(x, z, margin = 0) {
+  return ((x - bloom.x) / (bloom.rx - margin)) ** 2 + ((z - bloom.z) / (bloom.rz - margin)) ** 2 <= 1;
+}
+
 export const destinations = [
   { name: "Lantern Meadow", x: -0.95, z: 2.85 },
   { name: "Whispering Woods", x: -15, z: -1 },
   { name: "Moonbeam Creek", x: 10, z: 0 },
   { name: "Hearth Hill", x: doorway.x, z: 1.25 },
+  bloom,
 ];
 
-export function areaAt(x) {
+export function areaAt(x, z) {
+  if (onBloom(x, z)) return bloom;
   if (x < -7.5) return destinations[1];
   if (x > 13) return destinations[3];
   if (x > 7) return destinations[2];
@@ -29,7 +43,7 @@ export const trees = [
   [-9,-3], [-11,-5], [-13,-3.8], [-15,-6], [-17,-4], [-19,-2], [-20,1],
   [-18,3], [-15,4.8], [-13,3.5], [-11,6], [-9,4], [-16.9,0.7],
   [-6,-8], [-3,-9], [1,-8], [5,-8], [7,-5], [6,7], [-3,8], [-7,7],
-  [13,-6], [15,-5], [20,-4.8], [20,2], [15,5], [13,7],
+  [13,-6], [15,-5], [20,-4.8], [21,2], [14.25,5.35], [13,7],
 ];
 
 export const treasures = [
@@ -37,3 +51,8 @@ export const treasures = [
   { name: "Honey acorn", x: -12, z: 2, color: 0xffca59 },
   { name: "Moon acorn", x: -14.8, z: -4, color: 0x94eaff },
 ];
+
+// Stable order for saved crops, with a walking lane between the two rows.
+export const beds = [-1.46, 1.46].flatMap(dz => [-1.43, 1.43].map(dx => ({
+  x: bloom.x + dx, z: bloom.z + dz,
+})));

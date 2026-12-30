@@ -1,3 +1,4 @@
+import { bridgeX, gardenBridge } from "./island.js";
 import { canWalk } from "./walking.js";
 
 export function bindControls(canvas, { tap, interrupt, blocked, menu }) {
@@ -52,7 +53,7 @@ export function bindControls(canvas, { tap, interrupt, blocked, menu }) {
   window.addEventListener("blur", reset);
   document.addEventListener("visibilitychange", reset);
   window.addEventListener("keydown", event => {
-    if (event.target.closest?.("#wardrobe") || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.target.closest?.("#wardrobe, #patch") || event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.code === "Escape" && !event.repeat) {
       event.preventDefault();
       reset();
@@ -96,7 +97,12 @@ export function slide(position, dx, dz, allowed = canWalk) {
     const x = position.x + dx / steps;
     const z = position.z + dz / steps;
     if (allowed(x, z)) position.set(x, 0, z);
-    else if (allowed(x, position.z)) position.x = x;
+    else if (allowed === canWalk && z >= gardenBridge.start && z <= gardenBridge.end &&
+        Math.abs(position.x - bridgeX(position.z)) <= gardenBridge.halfWidth - 0.22) {
+      // Follow the angled railing when a straight thumb drag reaches the side.
+      const along = position.x + bridgeX(z) - bridgeX(position.z);
+      if (allowed(along, z)) position.set(along, 0, z);
+    } else if (allowed(x, position.z)) position.x = x;
     else if (allowed(position.x, z)) position.z = z;
   }
 }
