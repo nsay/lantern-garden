@@ -1,6 +1,6 @@
 import { neighbors } from "./visits.js";
 import * as THREE from "three";
-import { island, market, crossing, trees, beds, doorway, gardenBridge, bridgeX, onBloom } from "./island.js";
+import { island, market, crossing, trees, beds, bloom, doorway, gardenBridge, bridgeX, onBloom, workbench } from "./island.js";
 import { pond } from "./garden.js";
 
 const obstacles = [
@@ -16,6 +16,8 @@ const obstacles = [
 export function canWalk(x, z) {
   if (Math.abs(x - market.x) < 1.88 && Math.abs(z - market.z) < 1.04) return false;
   if (x > 16 && beds.some(bed => Math.abs(x - bed.x) < 0.88 && Math.abs(z - bed.z) < 0.81)) return false;
+  if (Math.abs(x - workbench.x) < workbench.width / 2 + 0.16 &&
+      Math.abs(z - workbench.z) < workbench.depth / 2 + 0.16) return false;
   if (onBloom(x, z, 0.39)) return true;
   if (Math.abs(x - bridgeX(z)) <= gardenBridge.halfWidth - 0.22 &&
       z >= gardenBridge.start && z <= gardenBridge.end) return true;
@@ -35,11 +37,14 @@ function clearLine(from, to) {
 }
 
 const spacing = 0.4;
-const columns = 117;
-const rows = 73;
+// Keep the existing west and north grid origins and extend toward Bloom Isle.
+const minX = -23.2;
+const minZ = -14.4;
+const columns = Math.ceil((Math.max(island.x, bloom.x + bloom.rx) - minX) / spacing) + 1;
+const rows = Math.ceil((Math.max(island.z, bloom.z + bloom.rz) - minZ) / spacing) + 1;
 const nodes = Array.from({ length: columns * rows }, (_, index) => {
-  const x = (index % columns - (columns - 1) / 2) * spacing;
-  const z = (Math.floor(index / columns) - (rows - 1) / 2) * spacing;
+  const x = minX + (index % columns) * spacing;
+  const z = minZ + Math.floor(index / columns) * spacing;
   return canWalk(x, z) ? new THREE.Vector3(x, 0, z) : null;
 });
 

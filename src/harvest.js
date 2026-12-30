@@ -1,3 +1,4 @@
+import { recipes } from "./recipes.js";
 import { loadVisits } from "./visits.js";
 import { stock, premiumCrops } from "./catalog.js";
 import { beds } from "./island.js";
@@ -24,7 +25,12 @@ export function loadGarden(data) {
   }
   const coins = Number.isSafeInteger(data?.coins) && data.coins >= 0 ? data.coins : 0;
   const owned = stock.map(item => item.id).filter(id => Array.isArray(data?.owned) && data.owned.includes(id));
-  return { plots, harvest, coins, owned, visits: loadVisits(data?.visits) };
+  const planter = data?.planter === "crafted" ? "crafted"
+    : data?.planter === "known" || harvest.daisy > 0 ? "known" : null;
+  const crafted = recipes.filter(({ id }) =>
+    (Array.isArray(data?.crafted) && data.crafted.includes(id)) || (id === "daisy-planter" && planter === "crafted")
+  ).map(({ id }) => id);
+  return { plots, harvest, coins, owned, planter: crafted.includes("daisy-planter") ? "crafted" : planter, crafted, visits: loadVisits(data?.visits) };
 }
 
 export function growth(plot, now) {
@@ -46,5 +52,23 @@ export function sellHarvest(garden, id, quantity, persist) {
   if (!persist({ ...garden, harvest, coins })) return false;
   garden.harvest[id] = harvest[id];
   garden.coins = coins;
+  return true;
+}
+
+export function craftRecipe(garden, id, persist) {
+  const recipe = recipes.find(entry => entry.id === id);
+  if (!recipe || garden.crafted.includes(id)) return false;
+  if (id === "daisy-planter" && garden.planter !== "known") return false;
+  const harvest = { ...garden.harvest };
+  for (const [crop, amount] of Object.entries(recipe.ingredients)) {
+    if (harvest[crop] < amount) return false;
+    harvest[crop] -= amount;
+  }
+  const crafted = [...garden.crafted, id];
+  const planter = id === "daisy-planter" ? "crafted" : garden.planter;
+  if (!persist({ ...garden, harvest, crafted, planter })) return false;
+  Object.assign(garden.harvest, harvest);
+  garden.crafted = crafted;
+  garden.planter = planter;
   return true;
 }

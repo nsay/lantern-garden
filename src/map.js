@@ -1,12 +1,12 @@
 import { neighbors } from "./visits.js";
-import { island, market, marketPath, creek, trees, beds, bloom, gardenBridge, doorway, destinations } from "./island.js";
+import { island, market, marketPath, creek, trees, beds, bloom, gardenBridge, workbench, doorway, destinations } from "./island.js";
 import { pond } from "./garden.js";
 import { mothSpot, pipSpot } from "./quest.js";
 
 export function drawMap(position, pipVisible, profile) {
   const ctx = document.querySelector("#island-map").getContext("2d");
-  // One garden unit is ten map pixels. The canvas is rendered at triple resolution.
-  ctx.setTransform(3, 0, 0, 3, 780, 540);
+  // Leave space for the full shoreline of Bloom Isle at the east and south edges.
+  ctx.setTransform(2.7, 0, 0, 2.7, 720, 470);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   function oval(x, y, rx, ry, color) {
@@ -27,10 +27,10 @@ export function drawMap(position, pipVisible, profile) {
   const sea = ctx.createLinearGradient(0, -180, 0, 180);
   sea.addColorStop(0, "#70bbc0");
   sea.addColorStop(1, "#41869e");
-  rect(-260, -180, 520, 360, sea);
+  rect(-267, -175, 579, 402, sea);
   for (let i = 0; i < 95; i++) {
-    const x = i * 137 % 520 - 260;
-    const y = i * 71 % 360 - 180;
+    const x = i * 137 % 579 - 267;
+    const y = i * 71 % 402 - 175;
     ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.quadraticCurveTo(x+5,y+4,x+10,y);
@@ -102,11 +102,14 @@ export function drawMap(position, pipVisible, profile) {
   const bridge = gardenBridge;
   ctx.save();
   ctx.translate(bridge.x * 10, bridge.start * 10);
-  ctx.rotate(-Math.atan2(bloom.x - bridge.x, bridge.end - bridge.start));
-  const length = Math.hypot(bloom.x - bridge.x, bridge.end - bridge.start) * 10;
+  ctx.rotate(-Math.atan2(bridge.endX - bridge.x, bridge.end - bridge.start));
+  const length = Math.hypot(bridge.endX - bridge.x, bridge.end - bridge.start) * 10;
   rect(-10, 0, 20, length, "#8c5247");
   for (let i = 0; i < 8; i++) rect(-8, i * length / 8, 16, length / 8 - 1, "#ebbb79");
   ctx.restore();
+  oval(bridge.endX * 10 + 6, bridge.end * 10 + 13, 18, 17, "#dfc48a");
+  rect(workbench.x * 10 - 7, workbench.z * 10 - 4, 14, 8, "#975939");
+  rect(workbench.x * 10 - 7, workbench.z * 10 - 5, 14, 3, "#f3c58c");
   for (const { x, z } of beds) {
     rect(x*10-8,z*10-7,16,14,"#995839");
     rect(x*10-6,z*10-5,12,10,"#693f32");
@@ -122,7 +125,7 @@ export function drawMap(position, pipVisible, profile) {
     ctx.fillStyle = "#243f3d";
     ctx.fillText(name,x,y);
   }
-  const labels = [[-10,-110],[-188,-43],[58,110],[183,-80],[145,142],[-107,-124]];
+  const labels = [[-10,-110],[-188,-43],[58,110],[183,-80],[129,166],[-107,-124]];
   destinations.forEach((place,i) => {
     const [x,y] = labels[i];
     place.name.split(" ").forEach((word,j) => label(word,x,y+j*21,21));

@@ -468,10 +468,10 @@ function makeBloomIsle(world, scenery) {
   mesh(land, circle, 0xe2ba88, 0, -y - 0.04, 0, rx + 0.38, 1, rz + 0.38);
 
   const bridge = gardenBridge;
-  const length = Math.hypot(bridge.end - bridge.start, x - bridge.x);
+  const length = Math.hypot(bridge.end - bridge.start, bridge.endX - bridge.x);
   const deck = group(scenery, bridge.x, y, bridge.start);
   const lamps = group(world, bridge.x, y, bridge.start);
-  deck.rotation.y = lamps.rotation.y = Math.atan2(x - bridge.x, bridge.end - bridge.start);
+  deck.rotation.y = lamps.rotation.y = Math.atan2(bridge.endX - bridge.x, bridge.end - bridge.start);
   for (let i = 0; i < 15; i++) {
     mesh(deck, box, i % 2 ? 0xd19a68 : 0xe0ad79, 0, -0.03, (i + 0.5) * length / 15,
       bridge.halfWidth * 2.15, 0.15, length / 15 - 0.008);
@@ -488,11 +488,18 @@ function makeBloomIsle(world, scenery) {
     oval(scenery, i % 2 ? 0xc69c73 : 0xe0ba8c, doorway.x + (bridge.x - doorway.x) * t,
       y + 0.02, 1.65 + t * (bridge.start - 1.9), 0.43, 0.052, 0.32);
   }
+  const landing = oval(land, 0xd5b57b,
+    bridge.endX - x + 0.58, 0.016, bridge.end - z + 1.35, 1.88, 0.012, 1.83);
+  landing.rotation.y = 0.39;
+  for (let i = 0; i < 5; i++) {
+    oval(land, i % 2 ? 0xc9a671 : 0xe0c08a, -0.42 + 0.12 * i, 0.021, -2.06 + i * 0.59,
+      0.55, 0.022, 0.35);
+  }
   // A low flowering border leaves the view of the beds clear.
   for (let i = 0; i < 32; i++) {
     const a = i * Math.PI / 16;
     const px = Math.cos(a) * (rx - 0.26), pz = Math.sin(a) * (rz - 0.26);
-    if (pz < 0 && Math.abs(px + 0.3) < 1.4) continue;
+    if (pz < 0 && Math.abs(x + px - bridge.endX) < 1.45) continue;
     oval(land, i % 2 ? 0x54885f : 0x6c9e61, px, 0.12, pz, 0.48, 0.28, 0.46);
     for (let j = 0; j < 5; j++) {
       const angle = j * Math.PI * 0.4;

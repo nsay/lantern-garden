@@ -227,7 +227,7 @@
         </section>
         <section id="map" hidden>
           <div class="map-art">
-            <canvas id="island-map" width="1560" height="1080" role="img" aria-label="Maple’s Market by Whispering Woods in the west, Lantern Meadow in the middle, and Hearth Hill across Moonbeam Creek in the east. A second bridge south of Hearth Hill leads to the garden on Bloom Isle."></canvas>
+            <canvas id="island-map" width="1560" height="1080" role="img" aria-label="Maple’s Market by Whispering Woods in the west, Lantern Meadow in the middle, and Hearth Hill across Moonbeam Creek in the east. A second bridge south of Hearth Hill leads to the workbench and garden on Bloom Isle."></canvas>
             <svg id="map-pins" viewBox="-260 -180 520 360" aria-hidden="true"></svg>
           </div>
           <div class="map-key">
@@ -299,6 +299,70 @@
         <div class="trade-tabs"><button>Sell</button><button>Buy</button><button>Garden</button></div>
         <div class="offers"></div>
         <button class="market-close">Leave market</button>
+      </dialog>
+      <dialog id="crafting" aria-labelledby="crafting-title">
+        <header class="crafting-header">
+          <h2 id="crafting-title">Crafting</h2>
+          <button id="crafting-close" type="button" aria-label="Close crafting">×</button>
+        </header>
+        <svg aria-hidden="true" width="0" height="0" class="crafting-symbols">
+          <symbol id="daisy-planter" viewBox="0 0 100 96">
+            <path fill="#63994f" d="M50 70Q14 71 7 38Q36 37 50 56Q64 38 93 38Q86 71 50 70"/>
+            <use href="#daisy" x="29" width="42" height="42"/>
+            <use href="#daisy" x="4" y="20" width="39" height="39"/>
+            <use href="#daisy" x="57" y="20" width="39" height="39"/>
+            <path fill="#da774e" d="M16 60H84L77 89Q50 97 23 89Z"/>
+            <rect x="11" y="54" width="78" height="13" rx="6" fill="#ffb57d"/>
+            <path fill="#fff2ce" d="M50 86C29 74 45 67 50 75C55 67 71 74 50 86"/>
+          </symbol>
+          <symbol id="strawberry-cushion" viewBox="0 0 100 96">
+            <path fill="#e7637a" stroke="#a84160" stroke-width="4" d="M15 34Q50 21 84 34L89 66Q86 78 50 81Q14 78 11 66Z"/>
+            <use href="#strawberry" x="28" y="23" width="44" height="44"/>
+          </symbol>
+          <symbol id="peach-table" viewBox="0 0 100 96">
+            <path stroke="#9a5a47" stroke-width="9" stroke-linecap="round" d="M24 46L19 83M52 49V86M76 46L83 83"/>
+            <ellipse cx="50" cy="43" rx="39" ry="16" fill="#d78059"/>
+            <ellipse cx="50" cy="37" rx="39" ry="16" fill="#ffbb82"/>
+            <use href="#peach" x="32" y="17" width="36" height="36"/>
+          </symbol>
+          <symbol id="flower-basket" viewBox="0 0 100 96">
+            <path d="M21 56Q23 7 50 9Q77 7 79 56" fill="none" stroke="#b98252" stroke-width="8"/>
+            <use href="#daisy" x="16" y="30" width="42" height="42"/>
+            <use href="#strawberry" x="45" y="34" width="39" height="39"/>
+            <path fill="#bc8857" d="M12 56H88L76 88H24Z"/>
+            <path d="M19 63H81M23 74H77M36 61L42 86M63 61L57 86" fill="none" stroke="#f3c58b" stroke-width="4"/>
+          </symbol>
+          <symbol id="sunflower-lamp" viewBox="0 0 100 96">
+            <path stroke="#56845c" stroke-width="8" d="M50 44V82"/>
+            <ellipse cx="50" cy="83" rx="27" ry="8" fill="#d8905c"/>
+            <use href="#sunflower" x="18" y="3" width="64" height="64"/>
+            <circle cx="50" cy="35" r="10" fill="#ffe6a1"/>
+          </symbol>
+          <symbol id="blueberry-vase" viewBox="0 0 100 96">
+            <path d="M50 52L30 22M50 54L68 17" stroke="#5a895d" stroke-width="5"/>
+            <use href="#blueberry" x="14" y="13" width="34" height="34"/>
+            <use href="#daisy" x="52" y="5" width="36" height="36"/>
+            <path d="M35 44H65L62 54Q82 76 64 89H36Q18 76 38 54Z" fill="#7379c6"/>
+            <path d="M33 70Q50 83 67 70" fill="none" stroke="#d1dcff" stroke-width="5"/>
+          </symbol>
+        </svg>
+        <div class="crafting-layout">
+          <div class="recipe-grid" role="group" aria-label="Recipes" data-dialog-scroll></div>
+          <section id="recipe-card" aria-labelledby="recipe-name">
+            <h3 id="recipe-name">Daisy planter</h3>
+            <svg class="recipe-preview" viewBox="0 0 100 96" aria-hidden="true"><use href="#daisy-planter"/></svg>
+            <h4>Ingredients</h4>
+            <div id="recipe-ingredients"></div>
+            <p id="recipe-info" role="status"></p>
+            <button id="craft-planter" type="button">Craft</button>
+          </section>
+        </div>
+      </dialog>
+      <dialog id="cottage-decor" aria-labelledby="cottage-decor-title">
+        <h2 id="cottage-decor-title">Crafted furniture</h2>
+        <p id="decor-info" role="status"></p>
+        <div id="decor-items"></div>
+        <button id="decor-close" type="button">Back to room</button>
       </dialog>
       <dialog id="patch" aria-labelledby="patch-title">
         <h2 id="patch-title"></h2>

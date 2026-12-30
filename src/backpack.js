@@ -99,15 +99,14 @@ export function makeBackpack(scene, acorns, saveNotice) {
     return { crop, tile, badge };
   });
 
-  const [foundTab, harvestTab] = document.querySelectorAll("#pack .menu-tabs button");
-  function selectHarvest(showHarvest) {
-    collection.inert = showHarvest;
-    harvestList.inert = !showHarvest;
-    foundTab.setAttribute("aria-pressed", String(!showHarvest));
-    harvestTab.setAttribute("aria-pressed", String(showHarvest));
+  const tabs = document.querySelectorAll("#pack .menu-tabs button");
+  function selectTab(active) {
+    for (const tab of tabs) {
+      document.getElementById(tab.getAttribute("aria-controls")).inert = tab !== active;
+      tab.setAttribute("aria-pressed", String(tab === active));
+    }
   }
-  foundTab.onclick = () => selectHarvest(false);
-  harvestTab.onclick = () => selectHarvest(true);
+  for (const tab of tabs) tab.onclick = () => selectTab(tab);
 
   showDiscoveries();
   function collect(position) {
@@ -124,14 +123,17 @@ export function makeBackpack(scene, acorns, saveNotice) {
     const set = sets.findIndex(entry => entry.items.includes(items[index]));
     return count(set) === 3 ? sets[set].prize + " unlocked!" : items[index].name + " · " + count(set) + "/3";
   }
-  function showInventory(harvest, coins) {
+  function updateHarvest(harvest) {
     for (const { crop, tile, badge } of harvestTiles) {
       const quantity = harvest[crop.id];
       badge.textContent = quantity;
       tile.classList.toggle("missing", quantity === 0);
     }
+  }
+  function showInventory(harvest, coins) {
+    updateHarvest(harvest);
     document.querySelector("#pack-coins").textContent = coins;
-    selectHarvest(false);
+    selectTab(tabs[0]);
   }
 
   return { objects, found, count, collect, showInventory, collectionProgress };

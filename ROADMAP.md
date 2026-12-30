@@ -1,6 +1,6 @@
 # Lantern Garden — Roadmap
 
-The playable build includes **Phases 1–9**. **Phase 10** is next.
+The playable build includes **Phases 1–10**. **Phase 11** is next.
 
 The goal is a garden worth revisiting, with a short story to follow and room for the player to choose her own activity. Build one playable phase at a time. Use feedback from the private playtest to adjust the order and scope.
 
@@ -56,13 +56,16 @@ Sell a peach to unlock sunflowers in Maple’s Garden tab. Check that the origin
 
 Meet Fern and Lark in either order. Decline a gift once and check the Backpack. Give a crop, reload, and open the new letter in Friends. Try on the gift, save, and revisit the neighbor to hear what happened. Check the map and Quests for both friends.
 
+## Phase 10 · Crafting
+
+Harvest a daisy to learn the first recipe at the Bloom Isle workbench. Craft one daisy planter with three daisies. Enter the cottage, open **Crafted furniture**, and pick a golden spot. The workbench also offers five other recipes in its scrollable grid. Cancel placement once and reload to check that the placement option returns. Check that the planter stays put after reloading and that Found, Glow Coins, and other crops are unchanged.
+
 ## Later phases
 
 These are proposed gameplay milestones. Each row describes one experience to test before expanding that feature.
 
 | Phase | Planned features | First playable check |
 | --- | --- | --- |
-| 10 · Crafting | Gather materials, discover recipes, and make furniture | Craft and place one item. Verify the correct supplies were used and the discovery record is intact. |
 | 11 · World expansion | Beaches, forests, waterfalls, caves, and new buildings | Restore a lantern, open a trail to one new area, and find the route on the map after returning. |
 | 12 · Activities | Fishing, bug catching, treasure hunting, and cooking | Start with one activity, such as catching a butterfly with one hand. Let the player retry freely and keep the discovery. |
 | 13 · Living world | Weather, time of day, seasonal events, and visiting merchants | Return after several days to a changed scene with healthy crops and a way to revisit missed activities. |

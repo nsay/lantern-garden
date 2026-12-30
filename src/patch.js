@@ -3,7 +3,7 @@ import { buyItem } from "./catalog.js";
 import * as THREE from "three";
 import { beds, elevation } from "./island.js";
 import { group, mesh, oval, box, stem, shadow } from "./garden.js";
-import { crops, growth, loadGarden, sellHarvest } from "./harvest.js";
+import { crops, growth, loadGarden, sellHarvest, craftRecipe } from "./harvest.js";
 
 const key = "lantern-garden:patch-v1";
 const sparkle = new THREE.OctahedronGeometry(1);
@@ -180,12 +180,14 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
     } else if (stage === "ready") {
       prompt.textContent = "Ready to pick!";
       choice("Harvest", () => {
+        const learned = crop.id === "daisy" && !garden.planter;
+        if (learned) garden.planter = "known";
         harvest[crop.id]++;
         plots[active] = null;
         save();
         play("pickup");
         dialog.close();
-        showPlace(crop.name + " +1");
+        showPlace(learned ? "Daisy +1 · New recipe at the workbench!" : crop.name + " +1");
       }, crop);
     } else {
       prompt.textContent = "Growing · " + seconds + "s to go";
@@ -222,5 +224,6 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
   const advance = (id, action) => advanceVisit(garden, id, action, save);
   const owns = id => garden.owned.includes(id) || neighbors.some(n => n.gift.id === id && hearts(n.id) === 3);
   const buy = id => buyItem(garden, id, save);
-  return { dialog, harvest, get coins() { return garden.coins; }, hearts, advance, owns, buy, sell, hit, open, animate, started };
+  const craft = id => craftRecipe(garden, id, save);
+  return { dialog, harvest, craft, made: id => garden.crafted.includes(id), get planter() { return garden.planter; }, get coins() { return garden.coins; }, hearts, advance, owns, buy, sell, hit, open, animate, started };
 }

@@ -1,12 +1,13 @@
 export const island = { x: 23, z: 14 };
 export const creek = { x: 10, width: 3.2, stones: 5 };
 export const doorway = { x: 17.6, z: -0.75 };
-export const bloom = { name: "Bloom Isle", x: 20.9, z: 13, rx: 4.65, rz: 3.98 };
-export const gardenBridge = { x: 19.35, start: 5.9, end: 10.03, halfWidth: 1.02 };
+export const bloom = { name: "Bloom Isle", x: 22.9, z: 15.55, rx: 5.9, rz: 6 };
+export const workbench = { x: 19.35, z: 12, width: 1.54, depth: 0.74 };
+export const gardenBridge = { x: 19.35, start: 5.9, end: 10.65, endX: 21.4, halfWidth: 1.02 };
 
 export function bridgeX(z) {
-  const { x, start, end } = gardenBridge;
-  return x + (bloom.x - x) * (z - start) / (end - start);
+  const { x, start, end, endX } = gardenBridge;
+  return x + (endX - x) * (z - start) / (end - start);
 }
 
 export function onBloom(x, z, margin = 0) {
@@ -59,6 +60,6 @@ export const treasures = [
 ];
 
 // Stable order for saved crops, with a walking lane between the two rows.
-export const beds = [-1.46, 1.46].flatMap(dz => [-1.43, 1.43].map(dx => ({
+export const beds = [-1.25, 2.05].flatMap(dz => [-1.8, 1.8].map(dx => ({
   x: bloom.x + dx, z: bloom.z + dz,
-}))).concat([-3, 3].map(dx => ({ x: bloom.x + dx, z: bloom.z, unlock: "beds" })));
+}))).concat([-4.25, 4.25].map(dx => ({ x: bloom.x + dx, z: bloom.z + 0.4, unlock: "beds" })));

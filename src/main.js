@@ -1,3 +1,5 @@
+import { recipes } from "./recipes.js";
+import { makeWorkbench } from "./crafting.js";
 import { makeQuestLog, questEntries } from "./quest-log.js";
 import { makeConversation } from "./conversation.js";
 import { makeMarket } from "./market.js";
@@ -55,6 +57,7 @@ function startGame() {
   const play = makeAudio(saveNotice);
   let inside = false;
   let selected = null;
+  let pendingCraft = null;
   const flowers = [makeFlower(scene), makeFlower(scene)];
   const pip = makePip(scene, pipSpot);
   const bugs = fireflySpots.map(spot => makeFirefly(scene, spot));
@@ -245,6 +248,21 @@ function startGame() {
     waterFlower();
   } });
 
+  const workbench = makeWorkbench(scene, patch, play, id => room.craftedIndex(id) >= 0);
+  const benchPosition = workbench.root.position;
+  const benchApproach = new THREE.Vector3(benchPosition.x + 1.08, 0, benchPosition.z - 0.69);
+  function useWorkbench() {
+    finishLesson();
+    stopWalking();
+    const open = () => {
+      face(benchPosition);
+      play("wood");
+      workbench.open();
+    };
+    if (player.root.position.distanceTo(benchPosition) <= 1.75) open();
+    else walkTo(benchApproach, open);
+  }
+
   const wardrobe = makeWardrobe(player, patch.owns);
   const conversation = makeConversation();
   const visitDialog = conversation.dialog;
@@ -287,7 +305,8 @@ function startGame() {
         document.querySelector("dialog[open]") || inside || placing || wateringSince !== null) return;
     const person = residents.find(n => player.root.position.distanceTo(n.root.position) <= 2.25);
     if (person) return visitNeighbor(person);
-    if (player.root.position.distanceTo(counter) <= 2.65) visitMarket();
+    if (player.root.position.distanceTo(counter) <= 2.65) return visitMarket();
+    if (player.root.position.distanceTo(benchPosition) <= 2.2) useWorkbench();
   });
 
   const ringMaterial = new THREE.MeshBasicMaterial({ color: 0xffde9c, transparent: true, depthWrite: false });
@@ -486,12 +505,56 @@ function startGame() {
     return target.stages.includes(currentStep()) && !(target.kind === "bug" && picnic.found[target.index]);
   }
 
+  const decor = document.querySelector("#cottage-decor");
+  const decorInfo = document.querySelector("#decor-info");
+  const decorItems = document.querySelector("#decor-items");
+  const craftedRecipes = () => recipes.filter(({ id }) => patch.made(id));
+  function showDecor() {
+    decorInfo.textContent = room.canPlaceCraft() ? "Choose a piece to place or store."
+      : "Store a piece to make room for another.";
+    decorItems.replaceChildren();
+    for (const recipe of craftedRecipes()) {
+      const row = document.createElement("div");
+      const label = document.createElement("span");
+      const button = document.createElement("button");
+      const placed = room.craftedIndex(recipe.id) >= 0;
+      label.textContent = recipe.name;
+      button.textContent = placed ? "Store" : "Place";
+      button.disabled = !placed && !room.canPlaceCraft();
+      button.setAttribute("aria-label", button.textContent + " " + recipe.name);
+      button.onclick = () => {
+        if (placed) {
+          if (room.storeCraft(recipe.id)) {
+            play("wood");
+            showDecor();
+            decorItems.querySelector("button:enabled")?.focus();
+          } else decorInfo.textContent = "Couldn’t save. Your furniture is still in place.";
+          return;
+        }
+        decor.close();
+        selectFurniture(room.items.length);
+        pendingCraft = recipe.id;
+        roomHint("Choose a golden spot for " + recipe.name.toLowerCase() + ".");
+      };
+      row.append(label, button);
+      decorItems.append(row);
+    }
+  }
+  function openDecor() {
+    if (!craftedRecipes().length) return;
+    stopWalking();
+    showDecor();
+    decor.showModal();
+  }
+  document.querySelector("#decor-close").onclick = () => decor.close();
+
   function roomHint(text) {
     clearTimeout(hintTimer);
     hint.hidden = false;
+    const ready = selected === null && craftedRecipes().length > 0;
     message.textContent = text;
-    action.hidden = selected === null;
-    action.textContent = "Cancel";
+    action.hidden = selected === null && !ready;
+    action.textContent = ready ? "Crafted furniture" : "Cancel";
     if (selected === null) hintTimer = setTimeout(() => { hint.hidden = true; }, 4200);
   }
 
@@ -502,6 +565,8 @@ function startGame() {
     refreshLights();
     play("wood");
     selected = null;
+    pendingCraft = null;
+    shortcuts.hidden = false;
     canvas.parentElement.classList.toggle("inside", inside);
     menu.classList.toggle("inside", inside);
     closeMenu.textContent = inside ? "Back to room" : "Back to garden";
@@ -549,6 +614,7 @@ function startGame() {
   function selectFurniture(index) {
     stopWalking();
     selected = index;
+    pendingCraft = null;
     shortcuts.hidden = selected !== null;
     room.refresh(selected);
     roomHint(selected === null ? "Tap the green mat to go outside." : "Tap a golden spot.");
@@ -558,9 +624,8 @@ function startGame() {
     if (selected !== null) {
       const padIndex = room.pads.findIndex(pad => pad.visible && pad.position.distanceTo(tapped) < 0.72);
       if (padIndex >= 0) {
-        room.state.layout[selected] = padIndex;
+        saveNotice.hidden = room.placeFurniture(selected, padIndex, pendingCraft);
         play("wood");
-        saveNotice.hidden = room.save();
         selectFurniture(null);
       }
       return;
@@ -636,7 +701,8 @@ function startGame() {
         text = "Visit Maple’s stall to sell your harvest.";
       }
       if (!traveling && region === bloom) {
-        text = patch.started() ? "Tap a bed to check your plants." : "Tap a bed to plant your first seed.";
+        text = patch.planter ? "Use the workbench to craft, or tend your beds."
+          : patch.started() ? "Tap a bed to check your plants." : "Tap a bed to plant your first seed.";
       }
     } else if (placing) {
       text = placing === "mat" ? "Tap the grass for your picnic." : "Tap the grass to set down your lantern.";
@@ -714,7 +780,7 @@ function startGame() {
 
   const readMovement = bindControls(canvas, {
     tap: handleTap,
-    blocked: () => Boolean(selected !== null || visitDialog.open || placing || shop.dialog.open || patch.dialog.open || wardrobe.dialog.open || menu.open || wateringSince !== null),
+    blocked: () => Boolean(selected !== null || visitDialog.open || placing || shop.dialog.open || patch.dialog.open || workbench.dialog.open || decor.open || wardrobe.dialog.open || menu.open || wateringSince !== null),
     interrupt() {
       finishLesson();
       stopWalking();
@@ -786,6 +852,7 @@ function startGame() {
         if (raycaster.intersectObject(person.root, true).length || distanceToObject(person.root.position, 0.75) < 29) return visitNeighbor(person);
       }
       if (raycaster.intersectObject(shop.root, true).length) return visitMarket();
+      if (raycaster.intersectObject(workbench.root, true).length) return useWorkbench();
       const index = patch.hit(raycaster);
       if (index >= 0) {
         approachBed(index);
@@ -844,7 +911,11 @@ function startGame() {
   }
 
   action.addEventListener("click", () => {
-    if (inside) return selectFurniture(null);
+    if (inside) {
+      if (selected !== null) selectFurniture(null);
+      else openDecor();
+      return;
+    }
     if (placing) {
       placing = false;
     } else if (currentStep() === "decorate") {
@@ -876,6 +947,7 @@ function startGame() {
       if (distance <= radius) choices.push({ pos, label, run, distance });
     }
     if (inside) {
+      if (craftedRecipes().length) add(playerPos, "Crafted furniture", openDecor);
       add(room.wardrobe.position, "Wardrobe", openWardrobe);
       add({ x: 0, z: 3.03 }, "Go outside", () => switchRoom(false), 1.3);
       add({ x: 0, z: 0.25 }, "Change colors", changeColors, 1.15);
@@ -887,6 +959,7 @@ function startGame() {
       }
       for (const n of residents) add(n, "Talk to " + n.name, () => visitNeighbor(n), 2.25);
       add(counter, "Visit Maple", visitMarket, 2.65);
+      add(benchPosition, "Use workbench", useWorkbench, 2.2);
       add(doorway, "Enter cottage", visitCottage, 2.4);
       beds.forEach((bed, i) => add(bed, bed.unlock && !patch.owns(bed.unlock) ? "Inspect plot" : "Tend bed", () => approachBed(i), 2.1));
       if (picnic.mat) {
@@ -939,7 +1012,7 @@ function startGame() {
     padInput = null;
     cursorRing.visible = false;
     if (!placing || !controller.active) aiming = false;
-    if (!controller.active || menu.open || visitDialog.open || shop.dialog.open || patch.dialog.open || wardrobe.dialog.open || wateringSince !== null) {
+    if (!controller.active || menu.open || visitDialog.open || shop.dialog.open || patch.dialog.open || workbench.dialog.open || decor.open || wardrobe.dialog.open || wateringSince !== null) {
       if (!padPrompt.hidden) padPrompt.hidden = true;
       return;
     }

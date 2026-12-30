@@ -1,3 +1,4 @@
+import { recipes } from "./recipes.js";
 import { starShape } from "./gardener.js";
 import * as THREE from "three";
 import { group, mesh, oval, box, stem, shadow } from "./garden.js";
@@ -15,6 +16,7 @@ const spots = [
   // Keep the five saved back-row indices, with a gap for the wardrobe.
   [-3.32, -2.37], [-1.99, -2.37], [0.66, -2.37], [1.99, -2.37], [3.32, -2.37],
   [-3.15, -0.48], [3.15, -0.48], [-3.15, 1.5], [3.15, 1.5],
+  [-1.62, 2.47], [1.62, 2.47],
 ];
 const defaults = [0, 4, 6, 7, 2];
 const palettes = [
@@ -26,7 +28,7 @@ const palettes = [
 function loadRoom() {
   try {
     const saved = JSON.parse(localStorage.getItem(saveKey));
-    if (Array.isArray(saved?.layout) && saved.layout.length >= defaults.length && saved.layout.length <= defaults.length + 3 &&
+    if (Array.isArray(saved?.layout) && saved.layout.length >= defaults.length && saved.layout.length < spots.length &&
       new Set(saved.layout).size === saved.layout.length &&
       saved.layout.every(i => Number.isInteger(i) && spots[i]) &&
       Number.isInteger(saved.theme) && palettes[saved.theme]) return saved;
@@ -219,6 +221,80 @@ export function makeRoom() {
   for (let i = 0; i < 6; i++) {
     oval(stool, ivory, Math.cos(i * Math.PI / 3) * 0.41, 0.92, Math.sin(i * Math.PI / 3) * 0.41, 0.065, 0.04, 0.065);
   }
+  const daisies = group(scene, 0, 0, 0);
+  const collectionPrizeCount = prizes.length;
+  shadow(daisies, 0, 0, 0.96, 0.82);
+  mesh(daisies, stem, 0xd9754f, 0, 0.26, 0, 0.41, 0.52, 0.41).rotation.z = Math.PI;
+  mesh(daisies, cylinder, 0xffb57d, 0, 0.52, 0, 0.48, 0.14, 0.48);
+  mesh(daisies, cylinder, wood, 0, 0.59, 0, 0.4, 0.02, 0.4);
+  for (const side of [-1, 0, 1]) {
+    const x = side * 0.34, y = side ? 1.04 : 1.4;
+    mesh(daisies, cylinder, pine, x, (y + 0.58) / 2, 0, 0.026, y - 0.58, 0.026);
+    oval(daisies, 0x8cb963, side * 0.21, 0.79, 0.09, 0.12, 0.24, 0.09).rotation.z = -side;
+    const flower = group(daisies, x, y, 0.1);
+    flower.rotation.x = -0.48;
+    for (let i = 0; i < 8; i++) {
+      const angle = i * Math.PI / 4;
+      oval(flower, 0xfffbee, Math.cos(angle) * 0.16, Math.sin(angle) * 0.16, 0, 0.12, 0.07, 0.055).rotation.z = angle;
+    }
+    oval(flower, 0xffbc34, 0, 0, 0.05, 0.12, 0.12, 0.09);
+  }
+  const cushion = group(scene, 0, 0, 0);
+  oval(cushion, 0xe76a7f, 0, 0.16, 0, 0.54, 0.17, 0.43);
+  oval(cushion, 0xff8fa3, 0, 0.23, 0, 0.49, 0.13, 0.38);
+  for (const [x, z] of [[0, 0], [-0.2, 0.16], [0.2, 0.16], [-0.28, -0.08], [0.28, -0.08]]) {
+    oval(cushion, ivory, x, 0.33, z, 0.027, 0.018, 0.04);
+  }
+  oval(cushion, pine, 0, 0.27, -0.32, 0.19, 0.065, 0.12);
+
+  const peachTable = group(scene, 0, 0, 0);
+  for (const [x, z] of [[-0.32, 0.18], [0.32, 0.18], [0, -0.27]]) {
+    mesh(peachTable, cylinder, wood, x, 0.31, z, 0.06, 0.62, 0.06);
+  }
+  mesh(peachTable, cylinder, 0xf5ab79, 0, 0.65, 0, 0.53, 0.12, 0.45);
+  oval(peachTable, 0xffcd9e, 0, 0.705, 0, 0.49, 0.022, 0.41);
+  oval(peachTable, pine, 0.18, 0.743, -0.14, 0.12, 0.018, 0.055).rotation.y = 0.4;
+
+  const basket = group(scene, 0, 0, 0);
+  mesh(basket, cylinder, 0xbe8b53, 0, 0.18, 0, 0.43, 0.34, 0.35);
+  mesh(basket, cylinder, honey, 0, 0.35, 0, 0.46, 0.08, 0.38);
+  for (let i = 0; i <= 12; i++) {
+    const a = i * Math.PI / 12;
+    oval(basket, 0xca9254, 0.39 * Math.cos(a), 0.35 + 0.47 * Math.sin(a), 0, 0.063, 0.063, 0.06);
+  }
+  for (const side of [-1, 1]) {
+    oval(basket, rose, side * 0.2, 0.44, 0.17, 0.14, 0.15, 0.12);
+    oval(basket, ivory, side * 0.22, 0.51, -0.06, 0.18, 0.09, 0.15);
+    oval(basket, 0xffbc34, side * 0.22, 0.58, -0.06, 0.065, 0.024, 0.065);
+  }
+
+  const sunflower = group(scene, 0, 0, 0);
+  mesh(sunflower, cylinder, honey, 0, 0.08, 0, 0.4, 0.15, 0.33);
+  mesh(sunflower, cylinder, pine, 0, 0.57, 0, 0.048, 1.02, 0.048);
+  for (let i = 0; i < 10; i++) {
+    const a = i * Math.PI / 5;
+    oval(sunflower, 0xfbc655, Math.cos(a) * 0.27, 1.09 + Math.sin(a) * 0.27, 0, 0.16, 0.078, 0.07).rotation.z = a;
+  }
+  oval(sunflower, glow, 0, 1.09, 0.06, 0.22, 0.22, 0.1);
+
+  const vase = group(scene, 0, 0, 0);
+  oval(vase, 0x7276ba, 0, 0.32, 0, 0.34, 0.33, 0.32);
+  mesh(vase, cylinder, 0xa4abe1, 0, 0.59, 0, 0.18, 0.12, 0.17);
+  for (const side of [-1, 1]) {
+    mesh(vase, cylinder, pine, side * 0.07, 0.82, 0, 0.025, 0.47, 0.025).rotation.z = -side * 0.32;
+  }
+  for (const x of [-0.24, -0.11]) oval(vase, 0x5f61a6, x, 1.02, 0.07, 0.095, 0.1, 0.09);
+  oval(vase, ivory, 0.14, 1.08, 0.02, 0.19, 0.075, 0.13);
+  oval(vase, 0xffbc34, 0.14, 1.14, 0.02, 0.073, 0.025, 0.06);
+
+  // The planter uses the first crafted slot, preserving its original save index.
+  const craftedModels = [daisies, cushion, peachTable, basket, sunflower, vase];
+  for (const model of craftedModels.slice(1)) shadow(model, 0, 0, 0.96, 0.82);
+  prizes.push(...craftedModels);
+  const craftedSlot = id => collectionPrizeCount + recipes.findIndex(recipe => recipe.id === id);
+  const craftedIndex = id => items.indexOf(prizes[craftedSlot(id)]);
+  const canPlaceCraft = () => state.prizes.filter(i => i >= collectionPrizeCount).length <
+    spots.length - defaults.length - collectionPrizeCount - 1;
   for (const prize of prizes) prize.visible = false;
   // Keep the earned order stable so older layouts retain their slot numbers.
   state.prizes = Array.isArray(state.prizes) ? [...new Set(state.prizes.filter(i => Number.isInteger(i) && prizes[i]))] : [];
@@ -226,7 +302,7 @@ export function makeRoom() {
   function unlock(count) {
     const previous = state.prizes.length;
     for (const [i, prize] of prizes.entries()) {
-      if (count(i) === 3 && !state.prizes.includes(i)) state.prizes.push(i);
+      if (i < collectionPrizeCount && count(i) === 3 && !state.prizes.includes(i)) state.prizes.push(i);
       prize.visible = state.prizes.includes(i);
     }
     items.splice(defaults.length, items.length, ...state.prizes.map(i => prizes[i]));
@@ -235,6 +311,40 @@ export function makeRoom() {
     }
     refresh(null);
     return previous === state.prizes.length || save();
+  }
+  function placeFurniture(index, padIndex, recipeId) {
+    if (!spots[padIndex] || state.layout.includes(padIndex)) return false;
+    const layout = [...state.layout];
+    const placedPrizes = [...state.prizes];
+    const adding = index === items.length;
+    if (adding) {
+      const slot = craftedSlot(recipeId);
+      if (slot < collectionPrizeCount || !canPlaceCraft() || craftedIndex(recipeId) >= 0) return false;
+      placedPrizes.push(slot);
+    }
+    layout[index] = padIndex;
+    if (!save({ ...state, layout, prizes: placedPrizes })) return false;
+    state.layout = layout;
+    state.prizes = placedPrizes;
+    if (adding) {
+      const model = prizes[craftedSlot(recipeId)];
+      model.visible = true;
+      items.push(model);
+    }
+    return true;
+  }
+  function storeCraft(id) {
+    const index = craftedIndex(id);
+    if (index < defaults.length) return false;
+    const layout = state.layout.filter((_, i) => i !== index);
+    const placedPrizes = state.prizes.filter(i => i !== craftedSlot(id));
+    if (!save({ ...state, layout, prizes: placedPrizes })) return false;
+    state.layout = layout;
+    state.prizes = placedPrizes;
+    items[index].visible = false;
+    items.splice(index, 1);
+    refresh(null);
+    return true;
   }
   const pads = spots.map(([x, z]) => mesh(scene, cylinder, glow, x, 0.026, z, 0.46, 0.035, 0.46));
   function refresh(selected) {
@@ -247,14 +357,14 @@ export function makeRoom() {
     });
     pads.forEach((pad, i) => { pad.visible = selected !== null && !state.layout.includes(i); });
   }
-  function save() {
+  function save(data = state) {
     try {
-      localStorage.setItem(saveKey, JSON.stringify(state));
+      localStorage.setItem(saveKey, JSON.stringify(data));
       return true;
     } catch {
       return false;
     }
   }
   refresh(null);
-  return { scene, wardrobe, lights, items, pads, state, refresh, save, palettes, unlock };
+  return { craftedIndex, canPlaceCraft, storeCraft, placeFurniture, scene, wardrobe, lights, items, pads, state, refresh, save, palettes, unlock };
 }
