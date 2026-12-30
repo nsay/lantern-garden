@@ -1,3 +1,4 @@
+import { grove } from "./trail.js";
 export const island = { x: 23, z: 14 };
 export const creek = { x: 10, width: 3.2, stones: 5 };
 export const doorway = { x: 17.6, z: -0.75 };
@@ -28,6 +29,7 @@ export const destinations = [
 ];
 
 export function areaAt(x, z) {
+  if (z < -14) return grove;
   if (onBloom(x, z)) return bloom;
   if (Math.hypot(x - market.x, z - market.z - 0.7) < 3.5) return market;
   if (x < -7.5) return destinations[1];

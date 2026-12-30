@@ -641,4 +641,4 @@ export function makeIsland(world) {
   return { acorns, animate };
 }
 
-export { group, mesh, oval, box, stem, shadow };
+export { grassMaterial, makeTree, radialTexture, group, mesh, oval, box, stem, shadow };

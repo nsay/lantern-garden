@@ -22,9 +22,9 @@ export function makeConversation() {
   const level = dialog.querySelector(".friend-level");
   const action = dialog.querySelector("button");
   const close = dialog.querySelector(".farewell");
-  close.onclick = () => dialog.close();
+  const dismissDialog = () => dialog.close();
 
-  function show({ id, name, hearts, text, item, button, accept, letter = false, dismiss = "Close" }) {
+  function show({ id, name, hearts, text, item, button, accept, letter = false, dismiss = "Close", onDismiss = dismissDialog }) {
     title.textContent = letter ? "From " + name : name;
     dialog.classList.toggle("letter", letter);
     dialog.querySelector(".portrait use").setAttribute("href", "#" + id + "-face");
@@ -35,6 +35,7 @@ export function makeConversation() {
     action.onclick = accept ?? null;
     itemText(action, button ?? "", item);
     close.textContent = dismiss;
+    close.onclick = onDismiss;
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
     (action.hidden ? close : action).focus({ preventScroll: true });

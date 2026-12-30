@@ -1,3 +1,5 @@
+import { makeGrove } from "./grove.js";
+import { grove, trailOpen, trailObjective } from "./trail.js";
 import { recipes } from "./recipes.js";
 import { makeWorkbench } from "./crafting.js";
 import { makeQuestLog, questEntries } from "./quest-log.js";
@@ -21,7 +23,7 @@ import { makeCottage, makeRoom, roomWalkable } from "./cottage.js";
 import { beds, bloom, market, doorway, areaAt, destinations, elevation } from "./island.js";
 import { makeIsland, makeFirefly, makePip, makePicnic, makeFlower, makeGarden, makeGiftLantern, makeMoth, makePlantingSpot, makeSeed, makeSparks } from "./garden.js";
 import { readPicnic, pipSpot, fireflySpots, petalColors, loadQuest, mothSpot, plantingSpots, saveQuest, seedSpot } from "./quest.js";
-import { canWalk, findRoute } from "./walking.js";
+import { canWalk, findRoute, setTrailOpen } from "./walking.js";
 
 const canvas = document.querySelector("#garden");
 const message = document.querySelector("#message");
@@ -214,10 +216,10 @@ function startGame() {
     panelTitle.textContent = shortcut.textContent.trim();
     panelTitle.toggleAttribute("autofocus", panel === "friends");
     document.querySelector("#pack-wallet").hidden = panel !== "pack";
-    if (panel === "pack") pack.showInventory(patch.harvest, patch.coins);
+    if (panel === "pack") pack.showInventory(patch.harvest, patch.coins, patch.trail === "found");
     if (panel === "friends") showFriends();
     if (panel === "quests") questLog.show(questEntries(quest, patch, pack.collectionProgress()));
-    if (panel === "map") drawMap(inside ? doorway : player.root.position, pip.visible, wardrobe.mapProfile());
+    if (panel === "map") drawMap(inside ? doorway : player.root.position, pip.visible, wardrobe.mapProfile(), trailOpen(patch.trail));
     menu.showModal();
     menu.scrollTop = 0;
   }
@@ -247,6 +249,25 @@ function startGame() {
     wateringBed = position;
     waterFlower();
   } });
+
+  const falls = makeGrove(scene, patch);
+  setTrailOpen(trailOpen(patch.trail));
+  function useLamp() {
+    stopWalking();
+    const light = () => {
+      face(falls.lamp.position);
+      if (patch.trail !== "ready") return showPlace(trailObjective(patch.trail));
+      if (!patch.progressTrail("lit")) return;
+      setTrailOpen(true);
+      play("pickup");
+      showPlace("Waterfall Grove is open!");
+    };
+    if (player.root.position.distanceTo(falls.lamp.position) < 1.8) light();
+    else walkTo(new THREE.Vector3(7.15, 0, -10.65), light);
+  }
+  function seekDrop() {
+    walkTo(falls.drop.position);
+  }
 
   const workbench = makeWorkbench(scene, patch, play, id => room.craftedIndex(id) >= 0);
   const benchPosition = workbench.root.position;
@@ -303,6 +324,8 @@ function startGame() {
   window.addEventListener("keydown", event => {
     if (event.code !== "KeyE" || event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
         document.querySelector("dialog[open]") || inside || placing || wateringSince !== null) return;
+    if (player.root.position.distanceTo(falls.lamp.position) < 2.3) return useLamp();
+    if (falls.drop.visible && player.root.position.distanceTo(falls.drop.position) < 2) return seekDrop();
     const person = residents.find(n => player.root.position.distanceTo(n.root.position) <= 2.25);
     if (person) return visitNeighbor(person);
     if (player.root.position.distanceTo(counter) <= 2.65) return visitMarket();
@@ -420,7 +443,7 @@ function startGame() {
   }
 
   function canPlaceLantern({ x, z }) {
-    return Math.abs(x) < 8.35 && canWalk(x, z) &&
+    return z >= -14 && Math.abs(x) < 8.35 && canWalk(x, z) &&
       Math.hypot(x - mothSpot.x, z - mothSpot.z) >= 0.65 &&
       plantingSpots.every(spot => Math.hypot(x - spot.x, z - spot.z) >= 1.03);
   }
@@ -656,7 +679,7 @@ function startGame() {
     }
     const exploring = region !== destinations[0] || traveling;
     const busy = visitDialog.open || placing || wateringSince !== null;
-    const state = [step, region.name, traveling?.name, visitDialog.open, placing, invalidSpot,
+    const state = [step, patch.trail, region.name, traveling?.name, visitDialog.open, placing, invalidSpot,
       wateringSince, picnic.found.join(), Boolean(picnic.mat), pack.found.size].join("|");
     if (state === lastHint) return;
     lastHint = state;
@@ -694,6 +717,8 @@ function startGame() {
       if (!traveling && region === destinations[2]) {
         text = pack.count(1) === 3 ? "Try the stepping stones downstream." : "Look for crystals on both banks · " + pack.count(1) + " / 3";
       }
+      if (!traveling && region === grove) text = patch.trail === "found" ? "Waterfall Grove" : trailObjective(patch.trail);
+      if (!traveling && region === destinations[2] && patch.trail === "ready") text = trailObjective("ready");
       if (!traveling && region === destinations[3]) {
         text = "Follow the path south to Bloom Isle.";
       }
@@ -851,6 +876,8 @@ function startGame() {
       for (const person of residents) {
         if (raycaster.intersectObject(person.root, true).length || distanceToObject(person.root.position, 0.75) < 29) return visitNeighbor(person);
       }
+      if (raycaster.intersectObject(falls.lamp, true).length || distanceToObject(falls.lamp.position, 1.4) < 24) return useLamp();
+      if (falls.drop.visible && distanceToObject(falls.drop.position, 0.65) < 28) return seekDrop();
       if (raycaster.intersectObject(shop.root, true).length) return visitMarket();
       if (raycaster.intersectObject(workbench.root, true).length) return useWorkbench();
       const index = patch.hit(raycaster);
@@ -958,6 +985,8 @@ function startGame() {
           () => approachTarget(target), 2.25);
       }
       for (const n of residents) add(n, "Talk to " + n.name, () => visitNeighbor(n), 2.25);
+      add(falls.lamp.position, patch.trail === "ready" ? "Light lantern" : "Trail lantern", useLamp, 2.3);
+      if (falls.drop.visible) add(falls.drop.position, "Collect Mistdrop", seekDrop, 2);
       add(counter, "Visit Maple", visitMarket, 2.65);
       add(benchPosition, "Use workbench", useWorkbench, 2.2);
       add(doorway, "Enter cottage", visitCottage, 2.4);
@@ -1106,6 +1135,12 @@ function startGame() {
     const { x, z } = player.root.position;
     player.root.position.y = elevation(x);
     if (Math.abs(x - 10) < 2 && (Math.abs(z) < 1 || Math.abs(z - 5) < 0.5)) player.root.position.y = 0.1;
+    if (patch.trail === "lit" && player.root.position.distanceToSquared(falls.drop.position) < 0.65 &&
+        patch.progressTrail("found")) {
+      play("pickup");
+      showPlace("Mistdrop found!");
+    }
+    if (Math.abs(x - 10) < 2 && Math.abs(z + 16.8) < 0.8) player.root.position.y = 0.15;
     const discovery = pack.collect(player.root.position);
     if (discovery) {
       if (!room.unlock(pack.count)) saveNotice.hidden = false;
@@ -1183,7 +1218,8 @@ function startGame() {
     }
     cameraTarget.copy(player.root.position);
     cameraTarget.y += 0.7;
-    cameraTarget.z -= 0.65;
+    const upstream = THREE.MathUtils.smoothstep(-player.root.position.z, 12, 17);
+    cameraTarget.z -= 0.65 + upstream * 1.35;
     if (delta === 0) softFollow.copy(cameraTarget);
     else softFollow.lerp(cameraTarget, 1 - Math.exp(-delta * 5.5));
     camera.position.copy(softFollow).add(cameraOffset);
@@ -1240,6 +1276,7 @@ function startGame() {
     updateGuide();
     updateCamera(delta);
     const ambientTime = reducedMotion.matches ? 0 : time;
+    falls.animate(ambientTime);
     patch.animate(ambientTime);
     shop.animate(ambientTime);
     landscape.animate(ambientTime, player.root.position, delta);

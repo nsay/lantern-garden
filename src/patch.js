@@ -1,3 +1,4 @@
+import { advanceTrail, wick } from "./trail.js";
 import { neighbors, advanceVisit } from "./visits.js";
 import { buyItem } from "./catalog.js";
 import * as THREE from "three";
@@ -225,5 +226,7 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
   const owns = id => garden.owned.includes(id) || neighbors.some(n => n.gift.id === id && hearts(n.id) === 3);
   const buy = id => buyItem(garden, id, save);
   const craft = id => craftRecipe(garden, id, save);
-  return { dialog, harvest, craft, made: id => garden.crafted.includes(id), get planter() { return garden.planter; }, get coins() { return garden.coins; }, hearts, advance, owns, buy, sell, hit, open, animate, started };
+  const made = id => id === wick.id ? garden.trail === "ready" : garden.crafted.includes(id);
+  return { dialog, harvest, craft, made, get trail() { return garden.trail; },
+    progressTrail: next => advanceTrail(garden, next, save), get planter() { return garden.planter; }, get coins() { return garden.coins; }, hearts, advance, owns, buy, sell, hit, open, animate, started };
 }

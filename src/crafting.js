@@ -1,4 +1,5 @@
 import { box, group, mesh, oval, shadow } from "./garden.js";
+import { wick, trailOpen } from "./trail.js";
 import { recipes, ingredientNames } from "./recipes.js";
 import { elevation, workbench } from "./island.js";
 
@@ -42,7 +43,7 @@ export function makeWorkbench(scene, patch, play, isPlaced) {
   const title = document.querySelector("#recipe-name");
   let selected = recipes[0];
 
-  const tiles = recipes.map(recipe => {
+  const tiles = [wick, ...recipes].map(recipe => {
     const tile = document.createElement("button");
     tile.type = "button";
     tile.className = "recipe-tile";
@@ -66,6 +67,7 @@ export function makeWorkbench(scene, patch, play, isPlaced) {
   }
   function refresh() {
     for (const { recipe, tile, owned } of tiles) {
+      tile.hidden = recipe === wick && patch.trail !== "accepted" && patch.trail !== "ready";
       const count = patch.made(recipe.id) ? 1 : 0;
       owned.textContent = count;
       tile.setAttribute("aria-label", recipe.name + ", owned " + count);
@@ -87,7 +89,8 @@ export function makeWorkbench(scene, patch, play, isPlaced) {
       ingredients.append(row);
     }
     let status = "";
-    if (made) status = isPlaced(selected.id) ? "In your cottage." : "Ready to place in your cottage.";
+    if (made && selected === wick) status = "Light the lantern north of Lark.";
+    else if (made) status = isPlaced(selected.id) ? "In your cottage." : "Ready to place in your cottage.";
     else if (selected.id === "daisy-planter" && !patch.planter) status = "Harvest a daisy to learn this recipe.";
     else if (missing.length) status = "Gather the missing ingredients.";
     showStatus(status);
@@ -105,6 +108,8 @@ export function makeWorkbench(scene, patch, play, isPlaced) {
   };
   close.onclick = () => dialog.close();
   return { root, dialog, open() {
+    if (patch.trail === "accepted" || patch.trail === "ready") selected = wick;
+    else if (selected === wick && trailOpen(patch.trail)) selected = recipes[0];
     refresh();
     dialog.showModal();
     tiles.find(({ recipe }) => recipe === selected).tile.focus();

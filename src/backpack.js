@@ -130,7 +130,9 @@ export function makeBackpack(scene, acorns, saveNotice) {
       tile.classList.toggle("missing", quantity === 0);
     }
   }
-  function showInventory(harvest, coins) {
+  const dropTile = itemTile({ name: "Mistdrop", color: 0xd9adff }, "mistdrop");
+  function showInventory(harvest, coins, hasDrop) {
+    if (hasDrop && !dropTile.isConnected) collection.append(dropTile);
     updateHarvest(harvest);
     document.querySelector("#pack-coins").textContent = coins;
     selectTab(tabs[0]);

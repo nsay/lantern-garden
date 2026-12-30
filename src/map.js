@@ -3,10 +3,14 @@ import { island, market, marketPath, creek, trees, beds, bloom, gardenBridge, wo
 import { pond } from "./garden.js";
 import { mothSpot, pipSpot } from "./quest.js";
 
-export function drawMap(position, pipVisible, profile) {
+export function drawMap(position, pipVisible, profile, open) {
   const ctx = document.querySelector("#island-map").getContext("2d");
   // Leave space for the full shoreline of Bloom Isle at the east and south edges.
-  ctx.setTransform(2.7, 0, 0, 2.7, 720, 470);
+  const scale = open ? 2.15 : 2.7;
+  const originY = open ? 580 : 470;
+  ctx.setTransform(scale, 0, 0, scale, 720, originY);
+  const bounds = [-720 / scale, -originY / scale, 1560 / scale, 1080 / scale];
+  document.querySelector("#map-pins").setAttribute("viewBox", bounds.join(" "));
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   function oval(x, y, rx, ry, color) {
@@ -27,7 +31,7 @@ export function drawMap(position, pipVisible, profile) {
   const sea = ctx.createLinearGradient(0, -180, 0, 180);
   sea.addColorStop(0, "#70bbc0");
   sea.addColorStop(1, "#41869e");
-  rect(-267, -175, 579, 402, sea);
+  rect(...bounds, sea);
   for (let i = 0; i < 95; i++) {
     const x = i * 137 % 579 - 267;
     const y = i * 71 % 402 - 175;
@@ -125,6 +129,20 @@ export function drawMap(position, pipVisible, profile) {
     ctx.fillStyle = "#243f3d";
     ctx.fillText(name,x,y);
   }
+  if (open) {
+    oval(96,-193,59,57,"#ffe3a4");
+    oval(96,-193,56,54,"#78b77e");
+    rect(54,-168,27,48,"#85bc76");
+    rect(84,-196,32,77,"#57bed3");
+    oval(100,-204,25,20,"#57bed3");
+    for (let i = 0; i < 3; i++) rect(88,-227 + i*7,24,5,"#ddffff");
+    rect(80,-175,40,14,"#a96a40");
+    for (let i = 0; i < 6; i++) rect(81+i*6.5,-174,5,12,"#f7c287");
+    label("Waterfall", -13, -209, 21);
+    label("Grove", -13, -187, 21);
+  }
+  for (let i = 0; i < (open ? 10 : 6); i++) oval(72, -32 - 15*i, 3, 3, "#ffe095");
+  rect(60,-120,10,11,open ? "#ffe095" : "#865337");
   const labels = [[-10,-110],[-188,-43],[58,110],[183,-80],[129,166],[-107,-124]];
   destinations.forEach((place,i) => {
     const [x,y] = labels[i];
@@ -189,7 +207,7 @@ function drawCharacters(position, pipVisible, profile) {
   const offset = offsets.find(([dx, dy]) => {
     const x = position.x * 10 + dx;
     const y = position.z * 10 + dy;
-    return Math.abs(x) < 235 && Math.abs(y) < 155 &&
+    return Math.abs(x) < 235 && y > -238 && y < 201 &&
       centers.every(center => Math.hypot(x - center.x, y - center.y) >= 49);
   });
   addPin("gardener", profile.name, position, ...(offset ?? [0,-38]));

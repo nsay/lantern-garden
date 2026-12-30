@@ -52,7 +52,7 @@ export function makeNeighbors(scene, patch, play, tryOn, conversation) {
   }
   updateMail();
 
-  function visit(person, letter = false) {
+  function visit(person, letter = false, offerTrail = true) {
     const { id, name, crop, gift } = person;
     function show(text, options = {}) {
       conversation.show({ id, name, hearts: patch.hearts(id), text, letter, ...options });
@@ -74,6 +74,18 @@ export function makeNeighbors(scene, patch, play, tryOn, conversation) {
           accept() { conversation.dialog.close(); tryOn(gift); },
         });
       }
+    } else if (offerTrail && id === "lark" && patch.trail === "waiting") {
+      show("I used to sing with the waterfall. Now the trail lantern is out and the mist is too thick! Will you make a wick at the Bloom Isle workbench?", {
+        button: "I’ll light the trail", dismiss: "Just chat",
+        onDismiss: () => visit(person, false, false),
+        accept() {
+          if (!patch.progressTrail("accepted")) return show("I couldn’t save our plan. Please try again.");
+          play("pickup");
+          show("Bring two daisies and a peach to the workbench. Then follow this bank north to the lantern!", {
+            button: "Keep talking", accept: () => visit(person),
+          });
+        },
+      });
     } else if (hearts < 2) {
       if (!hearts && !advance("meet")) return;
       const count = patch.harvest[crop];

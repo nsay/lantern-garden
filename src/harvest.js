@@ -1,3 +1,4 @@
+import { wick } from "./trail.js";
 import { recipes } from "./recipes.js";
 import { loadVisits } from "./visits.js";
 import { stock, premiumCrops } from "./catalog.js";
@@ -30,7 +31,8 @@ export function loadGarden(data) {
   const crafted = recipes.filter(({ id }) =>
     (Array.isArray(data?.crafted) && data.crafted.includes(id)) || (id === "daisy-planter" && planter === "crafted")
   ).map(({ id }) => id);
-  return { plots, harvest, coins, owned, planter: crafted.includes("daisy-planter") ? "crafted" : planter, crafted, visits: loadVisits(data?.visits) };
+  const trail = ["accepted", "ready", "lit", "found"].includes(data?.trail) ? data.trail : "waiting";
+  return { plots, harvest, coins, trail, owned, planter: crafted.includes("daisy-planter") ? "crafted" : planter, crafted, visits: loadVisits(data?.visits) };
 }
 
 export function growth(plot, now) {
@@ -56,7 +58,9 @@ export function sellHarvest(garden, id, quantity, persist) {
 }
 
 export function craftRecipe(garden, id, persist) {
-  const recipe = recipes.find(entry => entry.id === id);
+  const isWick = id === wick.id;
+  if (isWick && garden.trail !== "accepted") return false;
+  const recipe = isWick ? wick : recipes.find(entry => entry.id === id);
   if (!recipe || garden.crafted.includes(id)) return false;
   if (id === "daisy-planter" && garden.planter !== "known") return false;
   const harvest = { ...garden.harvest };
@@ -64,10 +68,12 @@ export function craftRecipe(garden, id, persist) {
     if (harvest[crop] < amount) return false;
     harvest[crop] -= amount;
   }
-  const crafted = [...garden.crafted, id];
+  const trail = isWick ? "ready" : garden.trail;
+  const crafted = isWick ? garden.crafted : [...garden.crafted, id];
   const planter = id === "daisy-planter" ? "crafted" : garden.planter;
-  if (!persist({ ...garden, harvest, crafted, planter })) return false;
+  if (!persist({ ...garden, harvest, crafted, planter, trail })) return false;
   Object.assign(garden.harvest, harvest);
+  garden.trail = trail;
   garden.crafted = crafted;
   garden.planter = planter;
   return true;

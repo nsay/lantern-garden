@@ -1,6 +1,6 @@
 # Lantern Garden — Roadmap
 
-The playable build includes **Phases 1–10**. **Phase 11** is next.
+The playable build includes **Phases 1–11**. **Phase 12** is next.
 
 The goal is a garden worth revisiting, with a short story to follow and room for the player to choose her own activity. Build one playable phase at a time. Use feedback from the private playtest to adjust the order and scope.
 
@@ -60,21 +60,20 @@ Meet Fern and Lark in either order. Decline a gift once and check the Backpack. 
 
 Harvest a daisy to learn the first recipe at the Bloom Isle workbench. Craft one daisy planter with three daisies. Enter the cottage, open **Crafted furniture**, and pick a golden spot. The workbench also offers five other recipes in its scrollable grid. Cancel placement once and reload to check that the placement option returns. Check that the planter stays put after reloading and that Found, Glow Coins, and other crops are unchanged.
 
+## Phase 11 · Waterfall Grove
+
+Talk to Lark, craft a lantern wick on Bloom Isle, and follow the west bank of Moonbeam Creek north to the trail lantern. Light it and check the new route on the map. Cross the wooden footbridge to collect the Mistdrop. Reload to check the open trail, completed quest, and Backpack discovery.
+
 ## Later phases
 
 These are proposed gameplay milestones. Each row describes one experience to test before expanding that feature.
 
 | Phase | Planned features | First playable check |
 | --- | --- | --- |
-| 11 · World expansion | Beaches, forests, waterfalls, caves, and new buildings | Restore a lantern, open a trail to one new area, and find the route on the map after returning. |
 | 12 · Activities | Fishing, bug catching, treasure hunting, and cooking | Start with one activity, such as catching a butterfly with one hand. Let the player retry freely and keep the discovery. |
 | 13 · Living world | Weather, time of day, seasonal events, and visiting merchants | Return after several days to a changed scene with healthy crops and a way to revisit missed activities. |
 | 14 · Progression | Collection books, achievements, home upgrades, and connected lantern unlocks | Find a restored lantern in the collection book and revisit its permanent island change. |
 | 15 · Visual polish | Character animation, lighting, scenery, transitions, and mobile performance | Walk the island, enter the cottage, and return in both lighting modes on an iPhone. Check movement, visibility, and frame stability. |
-
-## Decisions to make as features connect
-
-- **Before Phase 11**, decide which neighbor introduces the first restoration site and what changes when it lights. Record the unlock independently of movable decorations.
 
 ## Review each milestone
 

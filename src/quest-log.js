@@ -1,3 +1,4 @@
+import { trailObjective } from "./trail.js";
 import { itemText } from "./conversation.js";
 import { neighbors } from "./visits.js";
 
@@ -32,6 +33,8 @@ export function questEntries(quest, patch, collections) {
       objective: mat ? "Found Pip’s fireflies and set up the picnic." : objectives[step],
     });
   }
+
+  entries.push({ title: "A Light in the Mist", complete: patch.trail === "found", objective: trailObjective(patch.trail) });
 
   for (const person of neighbors) {
     const hearts = patch.hearts(person.id);
