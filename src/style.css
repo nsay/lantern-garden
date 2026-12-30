@@ -99,7 +99,7 @@ button:focus-visible {
 
 #garden { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .night { background: #171b36; }
-#visit, #market, #patch, #crafting, #cottage-decor, #menu {
+#visit, #market, #patch, #crafting, #cottage-decor, #reset-character, #menu {
   width: min(355px, 94vw);
   max-height: 90dvh;
   border-radius: 26px;
@@ -109,9 +109,9 @@ button:focus-visible {
   text-align: center;
   padding: 20px;
 }
-#visit::backdrop, #market::backdrop, #patch::backdrop, #crafting::backdrop, #cottage-decor::backdrop, #menu::backdrop { background: #10233666; }
-#visit-name, #market-title, #patch-title, #crafting-title, #cottage-decor-title, #panel-title { font: 600 26px "Fraunces Variable", serif; margin: 0 0 12px; }
-#visit button, #market button, #patch button, #crafting button, #cottage-decor button, #menu button {
+#visit::backdrop, #market::backdrop, #patch::backdrop, #crafting::backdrop, #cottage-decor::backdrop, #reset-character::backdrop, #menu::backdrop { background: #10233666; }
+#visit-name, #market-title, #patch-title, #crafting-title, #cottage-decor-title, #reset-title, #panel-title { font: 600 26px "Fraunces Variable", serif; margin: 0 0 12px; }
+#visit button, #market button, #patch button, #crafting button, #cottage-decor button, #reset-character button, #menu button {
   min-height: 46px;
   border-radius: 16px;
   font-size: 15px;
@@ -858,3 +858,17 @@ button:focus-visible {
 #decor-items button:disabled { opacity: .55; }
 #decor-close { width: 100%; }
 #decor-info { font-size: 14px; color: #ffe3af; }
+
+
+#menu #open-reset {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  border: 1px solid #936360;
+  background: transparent;
+  color: #ffc9bb;
+}
+#reset-warning { margin: 0 0 18px; }
+.reset-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#reset-character #confirm-reset { background: #823b3c; color: #fff2d4; }
+#reset-error { color: #ffc9bb; }

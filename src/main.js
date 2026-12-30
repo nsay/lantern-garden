@@ -204,6 +204,27 @@ function startGame() {
 
   controlsButton.onclick = () => showControls(true);
 
+  const resetDialog = document.querySelector("#reset-character");
+  const resetButton = document.querySelector("#open-reset");
+  const resetError = document.querySelector("#reset-error");
+  resetButton.onclick = () => {
+    resetError.hidden = true;
+    resetDialog.showModal();
+  };
+  document.querySelector("#cancel-reset").onclick = () => resetDialog.close();
+  resetDialog.addEventListener("close", () => resetButton.focus());
+  document.querySelector("#confirm-reset").onclick = () => {
+    try {
+      const saveKeys = Object.keys(localStorage).filter(key =>
+        key.startsWith("lantern-garden:") && key !== "lantern-garden:audio" && !key.startsWith("lantern-garden:pad:")
+      );
+      for (const key of saveKeys) localStorage.removeItem(key);
+      window.location.reload();
+    } catch {
+      resetError.hidden = false;
+    }
+  };
+
   function openMenu(panel = "map") {
     if (menu.open) return backFromMenu();
     if (placing || visitDialog.open || selected !== null || wateringSince !== null) return;

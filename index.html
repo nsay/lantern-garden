@@ -256,6 +256,7 @@
               <button id="effects">Effects</button>
             </div>
             <button id="open-controls" aria-controls="controls-guide">Controls</button>
+            <button id="open-reset" type="button" aria-haspopup="dialog">Reset character…</button>
           </div>
           <div id="controls-guide" hidden>
             <article>
@@ -287,6 +288,15 @@
           </div>
         </section>
         <button id="close">Back to garden</button>
+      </dialog>
+      <dialog id="reset-character" aria-labelledby="reset-title" aria-describedby="reset-warning">
+        <h2 id="reset-title">Start over?</h2>
+        <p id="reset-warning">This permanently deletes your character and all progress on this browser. You’ll start in Lantern Meadow again.</p>
+        <p id="reset-error" role="alert" hidden>Couldn’t reset your game. Try again.</p>
+        <div class="reset-actions">
+          <button id="cancel-reset" type="button" autofocus>Cancel</button>
+          <button id="confirm-reset" type="button">Erase progress</button>
+        </div>
       </dialog>
       <dialog id="visit" aria-labelledby="visit-name" aria-describedby="story">
         <svg class="portrait" aria-hidden="true"><use/></svg>

@@ -110,7 +110,7 @@ export function bindGamepad({ announce, handle, menu, backFromMenu }) {
     if (!active && (pressed >= 0 || (stick && !wasMoving))) setActive(true);
     wasMoving = Boolean(stick);
     if (!active) return null;
-    const dialog = document.querySelector("dialog[open]");
+    const dialog = [...document.querySelectorAll("dialog[open]")].at(-1);
     const actions = [...faceButtons(right), "friends", "map", null, null, null, "settings"];
     let command = actions[pressed];
     const direction = directions.find((_, i) => down[12 + i]);
