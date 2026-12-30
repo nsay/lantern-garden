@@ -1,3 +1,4 @@
+import { dailyWeather, makeRain } from "./weather.js";
 import { catchRadius, makeGroveButterfly } from "./butterfly.js";
 import { makeGrove } from "./grove.js";
 import { grove, trailOpen, trailObjective } from "./trail.js";
@@ -22,7 +23,7 @@ import "@fontsource-variable/fraunces/wght.css";
 import "./style.css";
 import { makeCottage, makeRoom, roomWalkable } from "./cottage.js";
 import { beds, bloom, market, doorway, areaAt, destinations, elevation } from "./island.js";
-import { makeIsland, makeFirefly, makePip, makePicnic, makeFlower, makeGarden, makeGiftLantern, makeMoth, makePlantingSpot, makeSeed, makeSparks } from "./garden.js";
+import { pond, makeIsland, makeFirefly, makePip, makePicnic, makeFlower, makeGarden, makeGiftLantern, makeMoth, makePlantingSpot, makeSeed, makeSparks } from "./garden.js";
 import { readPicnic, pipSpot, fireflySpots, petalColors, loadQuest, mothSpot, plantingSpots, saveQuest, seedSpot } from "./quest.js";
 import { canWalk, findRoute, setTrailOpen } from "./walking.js";
 
@@ -69,14 +70,20 @@ function startGame() {
   const hemisphere = scene.children[0];
   sky.addEventListener("click", () => {
     const night = canvas.parentElement.classList.toggle("night");
-    sky.querySelector("span").textContent = night ? "Day sky" : "Night sky";
+    sky.querySelector("span").textContent = night ? "Day Time" : "Night Time";
     sky.querySelector("use").setAttribute("href", night ? "#day-sky-icon" : "#night-sky-icon");
     menu.close();
-    sun.intensity = night ? 0.35 : 2;
+    updateLighting();
+  });
+
+  let raining = false;
+  function updateLighting() {
+    const night = canvas.parentElement.classList.contains("night");
+    sun.intensity = raining ? (night ? 0.2 : 0.85) : (night ? 0.35 : 2);
     dusk.intensity = night ? 2.2 : 1.35;
     hemisphere.intensity = night ? 0.55 : 2.2;
-    hemisphere.color.setHex(night ? 0x96adff : 0xffecd2);
-  });
+    hemisphere.color.setHex(raining ? (night ? 0x8298da : 0xbcd6ed) : (night ? 0x96adff : 0xffecd2));
+  }
   const moth = makeMoth(scene, mothSpot);
   const seed = makeSeed(scene, seedSpot);
   const plotRings = plantingSpots.map(spot => makePlantingSpot(scene, spot));
@@ -271,6 +278,35 @@ function startGame() {
     wateringBed = position;
     waterFlower();
   } });
+
+  const animateRain = makeRain(scene, pond);
+  const weatherButtons = document.querySelectorAll("[data-weather]");
+  let weatherOverride;
+  let lastDay;
+  function updateWeather(force = false) {
+    const date = new Date();
+    const day = date.toDateString();
+    if (!force && day === lastDay) return;
+    lastDay = day;
+    const weather = weatherOverride ?? dailyWeather(date);
+    raining = weather === "rain";
+    for (const button of weatherButtons) {
+      button.setAttribute("aria-pressed", button.dataset.weather === weather);
+    }
+    updateLighting();
+    patch.setRain(raining);
+  }
+  for (const button of weatherButtons) {
+    button.onclick = () => {
+      weatherOverride = button.dataset.weather;
+      updateWeather(true);
+    };
+  }
+  updateWeather();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) updateWeather();
+  });
+  setInterval(updateWeather, 1000);
 
   const falls = makeGrove(scene, patch);
   const butterfly = makeGroveButterfly(scene);
@@ -1338,6 +1374,7 @@ function startGame() {
     updateGuide();
     updateCamera(delta);
     const ambientTime = reducedMotion.matches ? 0 : time;
+    animateRain(raining, ambientTime, softFollow);
     falls.animate(ambientTime);
     patch.animate(ambientTime);
     shop.animate(ambientTime);

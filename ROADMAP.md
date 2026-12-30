@@ -1,6 +1,6 @@
 # Lantern Garden — Roadmap
 
-The playable build includes **Phases 1–12**. **Phase 13** is next.
+The playable build includes **Phases 1–12** and daily weather from **Phase 13**.
 
 The goal is a garden worth revisiting, with a short story to follow and room for the player to choose her own activity. Build one playable phase at a time. Use feedback from the private playtest to adjust the order and scope.
 
@@ -68,13 +68,17 @@ Talk to Lark, craft a lantern wick on Bloom Isle, and follow the west bank of Mo
 
 Watch for the Goldenwing on the far side of the Waterfall Grove bridge. Try while it’s flying, then catch it when it rests. It flies between two flowers and can be caught again. Reload and check the first catch in the Backpack.
 
+## Phase 13 · Living world (in progress)
+
+Daily weather uses the local calendar. Try rain in both sky modes and check that dry Bloom Isle beds begin growing immediately. Switch back to clear skies and confirm the existing timers keep running. Reload to restore automatic weather.
+
 ## Later phases
 
 These are proposed gameplay milestones. Each row describes one experience to test before expanding that feature.
 
 | Phase | Planned features | First playable check |
 | --- | --- | --- |
-| 13 · Living world | Weather, time of day, seasonal events, and visiting merchants | Return after several days to a changed scene with healthy crops and a way to revisit missed activities. |
+| 13 · Living world | Time of day, seasonal events, and visiting merchants | Return after several days to a changed scene with healthy crops and a way to revisit missed activities. |
 | 14 · Progression | Collection books, achievements, home upgrades, and connected lantern unlocks | Find a restored lantern in the collection book and revisit its permanent island change. |
 | 15 · Visual polish | Character animation, lighting, scenery, transitions, and mobile performance | Walk the island, enter the cottage, and return in both lighting modes on an iPhone. Check movement, visibility, and frame stability. |
 

@@ -11,6 +11,17 @@ export const crops = [
   ...premiumCrops,
 ];
 
+export function waterDryBeds(plots, now) {
+  let changed = false;
+  for (const plot of plots) {
+    if (plot?.watered === null) {
+      plot.watered = now;
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 export function loadGarden(data) {
   const plots = beds.map((_, index) => {
     const plot = data?.plots?.[index];

@@ -4,7 +4,7 @@ import { buyItem } from "./catalog.js";
 import * as THREE from "three";
 import { beds, elevation } from "./island.js";
 import { group, mesh, oval, box, stem, shadow } from "./garden.js";
-import { crops, growth, loadGarden, sellHarvest, craftRecipe } from "./harvest.js";
+import { waterDryBeds, crops, growth, loadGarden, sellHarvest, craftRecipe } from "./harvest.js";
 
 const key = "lantern-garden:patch-v1";
 const sparkle = new THREE.OctahedronGeometry(1);
@@ -126,6 +126,15 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
     }
   }
 
+  let raining = false;
+  function setRain(value) {
+    raining = value;
+    if (raining && waterDryBeds(plots, Date.now())) {
+      save();
+      if (dialog.open) show();
+    }
+  }
+
   function hit(raycaster) {
     const hit = raycaster.intersectObjects(models.map(model => model.root), true)[0];
     return hit ? models.findIndex(model => model.root.getObjectById(hit.object.id)) : -1;
@@ -162,7 +171,7 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
       prompt.textContent = available.length < crops.length ? "Pick a seed. Find more at Maple’s Market under Garden." : "Pick a seed. You can always plant more!";
       for (const seed of available) {
         choice(seed.name + " · " + seed.seconds + "s", () => {
-          plots[active] = { id: seed.id, watered: null };
+          plots[active] = { id: seed.id, watered: raining ? Date.now() : null };
           save();
           play("wood");
           show();
@@ -233,7 +242,7 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
     garden.caughtButterfly = true;
     return true;
   }
-  return { dialog, harvest, craft, made, recordButterfly,
+  return { setRain, dialog, harvest, craft, made, recordButterfly,
     get caughtButterfly() { return garden.caughtButterfly; }, get trail() { return garden.trail; },
     progressTrail: next => advanceTrail(garden, next, save), get planter() { return garden.planter; }, get coins() { return garden.coins; }, hearts, advance, owns, buy, sell, hit, open, animate, started };
 }

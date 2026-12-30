@@ -146,7 +146,7 @@ button:focus-visible {
 
 #home-options { display: flex; gap: 6px; }
 #home-options button { flex: 1; margin-top: 10px; background: #ffce8c; }
-#menu.inside #targets, #menu.inside #sky { display: none; }
+#menu.inside #targets, #menu.inside #weather { display: none; }
 .game.inside { background: radial-gradient(ellipse at center, #78565e, #302837 80%); }
 
 @media (orientation: landscape) {
@@ -168,7 +168,7 @@ button:focus-visible {
   letter-spacing: 3px;
 }
 
-#menu #audio button, #menu #sky, #menu #open-controls { background: #40605a; color: inherit; }
+#menu #audio button, #menu #open-controls { background: #40605a; color: inherit; }
 #menu #audio button[aria-pressed="false"] { background: #162e30; }
 
 #shortcuts {
@@ -226,14 +226,22 @@ button:focus-visible {
   color: #332522;
 }
 #neighbors button:active .talk { transform: translateY(2px); }
-#sky, #open-controls { width: 100%; }
-#sky {
+#open-controls { width: 100%; }
+#weather { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#menu #weather button {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
-  gap: 7px;
+  justify-content: center;
+  gap: 4px;
+  padding-inline: 3px;
+  font-size: 14px;
+  background: #40605a;
+  color: inherit;
 }
-#sky svg { width: 23px; height: 23px; }
+#weather svg { width: 23px; height: 23px; flex: none; }
+#sky span { white-space: nowrap; }
+#menu #weather button[aria-pressed="true"] { background: #ffce8c; color: #203637; }
 #open-controls { margin-top: 8px; }
 #controls-guide {
   display: grid;
