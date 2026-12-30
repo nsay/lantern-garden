@@ -1,8 +1,9 @@
 import * as THREE from "three";
-import { island, crossing, trees, beds, doorway, gardenBridge, bridgeX, onBloom } from "./island.js";
+import { island, market, crossing, trees, beds, doorway, gardenBridge, bridgeX, onBloom } from "./island.js";
 import { pond } from "./garden.js";
 
 const obstacles = [
+  [market.x - 0.3, market.z + 1.06, 0.67],
   ...trees.map(([x, z]) => [x, z, 0.62]),
   [-6.0, -3.35, 0.60], [-4.7, -4.65, 0.72], [-2.35, -4.8, 0.66],
   [-0.1, -5.2, 0.60], [2.3, -4.95, 0.62], [4.85, -3.7, 0.76],
@@ -11,6 +12,7 @@ const obstacles = [
 ];
 
 export function canWalk(x, z) {
+  if (Math.abs(x - market.x) < 1.88 && Math.abs(z - market.z) < 1.04) return false;
   if (x > 16 && beds.some(bed => Math.abs(x - bed.x) < 0.88 && Math.abs(z - bed.z) < 0.81)) return false;
   if (onBloom(x, z, 0.39)) return true;
   if (Math.abs(x - bridgeX(z)) <= gardenBridge.halfWidth - 0.22 &&

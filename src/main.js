@@ -1,3 +1,4 @@
+import { makeMarket } from "./market.js";
 import { bindGamepad, neighbor } from "./gamepad.js";
 import { makePatch } from "./patch.js";
 import { makeWardrobe } from "./wardrobe.js";
@@ -12,7 +13,7 @@ import "@fontsource-variable/dm-sans/wght.css";
 import "@fontsource-variable/fraunces/wght.css";
 import "./style.css";
 import { makeCottage, makeRoom, roomWalkable } from "./cottage.js";
-import { beds, bloom, doorway, areaAt, destinations, elevation } from "./island.js";
+import { beds, bloom, market, doorway, areaAt, destinations, elevation } from "./island.js";
 import { makeIsland, makeFirefly, makePip, makePicnic, makeFlower, makeGarden, makeGiftLantern, makeMoth, makePlantingSpot, makeSeed, makeSparks } from "./garden.js";
 import { readPicnic, pipSpot, fireflySpots, petalColors, loadQuest, mothSpot, plantingSpots, saveQuest, seedSpot } from "./quest.js";
 import { canWalk, findRoute } from "./walking.js";
@@ -183,7 +184,10 @@ function startGame() {
     const title = document.querySelector("#panel-title");
     title.textContent = shortcut.textContent.trim();
     title.toggleAttribute("autofocus", panel === "friends");
-    if (panel === "pack") pack.showHarvest(patch.harvest);
+    if (panel === "pack") {
+      pack.showHarvest(patch.harvest);
+      document.querySelector("#pack-coins").textContent = patch.coins;
+    }
     if (panel === "friends") showFriends();
     if (panel === "map") drawMap(inside ? doorway : player.root.position, pip.visible, wardrobe.mapProfile());
     menu.showModal();
@@ -217,6 +221,23 @@ function startGame() {
     wateringBed = position;
     waterFlower();
   } });
+
+  const shop = makeMarket(scene, patch, play);
+  const counter = new THREE.Vector3(market.x - 0.3, 0, market.z + 1.06);
+  function visitMarket() {
+    stopWalking();
+    const open = () => {
+      face(counter);
+      shop.open();
+    };
+    if (player.root.position.distanceTo(counter) <= 1.6) open();
+    else walkTo(new THREE.Vector3(market.x, 0, market.z + 2.14), open);
+  }
+  window.addEventListener("keydown", event => {
+    if (event.code !== "KeyE" || event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
+        document.querySelector("dialog[open]") || inside || placing || dialogue || wateringSince !== null) return;
+    if (player.root.position.distanceTo(counter) <= 2.65) visitMarket();
+  });
 
   const ringMaterial = new THREE.MeshBasicMaterial({ color: 0xffde9c, transparent: true, depthWrite: false });
   const marker = new THREE.Mesh(new THREE.RingGeometry(0.19, 0.228, 32).rotateX(-Math.PI / 2), ringMaterial);
@@ -545,6 +566,9 @@ function startGame() {
       if (!traveling && region === destinations[3]) {
         text = "Follow the path south to Bloom Isle.";
       }
+      if (!traveling && region === market) {
+        text = "Visit Maple’s stall to sell your harvest.";
+      }
       if (!traveling && region === bloom) {
         text = patch.started() ? "Tap a bed to check your plants." : "Tap a bed to plant your first seed.";
       }
@@ -629,7 +653,7 @@ function startGame() {
 
   const readMovement = bindControls(canvas, {
     tap: handleTap,
-    blocked: () => Boolean(selected !== null || dialogue || placing || patch.dialog.open || wardrobe.dialog.open || menu.open || wateringSince !== null),
+    blocked: () => Boolean(selected !== null || dialogue || placing || shop.dialog.open || patch.dialog.open || wardrobe.dialog.open || menu.open || wateringSince !== null),
     interrupt() {
       finishLesson();
       stopWalking();
@@ -696,6 +720,7 @@ function startGame() {
       return;
     }
     if (!placing) {
+      if (raycaster.intersectObject(shop.root, true).length) return visitMarket();
       const index = patch.hit(raycaster);
       if (index >= 0) {
         approachBed(index);
@@ -802,6 +827,7 @@ function startGame() {
         if (available(target)) add(target.position, target.kind === "flower" ? "Water flower" : target.name,
           () => approachTarget(target), 2.25);
       }
+      add(counter, "Visit Maple", visitMarket, 2.65);
       add(doorway, "Enter cottage", visitCottage, 2.4);
       beds.forEach((bed, i) => add(bed, "Tend bed", () => approachBed(i), 2.1));
       if (picnic.mat) {
@@ -862,7 +888,7 @@ function startGame() {
     padInput = null;
     cursorRing.visible = false;
     if (!placing || !controller.active) aiming = false;
-    if (!controller.active || menu.open || patch.dialog.open || wardrobe.dialog.open || wateringSince !== null) {
+    if (!controller.active || menu.open || shop.dialog.open || patch.dialog.open || wardrobe.dialog.open || wateringSince !== null) {
       if (!padPrompt.hidden) padPrompt.hidden = true;
       return;
     }
@@ -1092,6 +1118,7 @@ function startGame() {
     updateCamera(delta);
     const ambientTime = reducedMotion.matches ? 0 : time;
     patch.animate(ambientTime);
+    shop.animate(ambientTime);
     landscape.animate(ambientTime, player.root.position, delta);
     for (const [i, bug] of bugs.entries()) {
       if (!bug.visible) continue;

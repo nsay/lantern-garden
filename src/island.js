@@ -13,16 +13,22 @@ export function onBloom(x, z, margin = 0) {
   return ((x - bloom.x) / (bloom.rx - margin)) ** 2 + ((z - bloom.z) / (bloom.rz - margin)) ** 2 <= 1;
 }
 
+export const market = { name: "Maple’s Market", x: -10.8, z: -4.65 };
+export const marketPath = Array.from({ length: 9 }, (_, i) => ({
+  x: -8.2 - i * 0.32, z: 0.57 - i * 0.43,
+}));
+
 export const destinations = [
   { name: "Lantern Meadow", x: -0.95, z: 2.85 },
   { name: "Whispering Woods", x: -15, z: -1 },
   { name: "Moonbeam Creek", x: 10, z: 0 },
   { name: "Hearth Hill", x: doorway.x, z: 1.25 },
-  bloom,
+  bloom, market,
 ];
 
 export function areaAt(x, z) {
   if (onBloom(x, z)) return bloom;
+  if (Math.hypot(x - market.x, z - market.z - 0.7) < 3.5) return market;
   if (x < -7.5) return destinations[1];
   if (x > 13) return destinations[3];
   if (x > 7) return destinations[2];
@@ -40,7 +46,7 @@ export function crossing(x, z) {
 }
 
 export const trees = [
-  [-9,-3], [-11,-5], [-13,-3.8], [-15,-6], [-17,-4], [-19,-2], [-20,1],
+  [-9.05,-7.5], [-11,-7.6], [-13.55,-6.65], [-15,-6], [-17,-4], [-19,-2], [-20,1],
   [-18,3], [-15,4.8], [-13,3.5], [-11,6], [-9,4], [-16.9,0.7],
   [-6,-8], [-3,-9], [1,-8], [5,-8], [7,-5], [6,7], [-3,8], [-7,7],
   [13,-6], [15,-5], [20,-4.8], [21,2], [14.25,5.35], [13,7],

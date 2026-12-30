@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { beds, elevation } from "./island.js";
 import { group, mesh, oval, box, stem, shadow } from "./garden.js";
-import { crops, growth, loadGarden } from "./harvest.js";
+import { crops, growth, loadGarden, sellHarvest } from "./harvest.js";
 
 const key = "lantern-garden:patch-v1";
 const sparkle = new THREE.OctahedronGeometry(1);
@@ -80,7 +80,8 @@ function makeBed(scene, { x, z }) {
 export function makePatch(scene, { play, showPlace, saveNotice, water }) {
   let saved;
   try { saved = JSON.parse(localStorage.getItem(key)); } catch { /* Start with empty beds. */ }
-  const { plots, harvest } = loadGarden(saved);
+  const garden = loadGarden(saved);
+  const { plots, harvest } = garden;
   const models = beds.map(bed => makeBed(scene, bed));
   const dialog = document.querySelector("#patch");
   const title = dialog.querySelector("h2");
@@ -88,11 +89,13 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
   const options = dialog.querySelector(".patch-options");
   let active, shownStage, lastTick;
 
-  function save() {
+  function save(state = garden) {
     try {
-      localStorage.setItem(key, JSON.stringify({ plots, harvest }));
+      localStorage.setItem(key, JSON.stringify(state));
+      return true;
     } catch {
       saveNotice.hidden = false;
+      return false;
     }
   }
 
@@ -179,5 +182,8 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
   function started() {
     return plots.some(Boolean) || Object.values(harvest).some(Boolean);
   }
-  return { dialog, harvest, hit, open, animate, started };
+  function sell(id, quantity) {
+    return sellHarvest(garden, id, quantity, save);
+  }
+  return { dialog, harvest, get coins() { return garden.coins; }, sell, hit, open, animate, started };
 }

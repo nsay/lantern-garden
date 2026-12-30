@@ -1,6 +1,6 @@
 # Lantern Garden — Roadmap
 
-The playable build includes **Phases 1–6** and the first round of playtest feedback. **Phase 7** gardening is ready for playtesting.
+The playable build includes **Phases 1–7.5**. **Phase 8.1** is ready for a market playtest.
 
 The goal is a garden worth revisiting, with a short story to follow and room for the player to choose her own activity. Build one playable phase at a time. Use feedback from the private playtest to adjust the order and scope.
 
@@ -40,13 +40,18 @@ The first playtest felt crowded around the cottage. The four beds now have their
 
 Check the left stick at different speeds, D-pad navigation, nearby interactions, placement, menu shortcuts, and reconnecting. The first hardware target is a Bluetooth Switch Pro Controller on macOS. Browser checks used simulated gamepad input. Confirm the face button layout on the actual controller.
 
+## Phase 8.1 · Maple’s Market
+
+Follow the path into Whispering Woods to sell harvested daisies, strawberries, and peaches. Check the offer for one item or a whole stack, cancel once, then sell. Reopen the Backpack after reloading to verify both the harvest counts and the Glow Coin balance. Existing gardens start with zero coins and keep their harvests.
+
 ## Later phases
 
 These are proposed gameplay milestones. Each row describes one experience to test before expanding that feature.
 
 | Phase | Planned features | First playable check |
 | --- | --- | --- |
-| 8 · Economy and shopping | Glow Coins, selling harvests, a merchant, seeds, clothes, and decorations | Sell a harvest, buy an item, use it, and reload with the correct balance and purchase. |
+| 8.2 · Shopping | Purchasable items and ownership | Buy an item, use it, and reload with the correct balance and purchase. |
+| 8.3 · Garden expansion | Premium seeds, extra beds, and price balancing | Grow a new crop while preserving free starter seeds. |
 | 9 · More neighbors | New friends, personal stories, letters, gifts, and friendship rewards | Meet a neighbor, complete a request, and receive a follow-up letter that remembers the visit. |
 | 10 · Crafting | Gather materials, discover recipes, and make furniture | Craft and place one item. Verify the correct supplies were used and the discovery record is intact. |
 | 11 · World expansion | Beaches, forests, waterfalls, caves, and new buildings | Restore a lantern, open a trail to one new area, and find the route on the map after returning. |
@@ -57,7 +62,7 @@ These are proposed gameplay milestones. Each row describes one experience to tes
 
 ## Decisions to make as features connect
 
-- **Before Phase 8**, decide what the first harvest buys and how a player with zero coins can always start growing again.
+- **Before Phase 8.2**, decide what the first harvest buys. Keep the three starter seeds free.
 - **Before Phase 11**, decide which neighbor introduces the first restoration site and what changes when it lights. Record the unlock independently of movable decorations.
 
 ## Review each milestone

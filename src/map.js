@@ -1,4 +1,4 @@
-import { island, creek, trees, beds, bloom, gardenBridge, doorway, destinations } from "./island.js";
+import { island, market, marketPath, creek, trees, beds, bloom, gardenBridge, doorway, destinations } from "./island.js";
 import { pond } from "./garden.js";
 import { mothSpot, pipSpot } from "./quest.js";
 
@@ -70,6 +70,18 @@ export function drawMap(position, pipVisible, profile) {
     oval(x*10,z*10-12,9,10,green ? "#499073" : "#f8998e");
     oval(x*10-2,z*10-16,5,5,green ? "#8ac784" : "#ffd0a3");
   }
+  for (const { x, z } of marketPath) oval(x*10,z*10,4,4,"#f9dea4");
+  ctx.save();
+  ctx.translate(market.x * 10, market.z * 10);
+  rect(-17,-16,34,22,"#784539");
+  rect(-14,-10,28,11,"#ffdc98");
+  for (let i = -3; i <= 3; i++) {
+    const color = i % 2 ? "#de5448" : "#fff2c6";
+    rect(i*6-3,-26,6,13,color);
+    oval(i*6,-13,3,3,color);
+  }
+  oval(0,-3,6,6,"#ffb33d");
+  ctx.restore();
   const house = doorway.x*10, door = doorway.z*10;
   rect(house-17,door-22,34,23,"#fff3cd");
   rect(house-5,door-13,10,14,"#885041");
@@ -109,7 +121,7 @@ export function drawMap(position, pipVisible, profile) {
     ctx.fillStyle = "#243f3d";
     ctx.fillText(name,x,y);
   }
-  const labels = [[-10,-110],[-168,-80],[58,110],[183,-80],[145,142]];
+  const labels = [[-10,-110],[-188,-43],[58,110],[183,-80],[145,142],[-107,-124]];
   destinations.forEach((place,i) => {
     const [x,y] = labels[i];
     place.name.split(" ").forEach((word,j) => label(word,x,y+j*21,21));
@@ -123,7 +135,7 @@ function drawCharacters(position, pipVisible, profile) {
   pins.replaceChildren();
   legend.replaceChildren();
   const namespace = pins.namespaceURI;
-  const centers = [];
+  const centers = [{ x: market.x * 10, y: market.z * 10 - 10 }];
 
   function addPin(id, name, spot, dx, dy) {
     const x = spot.x * 10;

@@ -115,7 +115,7 @@ button:focus-visible {
 
 #garden { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .night { background: #171b36; }
-#patch, #menu {
+#market, #patch, #menu {
   width: min(355px, 94vw);
   max-height: 90dvh;
   border-radius: 26px;
@@ -125,10 +125,10 @@ button:focus-visible {
   text-align: center;
   padding: 20px;
 }
-#patch::backdrop, #menu::backdrop { background: #10233666; }
-#patch-title, #panel-title { font: 600 26px "Fraunces Variable", serif; margin: 0 0 12px; }
+#market::backdrop, #patch::backdrop, #menu::backdrop { background: #10233666; }
+#market-title, #patch-title, #panel-title { font: 600 26px "Fraunces Variable", serif; margin: 0 0 12px; }
 #goal { margin: 10px auto; }
-#patch button, #menu button {
+#market button, #patch button, #menu button {
   min-height: 46px;
   border-radius: 16px;
   font-size: 15px;
@@ -475,3 +475,40 @@ button:focus-visible {
   text-align: center;
 }
 .gamepad .guide:has(#pad-prompt:not([hidden])) .actions { display: none; }
+
+.harvest-title { display: flex; align-items: center; justify-content: space-between; }
+.wallet {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-weight: 800; font-size: 14px; color: #ffdc93;
+}
+.wallet::before {
+  content: "◆"; display: grid; place-items: center;
+  width: 19px; height: 19px; border-radius: 50%;
+  color: #ae591e; background: #ffcb52; border: 2px solid #ffeb8c;
+  box-shadow: 0 2px #a16435; margin-right: 3px;
+}
+#market {
+  border-top: 12px solid transparent;
+  background: linear-gradient(#203637,#203637) padding-box,
+    repeating-linear-gradient(90deg,#e46c52 0 32px,#ffe5b6 32px 64px) border-box;
+}
+#market-title { margin-bottom: 5px; }
+#market p { font-size: 15px; margin: 10px 0 14px; }
+.offers { display: grid; gap: 7px; }
+#market .offers button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 7px 12px; }
+.offers strong { margin-left: auto; font-size: 13px; color: #86431f; }
+.offers svg { width: 35px; height: 35px; }
+.offers button:disabled { opacity: .65; cursor: default; }
+#market .market-close { width: 100%; background: #ffce8c; margin-top: 12px; }
+@media(max-height: 440px) {
+  #market { padding: 8px 14px; max-height: 96dvh; }
+  #market-title { font-size: 20px; }
+  #market p { margin: 5px 0; }
+  #market .offers button, #market .market-close { min-height: 36px; padding: 3px 10px; }
+  .offers svg { width: 27px; height: 27px; }
+}
+@media(max-height: 620px) and (orientation: portrait) {
+  #menu:has(#pack:not([hidden])) { padding: 12px; max-height: 96dvh; }
+  #pack p { padding: 6px 10px; }
+  #pack #collection, #pack #variants, #pack #harvest { padding-bottom: 7px; }
+}

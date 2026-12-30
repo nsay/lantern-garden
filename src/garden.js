@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { plantingSpots } from "./quest.js";
 
-import { island, creek, doorway, elevation, trees, bloom, gardenBridge, treasures } from "./island.js";
+import { island, market, marketPath, creek, doorway, elevation, trees, bloom, gardenBridge, treasures } from "./island.js";
 export const pond = { x: -3.9, z: -0.7, width: 2.55, depth: 1.82 };
 
 const ball = new THREE.SphereGeometry(1, 14, 10);
@@ -557,12 +557,15 @@ export function makeIsland(world) {
     oval(scenery, i % 3 ? 0xc6b38a : 0xd7c39d, x, elevation(x) + 0.02, z, 0.34, 0.055, 0.52).rotation.z = Math.atan(elevation(x + 0.5) - elevation(x - 0.5));
   }
   makeBloomIsle(world, scenery);
+  for (const { x, z } of marketPath) oval(scenery, 0xe0bd88, x, 0.021, z, 0.38, 0.052, 0.31);
+  oval(scenery, 0xc7a379, market.x, 0.005, market.z + 0.48, 2.85, 0.045, 2.24);
   for (let i = 0; i < 220; i++) {
     const x = random() * 42 - 21;
     const z = random() * 22 - 11;
     if ((x / 22) ** 2 + (z / 13) ** 2 > 1 || Math.abs(x - 10) < 2 ||
       (Math.abs(x) < 6 && Math.abs(z) < 4) || Math.abs(z) < 0.9) continue;
     if (Math.abs(x - gardenBridge.x) < 1.5 && z > 1.5) continue;
+    if (Math.hypot(x - market.x, z - market.z) < 2.9) continue;
     const patch = group(scenery, x, elevation(x), z);
     for (const side of [-1, 1]) {
       oval(patch, 0x8db36a, side * 0.09, 0.09, 0, 0.055, 0.18, 0.06).rotation.z = -side * 0.66;

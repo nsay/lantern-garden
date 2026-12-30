@@ -129,7 +129,7 @@
           </svg>
           <div id="collection"></div>
           <div id="variants" aria-live="polite"></div>
-          <p>Harvest</p>
+          <p class="harvest-title">Harvest <span class="wallet"><span id="pack-coins">0</span> Glow Coins</span></p>
           <div id="harvest"></div>
         </section>
         <section id="quests" hidden>
@@ -145,7 +145,7 @@
         </section>
         <section id="map" hidden>
           <div class="map-art">
-            <canvas id="island-map" width="1560" height="1080" role="img" aria-label="Whispering Woods in the west, Lantern Meadow in the middle, and Hearth Hill across Moonbeam Creek in the east. A second bridge south of Hearth Hill leads to the garden on Bloom Isle."></canvas>
+            <canvas id="island-map" width="1560" height="1080" role="img" aria-label="Maple’s Market by Whispering Woods in the west, Lantern Meadow in the middle, and Hearth Hill across Moonbeam Creek in the east. A second bridge south of Hearth Hill leads to the garden on Bloom Isle."></canvas>
             <svg id="map-pins" viewBox="-260 -180 520 360" aria-hidden="true"></svg>
           </div>
           <div class="map-key">
@@ -174,6 +174,13 @@
           </div>
         </section>
         <button id="close">Back to garden</button>
+      </dialog>
+      <dialog id="market" aria-labelledby="market-title">
+        <h2 id="market-title">Maple’s Market</h2>
+        <span class="wallet"><span class="balance">0</span> Glow Coins</span>
+        <p role="status"></p>
+        <div class="offers"></div>
+        <button class="market-close">Leave market</button>
       </dialog>
       <dialog id="patch" aria-labelledby="patch-title">
         <h2 id="patch-title"></h2>
