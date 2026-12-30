@@ -62,22 +62,6 @@ body {
   box-shadow: 0 5px 16px #142a3138;
 }
 
-#hint:has(#speaker:not([hidden])) {
-  max-width: 335px;
-  padding: 12px 18px;
-  border-color: #e7c8a97b;
-  border-radius: 18px;
-  line-height: 1.45;
-}
-
-#speaker {
-  display: block;
-  margin-bottom: 3px;
-  color: #ffcc98;
-  font-family: "Fraunces Variable", Georgia, serif;
-  font-size: 18px;
-}
-
 #save-notice {
   margin: 0;
   color: #fff2d4;
@@ -115,7 +99,7 @@ button:focus-visible {
 
 #garden { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .night { background: #171b36; }
-#market, #patch, #menu {
+#visit, #market, #patch, #menu {
   width: min(355px, 94vw);
   max-height: 90dvh;
   border-radius: 26px;
@@ -125,10 +109,10 @@ button:focus-visible {
   text-align: center;
   padding: 20px;
 }
-#market::backdrop, #patch::backdrop, #menu::backdrop { background: #10233666; }
-#market-title, #patch-title, #panel-title { font: 600 26px "Fraunces Variable", serif; margin: 0 0 12px; }
+#visit::backdrop, #market::backdrop, #patch::backdrop, #menu::backdrop { background: #10233666; }
+#visit-name, #market-title, #patch-title, #panel-title { font: 600 26px "Fraunces Variable", serif; margin: 0 0 12px; }
 #goal { margin: 10px auto; }
-#market button, #patch button, #menu button {
+#visit button, #market button, #patch button, #menu button {
   min-height: 46px;
   border-radius: 16px;
   font-size: 15px;
@@ -181,8 +165,8 @@ button:focus-visible {
 
 #pack { margin-top: 10px; background: #162e30; border-radius: 16px; text-align: left; }
 #pack-count { color: #ffce8c; }
-#collection-goals div { padding: 9px 16px 12px; border-top: 1px solid #ffffff21; }
-#collection-goals span { display: block; margin-top: 3px; font-size: 14px; color: #f9d69d; }
+#requests div, #collection-goals div { padding: 9px 16px 12px; border-top: 1px solid #ffffff21; }
+#requests span, #collection-goals span { display: block; margin-top: 3px; font-size: 14px; color: #f9d69d; }
 
 .hearts {
   display: block;
@@ -496,7 +480,7 @@ button:focus-visible {
 #market p { font-size: 15px; margin: 10px 0 14px; }
 .offers { display: grid; gap: 7px; }
 #market .offers button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 7px 12px; }
-.offers strong { margin-left: auto; font-size: 13px; color: #86431f; }
+.offers strong { white-space: nowrap; margin-left: auto; font-size: 13px; color: #86431f; }
 .offers svg { width: 35px; height: 35px; }
 .offers button:disabled { opacity: .65; cursor: default; }
 #market .market-close { width: 100%; background: #ffce8c; margin-top: 12px; }
@@ -511,4 +495,72 @@ button:focus-visible {
   #menu:has(#pack:not([hidden])) { padding: 12px; max-height: 96dvh; }
   #pack p { padding: 6px 10px; }
   #pack #collection, #pack #variants, #pack #harvest { padding-bottom: 7px; }
+}
+
+.trade-tabs { display: flex; gap: 6px; margin-bottom: 9px; }
+#market .trade-tabs button { flex: 1; background: #375c58; color: #fff1d6; }
+#market .trade-tabs [aria-pressed=true] { background: #ffce8c; color: #39271f; }
+#market .product { width: 88px; height: 88px; margin: 0 auto 10px; }
+#market .offers button { text-align: left; }
+#menu #stars { width: 100%; margin-top: 8px; }
+#wardrobe .choices fieldset { flex-wrap: wrap; }
+#wardrobe .choices button { min-width: 39px; }
+#wardrobe .choices button:not([style]) { min-width: max-content; }
+@media (max-height: 420px) and (min-width: 520px) {
+  #market { width: min(94vw, 590px); }
+  #market .trade-tabs button { min-height: 36px; }
+  #market .offers:has(button:nth-child(3)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #market .product { width: 50px; height: 50px; }
+}
+
+#map .fern { --rim: #99523d; }
+#map .lark { --rim: #285590; }
+#visit .portrait { width: 76px; height: 76px; background: #fff0cb; border-radius: 50%; }
+#visit p { white-space: pre-line; line-height: 1.45; margin: 12px 0; }
+#visit button, #letters button { width: 100%; margin-top: 7px; }
+#visit button:not(.farewell), #menu #letters button { background: #ffcf87; }
+#visit.letter { background: #fff1d5; color: #553529; border: 6px double #c4885e; }
+#visit.letter p { text-align: left; }
+#visit.letter .farewell { background: #315850; color: #fff1d5; }
+#shortcuts .mail { position: relative; }
+#shortcuts .mail::after {
+  content: "✉"; position: absolute; right: -3px; top: -4px; font-size: 16px;
+  background: #bd3858; color: white; border-radius: 50%; width: 23px; line-height: 23px;
+}
+#letters:not(:empty) { margin-bottom: 10px; }
+#neighbors svg { width: 62px; height: 62px; }
+#neighbors > :nth-child(2) svg { background: #cde6db; }
+#neighbors > :nth-child(3) svg { background: #bee0ac; }
+#neighbors > :nth-child(4) svg { background: #ffe7ab; }
+@media (orientation: landscape) and (max-height: 500px) {
+  #neighbors { grid-template-columns: repeat(4, 1fr); }
+  #visit { width: min(92vw, 520px); padding: 10px 18px; }
+  #visit .portrait { width: 45px; height: 45px; vertical-align: middle; margin-right: 10px; }
+  #visit h2 { display: inline; vertical-align: middle; }
+  #visit button { width: 47%; vertical-align: middle; }
+  #visit button:not(.farewell) { width: 59%; }
+  #visit button:not([hidden]) + .farewell { width: 38%; }
+}
+/* Keep the friends list on its own layer above the animated garden. */
+#menu:has(#friends:not([hidden])) { transform: translateZ(0); background: #203637; }
+
+.friend-level {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  padding: 4px 9px;
+  border-radius: 18px;
+  background: #152d31;
+  color: #ffabb3;
+  font-size: 21px;
+  line-height: 1.15;
+  letter-spacing: 1px;
+}
+.request-item { white-space: nowrap; font-weight: 800; }
+.request-item svg { width: 1.42em; height: 1.42em; vertical-align: -0.34em; margin-right: 0.15em; }
+.request-item use[href="#acorn"] { color: #ffca59; }
+.request-item use[href="#crystal"] { color: #79eaff; }
+.request-item use[href="#berry"] { color: #ff7798; }
+@media (max-width: 360px), (max-height: 500px) {
+  .friend-level { top: 9px; right: 9px; font-size: 18px; }
 }

@@ -1,9 +1,12 @@
+import { loadVisits } from "./visits.js";
+import { stock, premiumCrops } from "./catalog.js";
 import { beds } from "./island.js";
 
 export const crops = [
   { id: "daisy", name: "Daisy", color: 0xfff8cf, price: 5, seconds: 20 },
   { id: "strawberry", name: "Strawberry", color: 0xf24d64, price: 12, seconds: 40 },
   { id: "peach", name: "Peach", color: 0xff9965, price: 20, seconds: 60 },
+  ...premiumCrops,
 ];
 
 export function loadGarden(data) {
@@ -20,7 +23,8 @@ export function loadGarden(data) {
     harvest[id] = Number.isSafeInteger(count) && count > 0 ? count : 0;
   }
   const coins = Number.isSafeInteger(data?.coins) && data.coins >= 0 ? data.coins : 0;
-  return { plots, harvest, coins };
+  const owned = stock.map(item => item.id).filter(id => Array.isArray(data?.owned) && data.owned.includes(id));
+  return { plots, harvest, coins, owned, visits: loadVisits(data?.visits) };
 }
 
 export function growth(plot, now) {

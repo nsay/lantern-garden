@@ -1,8 +1,10 @@
+import { neighbors } from "./visits.js";
 import * as THREE from "three";
 import { island, market, crossing, trees, beds, doorway, gardenBridge, bridgeX, onBloom } from "./island.js";
 import { pond } from "./garden.js";
 
 const obstacles = [
+  ...neighbors.map(n => [n.x, n.z, 0.52]),
   [market.x - 0.3, market.z + 1.06, 0.67],
   ...trees.map(([x, z]) => [x, z, 0.62]),
   [-6.0, -3.35, 0.60], [-4.7, -4.65, 0.72], [-2.35, -4.8, 0.66],

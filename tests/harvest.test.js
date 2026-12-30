@@ -7,7 +7,7 @@ test("older saves start with empty beds and no harvests", () => {
   const garden = loadGarden();
   assert.equal(garden.plots.length, beds.length);
   assert.ok(garden.plots.every(plot => plot === null));
-  assert.deepEqual(garden.harvest, { daisy: 0, strawberry: 0, peach: 0 });
+  assert.deepEqual(garden.harvest, { daisy: 0, strawberry: 0, sunflower: 0, blueberry: 0, peach: 0 });
 });
 
 test("invalid entries do not discard healthy plants or other inventory", () => {
@@ -15,8 +15,8 @@ test("invalid entries do not discard healthy plants or other inventory", () => {
     plots: [{ id: "glowflower" }, { id: "peach", watered: 123 }, { id: "daisy", watered: "bad" }],
     harvest: { daisy: -2, peach: 4, strawberry: 2.5 },
   });
-  assert.deepEqual(garden.plots, [null, { id: "peach", watered: 123 }, { id: "daisy", watered: null }, null]);
-  assert.deepEqual(garden.harvest, { daisy: 0, strawberry: 0, peach: 4 });
+  assert.deepEqual(garden.plots, [null, { id: "peach", watered: 123 }, { id: "daisy", watered: null }, null, null, null]);
+  assert.deepEqual(garden.harvest, { daisy: 0, strawberry: 0, sunflower: 0, blueberry: 0, peach: 4 });
 });
 
 for (const crop of crops) {

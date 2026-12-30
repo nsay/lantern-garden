@@ -1,3 +1,4 @@
+import { starShape } from "./gardener.js";
 import * as THREE from "three";
 import { group, mesh, oval, box, stem, shadow } from "./garden.js";
 import { doorway, elevation } from "./island.js";
@@ -142,6 +143,14 @@ export function makeRoom() {
     oval(scene, ivory, Math.cos(a) * 0.39, 0.05, 0.25 + Math.sin(a) * 0.39, 0.34, 0.018, 0.16).rotation.y = -a;
   }
   oval(scene, 0xffbc64, 0, 0.068, 0.25, 0.25, 0.018, 0.25);
+  const lights = group(scene, 0, 0, -2.7);
+  const shine = new THREE.MeshBasicMaterial({ color: 0xffef8c });
+  for (let i = -5; i <= 5; i++) {
+    const length = 0.3 + 0.25 * Math.cos(i * 1.2);
+    mesh(lights, box, wood, i * 0.71, 3.1 - length/2, 0, 0.023, length, 0.023);
+    const size = i % 2 ? 0.17 : 0.22;
+    mesh(lights, starShape, shine, i * 0.71, 3.1 - length, 0, size, size, size).rotation.x = -0.44;
+  }
   const exit = group(scene, 0, 0, 3.03);
   mesh(exit, box, pine, 0, 0.04, 0, 1.72, 0.08, 0.79);
   for (const side of [-1, 1]) {
@@ -247,5 +256,5 @@ export function makeRoom() {
     }
   }
   refresh(null);
-  return { scene, wardrobe, items, pads, state, refresh, save, palettes, unlock };
+  return { scene, wardrobe, lights, items, pads, state, refresh, save, palettes, unlock };
 }

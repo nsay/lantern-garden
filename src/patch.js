@@ -1,3 +1,5 @@
+import { neighbors, advanceVisit } from "./visits.js";
+import { buyItem } from "./catalog.js";
 import * as THREE from "three";
 import { beds, elevation } from "./island.js";
 import { group, mesh, oval, box, stem, shadow } from "./garden.js";
@@ -21,7 +23,16 @@ function makeBed(scene, { x, z }) {
   }
   const contents = group(root, 0, 0.23, 0);
   let previous;
-  function update(plot, now, t) {
+  function update(plot, now, t, locked) {
+    if (locked) {
+      if (previous === "locked") return;
+      previous = "locked";
+      for (const dx of [-0.4, 0, 0.4]) oval(contents, 0x88b967, dx, 0, 0, 0.3, 0.12, 0.54);
+      mesh(contents, box, 0x915632, 0, 0.32, 0, 0.1, 0.6, 0.1);
+      mesh(contents, box, 0xffe2a1, 0, 0.62, 0, 0.68, 0.52, 0.1);
+      for (const angle of [0, Math.PI/2]) mesh(contents, box, 0x357c65, 0, 0.62, 0.06, 0.34, 0.1, 0.04).rotation.z = angle;
+      return;
+    }
     const { crop, stage } = growth(plot, now);
     const next = crop ? stage + crop.id : stage;
     if (previous !== next) {
@@ -51,7 +62,22 @@ function makeBed(scene, { x, z }) {
         if (stage === "ready") {
           const crown = group(contents, 0, height, 0);
           crown.rotation.x = -0.52;
-          if (crop.id === "daisy") {
+          if (crop.id === "sunflower") {
+            crown.position.y += 0.16;
+            for (let i = 0; i < 14; i++) {
+              const a = i * Math.PI / 7;
+              oval(crown, i % 2 ? crop.color : 0xffdb4b, Math.cos(a)*0.32, Math.sin(a)*0.32, 0, 0.19, 0.088, 0.07).rotation.z = a;
+            }
+            oval(crown, 0x874526, 0, 0, 0.05, 0.24, 0.24, 0.11);
+            for (let i = 0; i < 7; i++) oval(crown, 0xe69537, Math.cos(i*0.9)*0.14, Math.sin(i*0.9)*0.14, 0.14, 0.025, 0.025, 0.025);
+          } else if (crop.id === "blueberry") {
+            for (const side of [-1, 1]) oval(crown, 0x509447, side*0.14, 0.32, 0, 0.22, 0.1, 0.09).rotation.z = side*0.6;
+            for (const [x,y,z] of [[-0.17,0.1,0],[0.17,0.1,0],[0,-0.14,0.14]]) {
+              oval(crown, crop.color, x,y,z, 0.2,0.2,0.2);
+              oval(crown, 0x353382, x,y+0.07,z+0.18, 0.068,0.052,0.027);
+              oval(crown, 0xc6dfff, x-0.1,y+0.09,z+0.15, 0.033,0.033,0.025);
+            }
+          } else if (crop.id === "daisy") {
             for (let i = 0; i < 8; i++) {
               const a = i * Math.PI / 4;
               oval(crown, crop.color, Math.cos(a)*0.24, Math.sin(a)*0.24, 0, 0.196, 0.1, 0.085).rotation.z = a;
@@ -119,14 +145,21 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
     options.append(button);
   }
 
+  const locked = index => beds[index].unlock && !owns(beds[index].unlock);
+
   function show() {
     const { stage, crop, seconds } = growth(plots[active], Date.now());
     shownStage = stage;
     options.replaceChildren();
     title.textContent = crop?.name ?? "Bloom Isle";
     if (!crop) {
-      prompt.textContent = "Pick a seed. You can always plant more!";
-      for (const seed of crops) {
+      if (locked(active)) {
+        prompt.textContent = "Visit Maple’s Market and choose Garden to unlock both extra beds.";
+        return;
+      }
+      const available = crops.filter(seed => !seed.seedCost || owns(seed.id));
+      prompt.textContent = available.length < crops.length ? "Pick a seed. Find more at Maple’s Market under Garden." : "Pick a seed. You can always plant more!";
+      for (const seed of available) {
         choice(seed.name + " · " + seed.seconds + "s", () => {
           plots[active] = { id: seed.id, watered: null };
           save();
@@ -177,7 +210,7 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
       }
     }
     lastTick = Math.floor(now / 250);
-    models.forEach((model, i) => model.update(plots[i], now, t));
+    models.forEach((model, i) => model.update(plots[i], now, t, locked(i)));
   }
   function started() {
     return plots.some(Boolean) || Object.values(harvest).some(Boolean);
@@ -185,5 +218,9 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
   function sell(id, quantity) {
     return sellHarvest(garden, id, quantity, save);
   }
-  return { dialog, harvest, get coins() { return garden.coins; }, sell, hit, open, animate, started };
+  const hearts = id => garden.visits[id];
+  const advance = (id, action) => advanceVisit(garden, id, action, save);
+  const owns = id => garden.owned.includes(id) || neighbors.some(n => n.gift.id === id && hearts(n.id) === 3);
+  const buy = id => buyItem(garden, id, save);
+  return { dialog, harvest, get coins() { return garden.coins; }, hearts, advance, owns, buy, sell, hit, open, animate, started };
 }

@@ -1,3 +1,4 @@
+import { neighbors } from "./visits.js";
 import { island, market, marketPath, creek, trees, beds, bloom, gardenBridge, doorway, destinations } from "./island.js";
 import { pond } from "./garden.js";
 import { mothSpot, pipSpot } from "./quest.js";
@@ -176,6 +177,7 @@ function drawCharacters(position, pipVisible, profile) {
     else legend.append(entry);
   }
 
+  for (const n of neighbors) addPin(n.id, n.name, n, n.id === "fern" ? -28 : 33, 24);
   addPin("moth", "Moth", mothSpot, -25, 28);
   if (pipVisible) addPin("pip", "Pip", pipSpot, 25, 28);
 

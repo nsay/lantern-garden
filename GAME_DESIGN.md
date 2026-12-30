@@ -16,7 +16,7 @@ A short visit should have a satisfying stopping point within about five minutes.
 | --- | --- | --- |
 | Lantern Meadow | Moth’s pond, two planting spots, Pip and the fireflies | A placeable lantern and picnic mat |
 | Whispering Woods | Glowing acorns among the trees | Three acorns earn a bunny plush |
-| Maple’s Market | A striped stall on the edge of Whispering Woods | Glow Coins for harvested flowers and fruit |
+| Maple’s Market | A striped stall on the edge of Whispering Woods | Sell harvests and buy clothing and cottage lights |
 | Moonbeam Creek | Crystals on both banks, a wooden bridge and stepping stones | Three crystals earn a crystal lamp |
 | Hearth Hill | A cottage to decorate and the path to Bloom Isle | Three wild berries earn a berry stool |
 | Bloom Isle | Four raised garden beds across a lantern bridge | Daisies, strawberries, and peaches |
@@ -31,7 +31,7 @@ Moth notices tiny, magical details. Pip imagines practical uses for treasures, l
 
 ### Bloom Isle
 
-A short path leads south from the cottage to a lantern bridge. The garden has its own island across the bridge, leaving room to explore around the cottage. Each of the four beds has free seeds. One watering starts a daisy (20 seconds), strawberry (40 seconds), or peach (60 seconds). The plant grows while the game is closed and stays ready until picked. Once planted, a crop stays in its bed until harvest.
+A short path leads south from the cottage to a lantern bridge. The garden has its own island across the bridge, leaving room to explore around the cottage. Start with four beds and three free seed varieties. One watering starts a daisy (20 seconds), strawberry (40 seconds), or peach (60 seconds). The plant grows while the game is closed and stays ready until picked. Once planted, a crop stays in its bed until harvest.
 
 Harvesting adds one item to the Backpack’s Harvest row and frees the bed. Wild discoveries still count toward furniture and friendship rewards. Moth’s glowflower and Pip’s starflower stay in Lantern Meadow.
 
@@ -39,13 +39,27 @@ Harvesting adds one item to the Backpack’s Harvest row and frees the bed. Wild
 
 Maple the squirrel buys daisies for 5 Glow Coins, strawberries for 12, and peaches for 20. Pick a crop to see the total for one item or the whole stack. The sale only goes through after confirmation. The Backpack and stall show the same balance.
 
-The first three seeds remain free, so players can earn coins from an empty backpack. Selling leaves discoveries, furniture rewards, friendships, and story flowers intact. Spending coins comes in Phase 8.2.
+Maple’s Garden tab sells permanent seed unlocks. Sunflowers cost 20 coins to unlock, grow in 75 seconds, and sell for 30. Blueberries cost 35 to unlock, grow in 90 seconds, and sell for 40. A single 50-coin upgrade opens the two side beds together.
+
+The first three seeds remain free, so players can earn coins from an empty backpack. Selling leaves discoveries, furniture rewards, friendships, and story flowers intact.
+
+One daisy buys a Daisy pin (5 coins). Players can also save for a Starlight dress (15), Mushroom hat (20), or Star lights (25). Each purchase is permanent in that garden. Players can try on clothing at the stall or change into it later at home. Star lights appear inside the cottage and can be switched off in Settings.
+
+### Fern and Lark
+
+Fern reads beside the market path in Whispering Woods. A pressed daisy marks the page where her dragon sneezes. Lark practices by Moonbeam Creek. A strawberry helps her find her voice for a first concert. Both stories are available from the start.
+
+Each friend gives a heart for meeting, a second for a gift, and a third for reading the letter in Friends. The player chooses whether to hand over one harvested crop. A flower badge marks the visit on the neighbor’s scarf. Letters arrive immediately and can be reread. Fern sends bunny ears and Lark sends a blue plumed cap. Both gifts stay in the wardrobe even if the player cancels the preview.
+
+### Conversations
+
+Moth, Pip, Fern, and Lark share a portrait dialog. Three hearts in the upper right show current friendship. Keep each requested item’s icon beside its name in the request and the action. Closing a story request leaves it available. Showing a discovery keeps it in the Backpack. Giving a harvest removes one crop after confirmation.
 
 ### Collections and friendships
 
 - Walking close to a find adds it to the backpack. Each named color counts once. The three collections contain nine unique items.
 - A completed set adds its reward to a free cottage spot. Existing furniture stays where the player placed it.
-- After the picnic, each friend awards one heart per type shown. An acorn, a crystal, and a berry earn all three hearts with one friend. Showing an item keeps it available for the other friend.
+- After the picnic, each of the two meadow friends awards one heart per type shown. An acorn, a crystal, and a berry earn all three hearts with one friend. Showing an item keeps it available for the other friend.
 - At three hearts, Moth wears a pink blossom and Pip wears a golden one. Both still have things to say after the reward.
 
 ## Interaction rules
@@ -72,7 +86,7 @@ The current game introduces this idea through Moth’s movable lantern. Future r
 
 ## Reasons to return
 
-The next stretch of development should connect choices the player already enjoys. She can dress her gardener, grow something, harvest it, and decide what to do with it. She can sell a harvest to Maple. Later she might use it in a recipe or bring it to a neighbor.
+The next stretch of development should connect choices the player already enjoys. She can dress her gardener, grow something, harvest it, and decide what to do with it. She can sell a harvest to Maple. She can also give a crop to a neighbor. Later she might use it in a recipe.
 
 Keep the nine permanent discoveries distinct from harvest supplies. A player should be able to use a berry in a pie and still see credit for finding that color.
 

@@ -1,3 +1,5 @@
+import { neighbors } from "./visits.js";
+import { stock } from "./catalog.js";
 import * as THREE from "three";
 import { makePlayer } from "./gardener.js";
 
@@ -19,30 +21,34 @@ const fields = {
   accessory: ["Accessory", ["None", "Glasses", "Scarf"]],
 };
 
-function choices(field) {
+function choices(field, owns) {
   const values = fields[field][1];
-  return Array.isArray(values) ? values.map(value => [value, value]) : Object.entries(values);
+  const options = Array.isArray(values) ? values.map(value => [value, value]) : Object.entries(values);
+  for (const item of [...stock, ...neighbors.map(n => n.gift)]) {
+    if (item.field === field && owns(item.id)) options.push([item.label, item.value ?? item.label]);
+  }
+  return options;
 }
 
-function loadAppearance() {
+function loadAppearance(owns) {
   let data;
   try { data = JSON.parse(localStorage.getItem(key)); } catch { /* Use the original look. */ }
   const look = { name: typeof data?.name === "string" ? data.name.trim().slice(0, 14) : "" };
   for (const field of Object.keys(fields)) {
-    const options = choices(field);
+    const options = choices(field, owns);
     look[field] = (options.find(([, value]) => value === data?.[field]) ?? options[0])[1];
   }
   return look;
 }
 
-export function makeWardrobe(player) {
+export function makeWardrobe(player, owns) {
   const dialog = document.querySelector("#wardrobe");
   const name = dialog.querySelector("input");
   const tabs = dialog.querySelector("nav");
   const panel = dialog.querySelector(".choices");
   const error = dialog.querySelector("[role=status]");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  let saved = loadAppearance();
+  let saved = loadAppearance(owns);
   player.dress(saved);
   let draft, angle, renderer, portrait;
   const studio = new THREE.Scene();
@@ -84,7 +90,7 @@ export function makeWardrobe(player) {
     for (const button of panel.querySelectorAll("button")) {
       const { field, label } = button.dataset;
       const active = !(draft.dress && ["shirt", "pants"].includes(field));
-      button.setAttribute("aria-pressed", active && choices(field).some(([k, v]) => k === label && v === draft[field]));
+      button.setAttribute("aria-pressed", active && choices(field, owns).some(([k, v]) => k === label && v === draft[field]));
     }
   }
 
@@ -96,7 +102,7 @@ export function makeWardrobe(player) {
       const title = document.createElement("legend");
       title.textContent = fields[field][0];
       row.append(title);
-      for (const [label, value] of choices(field)) {
+      for (const [label, value] of choices(field, owns)) {
         const button = document.createElement("button");
         button.dataset.field = field;
         button.dataset.label = label;
@@ -139,12 +145,13 @@ export function makeWardrobe(player) {
     dialog.close();
   };
 
-  function open() {
+  function open(item) {
     draft = { ...saved };
+    if (item) draft[item.field] = item.value ?? item.label;
     name.value = saved.name;
     error.textContent = "";
     angle = 0;
-    show("Look");
+    show(item ? (item.field === "dress" ? "Clothes" : "Extras") : "Look");
     dialog.showModal();
   }
 

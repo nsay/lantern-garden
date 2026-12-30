@@ -10,14 +10,14 @@ const treasures = [
 const stories = {
   moth: {
     name: "Moth",
-    requests: ["Could an acorn cap fit on my head?", "Does a crystal glow like the moon?", "What color should I paint my door?"],
+    requests: ["Could an acorn cap fit on my head?", "Does a crystal glow like the moon?", "Could a berry give my door a splash of color?"],
     replies: ["Just my size! I’ll wear an acorn hat on rainy nights.", "Oh! A tiny moon you can carry in your pocket.", "Berry bright! Now I’ll find my door even when I’m sleepy."],
     chats: ["I tried counting stars. I got to seven and fell asleep.", "Your glowflower is my favorite night-light.", "I saved you a seat on my favorite leaf."],
     reward: "I made a pink blossom for my hair. It reminds me of you!",
   },
   pip: {
     name: "Pip",
-    requests: ["Have you seen a tiny cup for my tea?", "What would make a good lighthouse for my leaf boat?", "Can you help me pick a flavor for picnic pie?"],
+    requests: ["Could I use an acorn cap for my tea?", "Could a crystal guide my leaf boat home?", "Can you show me a berry for my picnic pie?"],
     replies: ["An acorn cap! Two drops of tea and it’s full.", "That sparkle will guide me home. All aboard!", "Berry pie! I’ll make a tiny one for each firefly."],
     chats: ["I taught the fireflies to play hide-and-seek. They keep glowing!", "I made a big splash today. The pond splashed back.", "I saved you the crunchiest leaf to jump on."],
     reward: "I’ll wear this golden flower to every picnic we have!",
@@ -60,14 +60,17 @@ export function makeFriends(moth, pip, pack, saveNotice, play) {
   function talk(id) {
     const story = stories[id];
     const seen = shared[id];
-    const say = (text, button = "See you!", next) => ({
-      speaker: story.name + "  " + hearts(id), text, button, next,
+    const say = (text, button = "See you!", next, item) => ({
+      name: story.name, text, button, next, item,
     });
     const i = treasures.findIndex((item, index) => !seen.includes(item.name) && pack.count(index));
     if (i < 0) {
       const missing = treasures.filter(item => !seen.includes(item.name));
       const visit = visits[id]++;
-      if (missing.length) return say(missing[visit % missing.length].hint + " Come show me!", "Let’s explore!");
+      if (missing.length) {
+        const item = missing[visit % missing.length];
+        return say(item.hint + " Come show me!", "Let’s explore!", null, item.name);
+      }
       return say(story.chats[visit % story.chats.length]);
     }
     return say(story.requests[i], "Show " + treasures[i].name, () => {
@@ -83,7 +86,7 @@ export function makeFriends(moth, pip, pack, saveNotice, play) {
         return say(story.replies[i], "Best friends!", () => say(story.reward));
       }
       return say(story.replies[i]);
-    });
+    }, treasures[i].name);
   }
-  return { hearts, talk };
+  return { hearts, talk, level: id => shared[id].length };
 }

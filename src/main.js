@@ -1,3 +1,4 @@
+import { makeConversation, itemText } from "./conversation.js";
 import { makeMarket } from "./market.js";
 import { bindGamepad, neighbor } from "./gamepad.js";
 import { makePatch } from "./patch.js";
@@ -5,6 +6,7 @@ import { makeWardrobe } from "./wardrobe.js";
 import { makePlayer } from "./gardener.js";
 import { drawMap } from "./map.js";
 import { makeAudio } from "./audio.js";
+import { makeNeighbors } from "./neighbors.js";
 import { makeFriends } from "./friends.js";
 import { makeBackpack } from "./backpack.js";
 import { bindControls, slide } from "./controls.js";
@@ -20,7 +22,6 @@ import { canWalk, findRoute } from "./walking.js";
 
 const canvas = document.querySelector("#garden");
 const message = document.querySelector("#message");
-const speaker = document.querySelector("#speaker");
 const action = document.querySelector("#action");
 const targetContainer = document.querySelector("#targets");
 const saveNotice = document.querySelector("#save-notice");
@@ -75,7 +76,6 @@ function startGame() {
   const plotRings = plantingSpots.map(spot => makePlantingSpot(scene, spot));
   const lantern = makeGiftLantern(scene);
   const player = makePlayer(scene);
-  const wardrobe = makeWardrobe(player);
   const change = document.querySelector("#change");
   player.root.position.set(-0.95, 0, 2.85);
   const sparks = makeSparks(scene);
@@ -139,13 +139,14 @@ function startGame() {
     const list = document.querySelector("#neighbors");
     list.replaceChildren();
     document.querySelector("#friend-hint").textContent = inside ? "Go outside to visit your friends."
-      : picnic.mat ? "Show each friend an acorn, a crystal and a berry."
-      : quest.lantern ? "Set up Pip’s picnic to start earning hearts."
+      : picnic.mat ? "Show Moth and Pip an acorn, a crystal and a berry."
+      : quest.lantern ? "Set up Pip’s picnic to earn hearts with Pip and Moth."
       : "Help Moth light the garden to meet Pip.";
-    for (const id of ["moth", "pip"]) {
+    for (const id of ["moth", "pip", ...residents.map(n => n.id)]) {
+      const person = residents.find(n => n.id === id);
       const target = targets.find(item => item.kind === id);
-      const name = id === "moth" ? "Moth" : "Pip";
-      const canTalk = !inside && available(target);
+      const name = person?.name ?? (id === "moth" ? "Moth" : "Pip");
+      const canTalk = !inside && (person || available(target));
       const row = document.createElement(canTalk ? "button" : "div");
       const portrait = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       const face = document.createElementNS(portrait.namespaceURI, "use");
@@ -154,7 +155,7 @@ function startGame() {
       portrait.append(face);
       const hearts = document.createElement("span");
       hearts.className = "hearts";
-      hearts.textContent = friends.hearts(id);
+      hearts.textContent = person ? "♥".repeat(patch.hearts(id)) + "♡".repeat(3 - patch.hearts(id)) : friends.hearts(id);
       hearts.setAttribute("aria-hidden", "true");
       row.setAttribute("aria-description", hearts.textContent.split("♥").length - 1 + " of 3 hearts");
       row.append(portrait, name, hearts);
@@ -164,9 +165,40 @@ function startGame() {
         talk.textContent = "Talk";
         row.append(talk);
         row.setAttribute("aria-label", "Talk to " + name);
-        row.onclick = () => target.button.click();
+        row.onclick = person ? () => visitNeighbor(person) : () => target.button.click();
       }
       list.append(row);
+    }
+    const mail = document.querySelector("#letters");
+    mail.replaceChildren();
+    for (const person of residents) {
+      const hearts = patch.hearts(person.id);
+      if (hearts < 2) continue;
+      const button = document.createElement("button");
+      button.textContent = (hearts === 2 ? "✉ New letter from " : "✉ Letter from ") + person.name;
+      button.onclick = () => { menu.close(); visit(person, true); };
+      mail.append(button);
+    }
+  }
+
+  function showRequests() {
+    const requests = document.querySelector("#requests");
+    requests.replaceChildren();
+    for (const person of residents) {
+      const hearts = patch.hearts(person.id);
+      const row = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = person.title;
+      const note = document.createElement("span");
+      note.textContent = [
+        "Meet " + person.name + " in " + person.place + ".",
+        patch.harvest[person.crop] ? "Bring 1 " + person.crop + " to " + person.name + " in " + person.place + "." : "Grow a " + person.crop + " on Bloom Isle.",
+        "Open Friends to read your letter from " + person.name + ".",
+        "✓ " + person.gift.label + " unlocked in Wardrobe."
+      ][hearts];
+      if (hearts === 1) itemText(note, note.textContent, person.crop);
+      row.append(title, note);
+      requests.append(row);
     }
   }
 
@@ -175,7 +207,7 @@ function startGame() {
       menu.close();
       return;
     }
-    if (placing || dialogue || selected !== null || wateringSince !== null) return;
+    if (placing || visitDialog.open || selected !== null || wateringSince !== null) return;
     finishLesson();
     stopWalking();
     updateGuide();
@@ -189,6 +221,7 @@ function startGame() {
       document.querySelector("#pack-coins").textContent = patch.coins;
     }
     if (panel === "friends") showFriends();
+    if (panel === "quests") showRequests();
     if (panel === "map") drawMap(inside ? doorway : player.root.position, pip.visible, wardrobe.mapProfile());
     menu.showModal();
     menu.scrollTop = 0;
@@ -210,7 +243,6 @@ function startGame() {
   let viewportHeight = 0;
   let waypoints = [];
   let arrival = null;
-  let dialogue = null;
   let placing = false;
   let invalidSpot = false;
   let time = 0;
@@ -222,7 +254,33 @@ function startGame() {
     waterFlower();
   } });
 
-  const shop = makeMarket(scene, patch, play);
+  const wardrobe = makeWardrobe(player, patch.owns);
+  const conversation = makeConversation();
+  const visitDialog = conversation.dialog;
+  const { residents, visit } = makeNeighbors(scene, patch, play, wardrobe.open, conversation);
+  function visitNeighbor(person) {
+    menu.close();
+    stopWalking();
+    const open = () => {
+      face(person.root.position);
+      visit(person);
+    };
+    if (player.root.position.distanceTo(person.root.position) < 1.55) open();
+    else walkTo(new THREE.Vector3(person.x - 0.85, 0, person.z + 0.8), open);
+  }
+  const shop = makeMarket(scene, patch, play, wardrobe.open);
+  const stars = document.querySelector("#stars");
+  function refreshLights() {
+    stars.hidden = !inside || !patch.owns("stars");
+    room.lights.visible = patch.owns("stars") && room.state.lights !== false;
+    stars.textContent = room.lights.visible ? "Hide star lights" : "Show star lights";
+  }
+  stars.onclick = () => {
+    room.state.lights = !room.lights.visible;
+    refreshLights();
+    saveNotice.hidden = room.save();
+    menu.close();
+  };
   const counter = new THREE.Vector3(market.x - 0.3, 0, market.z + 1.06);
   function visitMarket() {
     stopWalking();
@@ -235,7 +293,9 @@ function startGame() {
   }
   window.addEventListener("keydown", event => {
     if (event.code !== "KeyE" || event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
-        document.querySelector("dialog[open]") || inside || placing || dialogue || wateringSince !== null) return;
+        document.querySelector("dialog[open]") || inside || placing || wateringSince !== null) return;
+    const person = residents.find(n => player.root.position.distanceTo(n.root.position) <= 2.25);
+    if (person) return visitNeighbor(person);
     if (player.root.position.distanceTo(counter) <= 2.65) visitMarket();
   });
 
@@ -280,13 +340,34 @@ function startGame() {
   }
 
   function talkToPip() {
-    if (picnic.step === "invite") {
-      dialogue = { text: "My picnic guests got lost! Can you find two little fireflies?", button: "Let’s look!" };
-      advance("hunt");
-    } else {
-      dialogue = { text: "Two flowers, two fireflies, and just enough berries for us! This picnic is yours.", button: "Set up the picnic" };
-      advance("decorate");
-    }
+    const invite = picnic.step === "invite";
+    conversation.show({
+      id: "pip", name: "Pip", hearts: friends.level("pip"),
+      text: invite ? "My picnic guests got lost! Can you find two little fireflies?" :
+        "Two flowers, two fireflies, and just enough berries for us! This picnic is yours.",
+      item: invite ? "fireflies" : null,
+      button: invite ? "Let’s look!" : "Set up the picnic",
+      accept() {
+        visitDialog.close();
+        advance(invite ? "hunt" : "decorate");
+        if (!invite) beginPlacement("mat");
+      },
+    });
+  }
+
+  function chat(id, turn = friends.talk(id)) {
+    const { name, text, button, item, next } = turn;
+    conversation.show({
+      id, name, text, item, hearts: friends.level(id),
+      button: next ? button : null,
+      dismiss: next ? "Maybe later" : button,
+      accept() {
+        const reply = next();
+        lastHint = null;
+        updateGuide();
+        chat(id, reply);
+      },
+    });
   }
 
   const targets = [
@@ -383,19 +464,19 @@ function startGame() {
   }
 
   function talkToMoth() {
-    if (quest.stage === "meet") {
-      dialogue = {
-        text: "I keep bumping into my own doorstep. Could you grow me a light?",
-        button: "I’ll find a seed",
-      };
-      updateQuest({ stage: "seed" });
-    } else if (quest.stage === "reward") {
-      dialogue = {
-        text: "I can see my doorstep! Take this lantern. Where should it glow?",
-        button: "Place my lantern",
-      };
-      updateQuest({ stage: "lantern" });
-    }
+    const meet = quest.stage === "meet";
+    conversation.show({
+      id: "moth", name: "Moth", hearts: friends.level("moth"),
+      text: meet ? "I keep bumping into my own doorstep. Could you find a seed and grow me a light?" :
+        "I can see my doorstep! Take this lantern. Where should it glow?",
+      item: meet ? "seed" : null,
+      button: meet ? "I’ll find a seed" : "Place my lantern",
+      accept() {
+        visitDialog.close();
+        updateQuest({ stage: meet ? "seed" : "lantern" });
+        if (!meet) beginPlacement("lantern");
+      },
+    });
   }
 
   function waterFlower() {
@@ -416,7 +497,6 @@ function startGame() {
 
   function roomHint(text) {
     clearTimeout(hintTimer);
-    speaker.hidden = true;
     hint.hidden = false;
     message.textContent = text;
     action.hidden = selected === null;
@@ -428,6 +508,7 @@ function startGame() {
     stopWalking();
     menu.close();
     inside = next;
+    refreshLights();
     play("wood");
     selected = null;
     canvas.parentElement.classList.toggle("inside", inside);
@@ -518,8 +599,8 @@ function startGame() {
       showPlace(region.name);
     }
     const exploring = region !== destinations[0] || traveling;
-    const busy = dialogue || placing || wateringSince !== null;
-    const state = [step, region.name, traveling?.name, dialogue?.text, placing, invalidSpot,
+    const busy = visitDialog.open || placing || wateringSince !== null;
+    const state = [step, region.name, traveling?.name, visitDialog.open, placing, invalidSpot,
       wateringSince, picnic.found.join(), Boolean(picnic.mat), pack.found.size].join("|");
     if (state === lastHint) return;
     lastHint = state;
@@ -572,9 +653,6 @@ function startGame() {
       if (!traveling && region === bloom) {
         text = patch.started() ? "Tap a bed to check your plants." : "Tap a bed to plant your first seed.";
       }
-    } else if (dialogue) {
-      text = dialogue.text;
-      buttonText = dialogue.button;
     } else if (placing) {
       text = placing === "mat" ? "Tap the grass for your picnic." : "Tap the grass to set down your lantern.";
       if (invalidSpot) text = "Pick an open spot on the grass.";
@@ -587,10 +665,8 @@ function startGame() {
       buttonText = "Place lantern";
     }
     clearTimeout(hintTimer);
-    hint.hidden = !lesson.hidden || Boolean(traveling);
+    hint.hidden = visitDialog.open || !lesson.hidden || Boolean(traveling);
     if (!buttonText && !busy) hintTimer = setTimeout(() => { hint.hidden = true; }, 3400);
-    if (dialogue) speaker.textContent = dialogue.speaker ?? (quest.lantern ? "Pip" : "Moth");
-    speaker.hidden = !dialogue;
     if (message.textContent !== text) message.textContent = text;
     if (action.textContent !== buttonText) action.textContent = buttonText;
     action.hidden = !buttonText;
@@ -630,7 +706,7 @@ function startGame() {
     const interact = () => {
       if (!available(target)) return;
       face(target.position);
-      if (friendly(target)) dialogue = friends.talk(target.kind);
+      if (friendly(target)) chat(target.kind);
       else target.interact?.();
     };
     if (target.interact && !friendly(target) && player.root.position.distanceToSquared(target.position) <= 1.1 ** 2) {
@@ -653,7 +729,7 @@ function startGame() {
 
   const readMovement = bindControls(canvas, {
     tap: handleTap,
-    blocked: () => Boolean(selected !== null || dialogue || placing || shop.dialog.open || patch.dialog.open || wardrobe.dialog.open || menu.open || wateringSince !== null),
+    blocked: () => Boolean(selected !== null || visitDialog.open || placing || shop.dialog.open || patch.dialog.open || wardrobe.dialog.open || menu.open || wateringSince !== null),
     interrupt() {
       finishLesson();
       stopWalking();
@@ -663,8 +739,9 @@ function startGame() {
 
   function approachBed(index) {
     const bed = beds[index];
-    const lane = bed.z < bloom.z ? bed.z + 1.2 : bed.z - 1.2;
-    walkTo(new THREE.Vector3(bed.x, 0, lane), () => {
+    const lane = bed.unlock ? bloom.z : bed.z < bloom.z ? bed.z + 1.2 : bed.z - 1.2;
+    const x = bed.unlock ? bed.x + Math.sign(bloom.x - bed.x) * 1.2 : bed.x;
+    walkTo(new THREE.Vector3(x, 0, lane), () => {
       face(new THREE.Vector3(bed.x, 0, bed.z));
       patch.open(index);
     });
@@ -694,7 +771,7 @@ function startGame() {
   }
 
   function handleTap(event) {
-    if (dialogue || wateringSince !== null || menu.open) return;
+    if (visitDialog.open || wateringSince !== null || menu.open) return;
     finishLesson();
     const rect = canvas.getBoundingClientRect();
     cursor.set((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2);
@@ -720,6 +797,9 @@ function startGame() {
       return;
     }
     if (!placing) {
+      for (const person of residents) {
+        if (raycaster.intersectObject(person.root, true).length || distanceToObject(person.root.position, 0.75) < 29) return visitNeighbor(person);
+      }
       if (raycaster.intersectObject(shop.root, true).length) return visitMarket();
       const index = patch.hit(raycaster);
       if (index >= 0) {
@@ -782,12 +862,7 @@ function startGame() {
 
   action.addEventListener("click", () => {
     if (inside) return selectFurniture(null);
-    if (dialogue) {
-      dialogue = dialogue.next?.() ?? null;
-      if (dialogue) return updateGuide();
-      if (currentStep() === "lantern") beginPlacement("lantern");
-      if (currentStep() === "decorate" && !picnic.mat) beginPlacement("mat");
-    } else if (placing) {
+    if (placing) {
       placing = false;
     } else if (currentStep() === "decorate") {
       beginPlacement("mat");
@@ -827,9 +902,10 @@ function startGame() {
         if (available(target)) add(target.position, target.kind === "flower" ? "Water flower" : target.name,
           () => approachTarget(target), 2.25);
       }
+      for (const n of residents) add(n, "Talk to " + n.name, () => visitNeighbor(n), 2.25);
       add(counter, "Visit Maple", visitMarket, 2.65);
       add(doorway, "Enter cottage", visitCottage, 2.4);
-      beds.forEach((bed, i) => add(bed, "Tend bed", () => approachBed(i), 2.1));
+      beds.forEach((bed, i) => add(bed, bed.unlock && !patch.owns(bed.unlock) ? "Inspect plot" : "Tend bed", () => approachBed(i), 2.1));
       if (picnic.mat) {
         flowers.forEach((plant, i) => add(plant.plant.position, "Change petals", () => changePetals(i)));
         add(picnic.mat, "Move picnic", () => beginPlacement("mat"));
@@ -846,10 +922,6 @@ function startGame() {
     if (command === "back") {
       stopWalking();
       if (selected !== null || placing) action.click();
-      else if (dialogue) {
-        dialogue = null;
-        updateGuide();
-      }
       return;
     }
     if (selected !== null) {
@@ -865,10 +937,6 @@ function startGame() {
     }
     if (placing) {
       if (aiming && command === "accept") placeAt(placementPoint);
-      return;
-    }
-    if (dialogue) {
-      if (command === "accept") action.click();
       return;
     }
     const choices = nearby();
@@ -888,15 +956,14 @@ function startGame() {
     padInput = null;
     cursorRing.visible = false;
     if (!placing || !controller.active) aiming = false;
-    if (!controller.active || menu.open || shop.dialog.open || patch.dialog.open || wardrobe.dialog.open || wateringSince !== null) {
+    if (!controller.active || menu.open || visitDialog.open || shop.dialog.open || patch.dialog.open || wardrobe.dialog.open || wateringSince !== null) {
       if (!padPrompt.hidden) padPrompt.hidden = true;
       return;
     }
     finishLesson();
     if (cursorRing.parent !== player.root.parent) player.root.parent.add(cursorRing);
     let label, point;
-    if (dialogue) label = action.textContent;
-    else if (placing) {
+    if (placing) {
       if (!aiming) {
         placementPoint.copy(player.root.position);
         placementPoint.z += 1.3;
@@ -989,7 +1056,7 @@ function startGame() {
       showPlace(discovery);
       play("pickup");
     }
-    if (!dialogue && !menu.open && !placing && wateringSince === null) {
+    if (!visitDialog.open && !menu.open && !placing && wateringSince === null) {
       for (const target of targets) {
         if ((target.kind === "seed" || target.kind === "bug") && available(target) &&
           player.root.position.distanceToSquared(target.position) < 0.85) {
@@ -1079,7 +1146,7 @@ function startGame() {
       ? targets.find(target => friendly(target) && target.position.distanceToSquared(player.root.position) < 6.25)
       : targets.find(target => available(target) && ["flower", "pip", "moth", "seed"].includes(target.kind));
     for (const [i, glint] of glints.entries()) {
-      glint.visible = Boolean(focus && !dialogue && wateringSince === null);
+      glint.visible = Boolean(focus && !visitDialog.open && wateringSince === null);
       if (!glint.visible) continue;
       const angle = t * 1.7 + i * 2.1;
       glint.position.copy(focus.position);
@@ -1130,6 +1197,7 @@ function startGame() {
         bug.position.z = home.z + Math.sin(angle) * 0.58;
       }
     }
+    for (const n of residents) n.animate(ambientTime, player.root.position, patch.hearts(n.id));
     pip.rotation.z = Math.sin(ambientTime * 1.6) * 0.045;
     moth.position.y = 0.81 + Math.sin(ambientTime * 2.4) * 0.075;
     moth.rotation.z = Math.sin(ambientTime * 1.8) * 0.04;

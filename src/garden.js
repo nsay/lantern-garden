@@ -488,7 +488,7 @@ function makeBloomIsle(world, scenery) {
     oval(scenery, i % 2 ? 0xc69c73 : 0xe0ba8c, doorway.x + (bridge.x - doorway.x) * t,
       y + 0.02, 1.65 + t * (bridge.start - 1.9), 0.43, 0.052, 0.32);
   }
-  // A low flowering border leaves the view of all four beds clear.
+  // A low flowering border leaves the view of the beds clear.
   for (let i = 0; i < 32; i++) {
     const a = i * Math.PI / 16;
     const px = Math.cos(a) * (rx - 0.26), pz = Math.sin(a) * (rz - 0.26);

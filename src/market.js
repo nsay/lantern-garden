@@ -1,3 +1,4 @@
+import { stock } from "./catalog.js";
 import * as THREE from "three";
 import { group, mesh, oval, box, shadow } from "./garden.js";
 import { market } from "./island.js";
@@ -70,7 +71,7 @@ function buildStall(scene) {
   return { root, animate };
 }
 
-export function makeMarket(scene, patch, play) {
+export function makeMarket(scene, patch, play, tryOn) {
   const stall = buildStall(scene);
   const dialog = document.querySelector("#market");
   const coins = dialog.querySelector(".balance");
@@ -78,12 +79,79 @@ export function makeMarket(scene, patch, play) {
   const offers = dialog.querySelector(".offers");
   const close = dialog.querySelector(".market-close");
 
-  function list(note) {
+  const tabs = dialog.querySelector(".trade-tabs");
+  const [sellTab, buyTab, gardenTab] = tabs.children;
+  sellTab.onclick = () => list();
+  buyTab.onclick = () => shop();
+
+  gardenTab.onclick = () => shop(true);
+
+  function startList(selected) {
     coins.textContent = patch.coins;
+    tabs.hidden = false;
+    for (const tab of tabs.children) tab.setAttribute("aria-pressed", tab === selected);
+    offers.replaceChildren();
+    close.textContent = "Leave market";
+    close.onclick = () => dialog.close();
+  }
+
+  function shop(garden = false, note) {
+    const tab = garden ? gardenTab : buyTab;
+    startList(tab);
+    message.textContent = note || (garden ? "Buy once, plant forever!" : "Pick something to see the details.");
+    for (const item of stock) {
+      if (Boolean(item.garden) !== garden) continue;
+      const row = document.createElement("button");
+      row.innerHTML = '<svg aria-hidden="true"><use href="#shop-' + item.id + '"/></svg><span>' +
+        item.name + '</span><strong>' + (patch.owns(item.id) ? "Owned" : item.price + " coins") + '</strong>';
+      row.onclick = () => details(item);
+      offers.append(row);
+    }
+    tab.focus();
+  }
+
+  function details(item, purchased = false) {
+    tabs.hidden = true;
+    coins.textContent = patch.coins;
+    const owned = patch.owns(item.id);
+    const short = item.price - patch.coins;
+    const info = item.info ?? (item.field
+      ? (owned ? "Find it in your wardrobe." : "Adds it to your wardrobe.")
+      : (owned ? "Toggle the lights in Settings inside your cottage." : "Lights up your cottage."));
+    message.textContent = item.name + " · " + (owned ? (purchased ? "It’s yours! " : "Owned. ") :
+      short > 0 ? "You need " + short + " more " + (short === 1 ? "coin. " : "coins. ") :
+      "You’ll have " + (patch.coins - item.price) + (patch.coins - item.price === 1 ? " coin left. " : " coins left. ")) + info;
+    offers.innerHTML = '<svg class="product" aria-hidden="true"><use href="#shop-' + item.id + '"/></svg>';
+    const button = document.createElement("button");
+    if (owned && item.field) {
+      button.textContent = "Try on";
+      button.onclick = () => {
+        dialog.close();
+        tryOn(item);
+      };
+      offers.append(button);
+    } else if (!owned && short <= 0) {
+      button.textContent = "Buy for " + item.price + " Glow Coins";
+      button.onclick = () => {
+        if (!patch.buy(item.id)) {
+          shop(item.garden, "I couldn’t save your purchase. You kept your coins.");
+          return;
+        }
+        play("pickup");
+        details(item, true);
+      };
+      offers.append(button);
+    }
+    close.textContent = owned || short > 0 ? "Back to shop" : "Cancel";
+    close.onclick = () => shop(item.garden);
+    (offers.querySelector("button") ?? close).focus();
+  }
+
+  function list(note) {
+    startList(sellTab);
     message.textContent = note || (crops.some(c => patch.harvest[c.id])
       ? "Fresh from Bloom Isle? What would you like to sell?"
       : "Bring me a harvest from Bloom Isle! I’ll pay you in Glow Coins.");
-    offers.replaceChildren();
     for (const crop of crops) {
       const count = patch.harvest[crop.id];
       const row = document.createElement("button");
@@ -94,12 +162,11 @@ export function makeMarket(scene, patch, play) {
       row.onclick = () => confirmSale(crop, count);
       offers.append(row);
     }
-    close.textContent = "Leave market";
-    close.onclick = () => dialog.close();
     if (dialog.open) (offers.querySelector("button:enabled") ?? close).focus();
   }
 
   function confirmSale(crop, count) {
+    tabs.hidden = true;
     message.textContent = "How many would you like to sell? You have " + count + ".";
     offers.replaceChildren();
     for (const quantity of count === 1 ? [1] : [1, count]) {
