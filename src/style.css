@@ -218,15 +218,28 @@ button:focus-visible {
 }
 #neighbors { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #menu #neighbors > * {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 10px 4px;
-  border-radius: 16px;
-  background: #345350;
+  border: 1px solid #6a9587;
+  border-radius: 14px;
+  background: #28504a;
   color: inherit;
   font-size: 16px;
   font-weight: 750;
+}
+#neighbors .friend-quest-badge {
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline-end: 7px;
+  width: 23px;
+  line-height: 23px;
+  border-radius: 50%;
+  background: #ffce8c;
+  color: #332522;
+  font-weight: 800;
 }
 #neighbors .hearts { color: #ffabb3; }
 #neighbors .talk {
@@ -684,7 +697,10 @@ button:focus-visible {
 #visit .portrait { width: 76px; height: 76px; background: #fff0cb; border-radius: 50%; }
 #visit p { white-space: pre-line; line-height: 1.45; margin: 12px 0; }
 #visit button, #letters button { width: 100%; margin-top: 7px; }
-#visit button:not(.farewell), #menu #letters button { background: #ffcf87; }
+#visit button:not(.farewell), #menu #letters button { background: #ffce8c; }
+#visit:not(.letter) { background: #28504a; border-color: #6a9587; }
+#visit:not(.letter) .farewell { background: #203637; color: #fff2d4; }
+#visit:not(.letter) button[hidden] + .farewell { background: #ffce8c; color: #332522; }
 #visit.letter { background: #fff1d5; color: #553529; border: 6px double #c4885e; }
 #visit.letter p { text-align: left; }
 #visit.letter .farewell { background: #315850; color: #fff1d5; }
@@ -709,7 +725,7 @@ button:focus-visible {
   #visit button:not([hidden]) + .farewell { width: 38%; }
 }
 /* Keep the friends list on its own layer above the animated garden. */
-#menu:has(#friends:not([hidden])) { transform: translateZ(0); background: #203637; }
+#menu:has(#friends:not([hidden])) { transform: translateZ(0); }
 
 #visit-name { margin-bottom: 0; }
 .friend-level {

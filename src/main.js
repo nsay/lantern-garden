@@ -15,7 +15,7 @@ import { makeWardrobe } from "./wardrobe.js";
 import { makePlayer } from "./gardener.js";
 import { drawMap } from "./map.js";
 import { makeAudio } from "./audio.js";
-import { makeNeighbors } from "./neighbors.js";
+import { larkQuestOffer, makeNeighbors } from "./neighbors.js";
 import { makeFriends } from "./friends.js";
 import { makeBackpack } from "./backpack.js";
 import { bindControls, slide } from "./controls.js";
@@ -154,6 +154,7 @@ function startGame() {
   function showFriends() {
     const list = document.querySelector("#neighbors");
     list.replaceChildren();
+    const step = currentStep();
     for (const id of ["moth", "pip", ...residents.map(n => n.id)]) {
       const person = residents.find(n => n.id === id);
       const target = targets.find(item => item.kind === id);
@@ -169,8 +170,19 @@ function startGame() {
       hearts.className = "hearts";
       hearts.textContent = person ? "♥".repeat(patch.hearts(id)) + "♡".repeat(3 - patch.hearts(id)) : friends.hearts(id);
       hearts.setAttribute("aria-hidden", "true");
-      row.setAttribute("aria-description", hearts.textContent.split("♥").length - 1 + " of 3 hearts");
+      const questAvailable = person
+        ? patch.hearts(id) === 0 || (id === "lark" && larkQuestOffer(patch) !== null)
+        : step === (id === "moth" ? "meet" : "invite");
+      const heartCount = hearts.textContent.split("♥").length - 1;
+      row.setAttribute("aria-description", (questAvailable ? "New quest available. " : "") + heartCount + " of 3 hearts");
       row.append(portrait, name, hearts);
+      if (questAvailable) {
+        const badge = document.createElement("span");
+        badge.className = "friend-quest-badge";
+        badge.textContent = "!";
+        badge.setAttribute("aria-hidden", "true");
+        row.append(badge);
+      }
       if (canTalk) {
         const talk = document.createElement("span");
         talk.className = "talk";

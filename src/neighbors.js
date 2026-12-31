@@ -1,6 +1,12 @@
 import { group, oval, shadow } from "./garden.js";
 import { neighbors } from "./visits.js";
 
+export function larkQuestOffer(patch) {
+  if (patch.trail === "waiting") return "trail";
+  if (patch.trail === "found" && patch.hollow.stage === "waiting") return "hollow";
+  return null;
+}
+
 function makeNeighbor(scene, person) {
   const rabbit = person.id === "fern";
   const fur = rabbit ? 0xffdda6 : 0x529fe1;
@@ -67,6 +73,7 @@ export function makeNeighbors(scene, patch, play, tryOn, conversation) {
       return true;
     }
     const hearts = patch.hearts(id);
+    const questOffer = offerTrail && id === "lark" ? larkQuestOffer(patch) : null;
     if (letter) {
       if (hearts === 3 || (hearts === 2 && advance("read"))) {
         show(person.letter, {
@@ -74,7 +81,7 @@ export function makeNeighbors(scene, patch, play, tryOn, conversation) {
           accept() { conversation.dialog.close(); tryOn(gift); },
         });
       }
-    } else if (offerTrail && id === "lark" && patch.trail === "waiting") {
+    } else if (questOffer === "trail") {
       show("I used to sing with the waterfall. Now the trail lantern is out and the mist is too thick! Will you make a wick at the Bloom Isle workbench?", {
         button: "I’ll light the trail", dismiss: "Just chat",
         onDismiss: () => visit(person, false, false),
@@ -86,7 +93,7 @@ export function makeNeighbors(scene, patch, play, tryOn, conversation) {
           });
         },
       });
-    } else if (offerTrail && id === "lark" && patch.trail === "found" && patch.hollow.stage === "waiting") {
+    } else if (questOffer === "hollow") {
       show("You found the Mistdrop! Across the bridge, there’s another lantern tangled in vines. Plant this moonflower beside it. I think the bloom can wake the lantern.", {
         button: "Take moonflower seed", dismiss: "Just chat",
         onDismiss: () => visit(person, false, false),
