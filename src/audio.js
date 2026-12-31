@@ -103,9 +103,10 @@ export function makeAudio(saveNotice) {
 
   for (const button of controls.querySelectorAll("button")) {
     const id = button.id;
-    const label = button.textContent;
+    const label = button.querySelector("span");
+    const name = label.textContent;
     function refresh() {
-      button.textContent = label + (enabled[id] ? " on" : " off");
+      label.textContent = name + (enabled[id] ? " on" : " off");
       button.setAttribute("aria-pressed", String(enabled[id]));
     }
     refresh();

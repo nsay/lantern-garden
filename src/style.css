@@ -169,6 +169,14 @@ button:focus-visible {
 }
 
 #menu #audio button, #menu #open-controls { background: #40605a; color: inherit; }
+#menu #audio button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-inline: 6px;
+}
+#audio svg { width: 23px; height: 23px; flex: none; }
 #menu #audio button[aria-pressed="false"] { background: #162e30; }
 
 #shortcuts {

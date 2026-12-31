@@ -274,8 +274,23 @@
               <button aria-description="Toggle the controller button layout"></button>
             </div>
             <div id="audio" role="group" aria-label="Sound">
-              <button id="music">Music</button>
-              <button id="effects">Effects</button>
+              <button id="music">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 17V5l11-2v12M9 9l11-2" fill="none" stroke="#fff2d4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <g fill="#bcb9ed" stroke="#4e4783" stroke-width="1.5">
+                    <ellipse cx="6" cy="17.5" rx="3" ry="2.5"/>
+                    <ellipse cx="17" cy="15.5" rx="3" ry="2.5"/>
+                  </g>
+                </svg>
+                <span>Music</span>
+              </button>
+              <button id="effects">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 9h4l5-4v14l-5-4H4Z" fill="#ffce8c" stroke="#92511e" stroke-width="1.5" stroke-linejoin="round"/>
+                  <path d="M16 9a4.5 4.5 0 0 1 0 6m2.5-8.5a8 8 0 0 1 0 11" fill="none" stroke="#fff2d4" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <span>Effects</span>
+              </button>
             </div>
             <button id="open-controls" aria-controls="controls-guide">Controls</button>
             <button id="open-reset" type="button" aria-haspopup="dialog">Reset character…</button>
