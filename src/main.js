@@ -118,6 +118,8 @@ function startGame() {
   const menu = document.querySelector("#menu");
   const lesson = document.querySelector("#lesson");
   const hint = document.querySelector("#hint");
+  const wateringIcon = hint.querySelector("#watering-icon");
+  const bedHint = hint.querySelector("#bed-hint");
   const questLog = makeQuestLog(targetContainer);
   const placeName = document.querySelector("#place");
   let placeTimer;
@@ -789,11 +791,12 @@ function startGame() {
     }
     const exploring = region !== destinations[0] || traveling;
     const busy = visitDialog.open || placing || wateringSince !== null;
+    const showBedHint = region === bloom && !traveling && !busy && !patch.owns("beds");
     const butterflyNearby = region === grove && nearButterfly();
     const canCatch = butterflyNearby && butterfly.resting;
     const lanternNearby = region === grove && player.root.position.distanceTo(hollow.entrance.position) < 2.4;
     const state = [step, butterflyNearby, canCatch, lanternNearby, patch.caughtButterfly, patch.trail, patch.hollow.stage, region.name, traveling?.name, visitDialog.open, placing, invalidSpot,
-      wateringSince, picnic.found.join(), Boolean(picnic.mat), pack.found.size].join("|");
+      wateringSince, showBedHint, picnic.found.join(), Boolean(picnic.mat), pack.found.size].join("|");
     if (state === lastHint) return;
     lastHint = state;
     shortcuts.hidden = Boolean(busy);
@@ -865,6 +868,8 @@ function startGame() {
       buttonText = "Place lantern";
     }
     clearTimeout(hintTimer);
+    wateringIcon.toggleAttribute("hidden", wateringSince === null);
+    bedHint.hidden = !showBedHint;
     hint.hidden = visitDialog.open || !lesson.hidden || Boolean(traveling);
     if (!buttonText && !busy) hintTimer = setTimeout(() => { hint.hidden = true; }, 3400);
     if (message.textContent !== text) message.textContent = text;
@@ -1124,7 +1129,7 @@ function startGame() {
       add(counter, "Visit Maple", visitMarket, 2.65);
       add(benchPosition, "Use workbench", useWorkbench, 2.2);
       add(doorway, "Enter cottage", visitCottage, 2.4);
-      beds.forEach((bed, i) => add(bed, bed.unlock && !patch.owns(bed.unlock) ? "Inspect plot" : "Tend bed", () => approachBed(i), 2.1));
+      beds.forEach((bed, i) => add(bed, bed.unlock && !patch.owns(bed.unlock) ? "Inspect locked bed" : "Tend bed", () => approachBed(i), 2.1));
       if (picnic.mat) {
         flowers.forEach((plant, i) => add(plant.plant.position, "Change petals", () => changePetals(i)));
         add(picnic.mat, "Move picnic", () => beginPlacement("mat"));
