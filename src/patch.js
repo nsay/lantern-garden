@@ -1,7 +1,7 @@
 import { advanceTrail, wick } from "./trail.js";
 import { hollowAction, hollowObjective, moonflower, moonflowerBed, moonflowerGrowMs } from "./hollow.js";
 import { neighbors, advanceVisit } from "./visits.js";
-import { buyItem } from "./catalog.js";
+import { buyItem, stock } from "./catalog.js";
 import * as THREE from "three";
 import { beds, elevation } from "./island.js";
 import { group, mesh, oval, box, stem, shadow } from "./garden.js";
@@ -10,6 +10,8 @@ import { waterDryBeds, bloomCrops, growth, loadGarden, sellHarvest, craftRecipe 
 const key = "lantern-garden:patch-v1";
 const sparkle = new THREE.OctahedronGeometry(1);
 const light = new THREE.MeshBasicMaterial({ color: 0xffed91 });
+const lockShackle = new THREE.TorusGeometry(0.12, 0.038, 8, 16, Math.PI);
+const bedUpgrade = stock.find(item => item.id === "beds");
 
 function makeBed(scene, { x, z }) {
   const root = group(scene, x, elevation(x), z);
@@ -30,9 +32,13 @@ function makeBed(scene, { x, z }) {
       if (previous === "locked") return;
       previous = "locked";
       for (const dx of [-0.4, 0, 0.4]) oval(contents, 0x88b967, dx, 0, 0, 0.3, 0.12, 0.54);
-      mesh(contents, box, 0x915632, 0, 0.32, 0, 0.1, 0.6, 0.1);
-      mesh(contents, box, 0xffe2a1, 0, 0.62, 0, 0.68, 0.52, 0.1);
-      for (const angle of [0, Math.PI/2]) mesh(contents, box, 0x357c65, 0, 0.62, 0.06, 0.34, 0.1, 0.04).rotation.z = angle;
+      const sign = group(contents, 0, 0.82, 0.34);
+      mesh(sign, box, 0x915632, 0, -0.43, 0, 0.1, 0.8, 0.1);
+      mesh(sign, box, 0x915632, 0, 0, 0, 0.8, 0.66, 0.12);
+      mesh(sign, box, 0xffe2a1, 0, 0, 0.062, 0.7, 0.56, 0.04);
+      mesh(sign, lockShackle, 0x633a32, 0, 0.035, 0.1, 1, 1, 1);
+      mesh(sign, box, 0x633a32, 0, -0.07, 0.105, 0.38, 0.22, 0.05);
+      oval(sign, 0xffe2a1, 0, -0.07, 0.133, 0.068, 0.082, 0.018);
       return;
     }
     const { crop, stage } = growth(plot, now);
@@ -142,12 +148,12 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
     return hit ? models.findIndex(model => model.root.getObjectById(hit.object.id)) : -1;
   }
 
-  function choice(text, act, crop) {
+  function choice(text, act, iconId) {
     const button = document.createElement("button");
-    if (crop) {
+    if (iconId) {
       const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       const use = document.createElementNS(icon.namespaceURI, "use");
-      use.setAttribute("href", "#" + crop.id);
+      use.setAttribute("href", "#" + iconId);
       icon.setAttribute("aria-hidden", "true");
       icon.append(use);
       button.append(icon);
@@ -182,20 +188,20 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
         if (!tendMoonflower("plant")) return;
         play("wood");
         showMoonflowers();
-      }, moonflower);
+      }, moonflower.id);
     } else if (status.stage === "dry") {
       choice("Water", () => {
         if (!tendMoonflower("water")) return;
         dialog.close();
         water(new THREE.Vector3(moonflowerBed.x, 0, moonflowerBed.z));
-      }, moonflower);
+      }, "water-drop");
     } else if (status.stage === "pick") {
       choice("Pick moonflower", () => {
         if (!tendMoonflower("harvest")) return;
         play("pickup");
         dialog.close();
         showPlace("Moonflower +1");
-      }, moonflower);
+      }, moonflower.id);
     }
   }
 
@@ -222,7 +228,8 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
     title.textContent = crop?.name ?? "Bloom Isle";
     if (!crop) {
       if (locked(active)) {
-        prompt.textContent = "Visit Maple’s Market and choose Garden to unlock both extra beds.";
+        title.textContent = "Locked garden bed";
+        prompt.textContent = "At Maple’s Market, open Garden and buy Two extra beds for " + bedUpgrade.price + " Glow Coins to unlock both side beds.";
         return;
       }
       const available = bloomCrops.filter(seed => !seed.seedCost || owns(seed.id));
@@ -233,7 +240,7 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
           save();
           play("wood");
           show();
-        }, seed);
+        }, seed.id);
       }
       return;
     }
@@ -244,7 +251,7 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
         save();
         dialog.close();
         water(models[active].root.position);
-      }, crop);
+      }, "water-drop");
     } else if (stage === "ready") {
       prompt.textContent = "Ready to pick!";
       choice("Harvest", () => {
@@ -256,7 +263,7 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
         play("pickup");
         dialog.close();
         showPlace(learned ? "Daisy +1 · New recipe at the workbench!" : crop.name + " +1");
-      }, crop);
+      }, crop.id);
     } else {
       prompt.textContent = "Growing · " + seconds + "s to go";
     }

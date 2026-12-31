@@ -62,6 +62,9 @@ body {
   box-shadow: 0 5px 16px #142a3138;
 }
 
+#watering-icon { width: 24px; height: 24px; vertical-align: middle; margin-inline-end: 4px; }
+#bed-hint { display: block; margin-top: 3px; color: #ffdda4; font-size: 14px; }
+
 #save-notice {
   margin: 0;
   color: #fff2d4;
@@ -169,6 +172,14 @@ button:focus-visible {
 }
 
 #menu #audio button, #menu #open-controls { background: #40605a; color: inherit; }
+#menu #audio button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-inline: 6px;
+}
+#audio svg { width: 23px; height: 23px; flex: none; }
 #menu #audio button[aria-pressed="false"] { background: #162e30; }
 
 #shortcuts {
