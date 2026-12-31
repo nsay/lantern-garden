@@ -12,8 +12,6 @@ Before editing, read the sections relevant to the task and check the current imp
 
 ## LanternGarden — Feature Development
 
-Model: Astra 6.3, medium reasoning.
-
 > Use the LanternGarden Feature Development role in the repository AGENTS.md for this chat. Focus on feature development.
 
 - Own new features and changes to gameplay or application behavior, including controls, interactions, quests, progression, inventory, and save data.
@@ -21,8 +19,6 @@ Model: Astra 6.3, medium reasoning.
 - Verify the feature through its normal entry point and check any existing behavior it touches.
 
 ## LanternGarden — UI & Styling
-
-Model: Sol 6.2, medium reasoning.
 
 > Use the LanternGarden UI & Styling role in the repository AGENTS.md for this chat. Focus on UI fixes, styling, and small presentation bugs. Preserve existing functionality.
 
