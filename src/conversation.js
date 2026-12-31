@@ -57,17 +57,21 @@ export function makeConversation() {
   const dialog = document.querySelector("#visit");
   const title = dialog.querySelector("h2");
   const message = dialog.querySelector("#story");
+  const quest = dialog.querySelector(".quest-offer");
+  const questName = dialog.querySelector("#visit-quest-title");
   const level = dialog.querySelector(".friend-level");
   const action = dialog.querySelector("button");
   const close = dialog.querySelector(".farewell");
   const dismissDialog = () => dialog.close();
 
-  function show({ id, name, hearts, text, button, accept, letter = false, dismiss = "Close", onDismiss = dismissDialog }) {
+  function show({ id, name, hearts, text, questTitle, button, accept, letter = false, dismiss = "Close", onDismiss = dismissDialog }) {
     title.textContent = letter ? "From " + name : name;
     dialog.classList.toggle("letter", letter);
     dialog.querySelector(".portrait use").setAttribute("href", "#" + id + "-face");
     level.setAttribute("aria-label", hearts + " of 3 friendship hearts");
     level.textContent = "♥".repeat(hearts) + "♡".repeat(3 - hearts);
+    quest.hidden = !questTitle;
+    questName.textContent = questTitle ?? "";
     referenceText(message, text);
     action.hidden = !button;
     action.onclick = accept ?? null;

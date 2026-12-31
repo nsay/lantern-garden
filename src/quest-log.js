@@ -1,10 +1,10 @@
+import { questTitles } from "./quest.js";
 import { trailObjective } from "./trail.js";
 import { hollowObjective } from "./hollow.js";
 import { referenceText } from "./conversation.js";
 import { neighbors } from "./visits.js";
 
 const lanternObjectives = {
-  meet: "Talk to Moth by the pond in Lantern Meadow.",
   seed: "Find the seed by the pond.",
   plant: "Choose where to plant your seed.",
   water: "Water the glowflower.",
@@ -13,16 +13,15 @@ const lanternObjectives = {
 };
 
 export function questEntries(quest, patch, collections) {
-  const entries = [{
-    title: "Moth’s lantern",
+  const entries = [];
+  if (quest.stage !== "meet") entries.push({
+    title: questTitles.moth,
     complete: Boolean(quest.lantern),
     objective: quest.lantern ? "Placed the lantern in Lantern Meadow." : lanternObjectives[quest.stage],
-    story: true,
-  }];
-  if (quest.lantern) {
+  });
+  if (quest.lantern && quest.picnic.step !== "invite") {
     const { step, found, mat } = quest.picnic;
     const objectives = {
-      invite: "Talk to Pip in Lantern Meadow.",
       hunt: found.some(Boolean) ? "Find the last firefly in Lantern Meadow." : "Find two fireflies in Lantern Meadow.",
       sow: "Plant the star seed the fireflies brought.",
       drink: "Water the starflower.",
@@ -30,15 +29,17 @@ export function questEntries(quest, patch, collections) {
       decorate: "Choose a spot for the picnic.",
     };
     entries.push({
-      title: "Pip’s picnic", complete: Boolean(mat), story: true,
+      title: questTitles.pip, complete: Boolean(mat),
       objective: mat ? "Found Pip’s fireflies and set up the picnic." : objectives[step],
     });
   }
 
-  entries.push({ title: "A Light in the Mist", complete: patch.trail === "found", objective: trailObjective(patch.trail) });
-  if (patch.trail === "found") {
+  if (patch.trail !== "waiting") {
+    entries.push({ title: questTitles.trail, complete: patch.trail === "found", objective: trailObjective(patch.trail) });
+  }
+  if (patch.trail === "found" && patch.hollow.stage !== "waiting") {
     entries.push({
-      title: "Moonflower Hollow",
+      title: questTitles.hollow,
       complete: patch.hollow.stage === "open",
       objective: hollowObjective(patch.hollow.stage),
     });
@@ -46,21 +47,22 @@ export function questEntries(quest, patch, collections) {
 
   for (const person of neighbors) {
     const hearts = patch.hearts(person.id);
+    if (hearts === 0) continue;
     entries.push({
       title: person.title,
       complete: hearts === 3,
       objective: [
-        "Meet " + person.name + " in " + person.place + ".",
         patch.harvest[person.crop]
           ? "Bring a " + person.crop + " to " + person.name + " by " + person.place + "."
           : "Grow a " + person.crop + " on Bloom Isle for " + person.name + ".",
         "Open Friends to read your letter from " + person.name + ".",
         "Gave " + person.name + " a " + person.crop + " and read the thank-you letter.",
-      ][hearts],
+      ][hearts - 1],
     });
   }
 
   for (const { name, place, prize, found, total } of collections) {
+    if (found === 0) continue;
     const complete = found === total;
     entries.push({
       title: name + " collection",
@@ -73,7 +75,7 @@ export function questEntries(quest, patch, collections) {
   return entries;
 }
 
-export function makeQuestLog(actions) {
+export function makeQuestLog() {
   const active = document.querySelector("#quests-active");
   const completed = document.querySelector("#quests-completed");
   const [activeTab, completedTab] = document.querySelectorAll("#quests .menu-tabs button");
@@ -101,15 +103,20 @@ export function makeQuestLog(actions) {
       const objective = document.createElement("p");
       referenceText(objective, entry.objective);
       card.append(title, objective);
-      if (entry.story && !entry.complete) card.append(actions);
       if (entry.complete) completedCount++;
       (entry.complete ? completed : active).append(card);
     }
-    if (!completedCount || completedCount === entries.length) {
+    if (completedCount === entries.length) {
       const empty = document.createElement("p");
       empty.className = "quest-empty";
-      empty.textContent = completedCount ? "You’ve finished every available quest." : "Finished quests will appear here.";
-      (completedCount ? active : completed).append(empty);
+      empty.textContent = "No quests in progress. Look for a gold ! above a friend with a new quest.";
+      active.append(empty);
+    }
+    if (!completedCount) {
+      const empty = document.createElement("p");
+      empty.className = "quest-empty";
+      empty.textContent = "Finished quests will appear here.";
+      completed.append(empty);
     }
     completedTab.textContent = "Completed (" + completedCount + ")";
     selectCompleted(false);

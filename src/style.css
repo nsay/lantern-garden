@@ -121,9 +121,9 @@ button:focus-visible {
   padding: 7px;
   background: #fff1d7;
 }
-#targets, #audio:not([hidden]) { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+#audio:not([hidden]) { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
 #audio { margin-top: 10px; }
-#targets button:not([hidden]):only-child, #close { grid-column: 1 / -1; }
+#close { grid-column: 1 / -1; }
 #menu #close { width:100%; margin-top: 14px; background: #ffce8c; }
 #lesson, #place {
   position: absolute;
@@ -141,15 +141,13 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) { #lesson span { animation: none; } }
 @media (max-height: 460px) { .guide { bottom: max(8px,env(safe-area-inset-bottom)); } }
 
-#targets:has(button:not([hidden])):not(:has(button:not([hidden]) ~ button:not([hidden]))) { grid-template-columns: 1fr; }
-#targets span { margin-right: 5px; }
 @media (orientation: landscape) and (max-height: 500px) {
   #menu { width: min(590px, 88vw); padding: 12px; }
 }
 
 #home-options { display: flex; gap: 6px; }
 #home-options button { flex: 1; margin-top: 10px; background: #ffce8c; }
-#menu.inside #targets, #menu.inside #weather { display: none; }
+#menu.inside #weather { display: none; }
 .game.inside { background: radial-gradient(ellipse at center, #78565e, #302837 80%); }
 
 @media (orientation: landscape) {
@@ -230,10 +228,13 @@ button:focus-visible {
   font-size: 16px;
   font-weight: 750;
 }
+#neighbors .friend-not-arrived { opacity: 0.55; }
 #neighbors .friend-quest-badge {
   position: absolute;
   inset-block-start: 7px;
   inset-inline-end: 7px;
+}
+#neighbors .friend-quest-badge, #visit .quest-offer-badge {
   width: 23px;
   line-height: 23px;
   border-radius: 50%;
@@ -445,8 +446,6 @@ button:focus-visible {
   color: #a8e5bf;
 }
 .quest-empty { padding: 14px 12px; text-align: center; }
-#quests #targets:has(button:not([hidden])) { margin-top: 8px; }
-#quests #targets button { font-size: 13px; min-height: 38px; }
 
 /* Size both tabs from the taller grid so switching tabs never moves the dialog. */
 .pack-items {
@@ -695,6 +694,16 @@ button:focus-visible {
 #map .fern { --rim: #99523d; }
 #map .lark { --rim: #285590; }
 #visit .portrait { width: 76px; height: 76px; background: #fff0cb; border-radius: 50%; }
+#visit .quest-offer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 10px 0 6px;
+  color: #ffce8c;
+  line-height: 1.25;
+}
+#visit .quest-offer-badge { flex: none; }
 #visit p { white-space: pre-line; line-height: 1.45; margin: 12px 0; }
 #visit button, #letters button { width: 100%; margin-top: 7px; }
 #visit button:not(.farewell), #menu #letters button { background: #ffce8c; }

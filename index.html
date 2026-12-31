@@ -264,7 +264,6 @@
           <div class="quest-pages">
             <div id="quests-active" class="quest-page" data-dialog-scroll tabindex="0" role="region" aria-label="In Progress">
               <p id="outside-tip">Go outside to continue.</p>
-              <div id="targets"></div>
             </div>
             <div id="quests-completed" class="quest-page" data-dialog-scroll tabindex="0" role="region" aria-label="Completed" inert></div>
           </div>
@@ -364,10 +363,11 @@
           <button id="confirm-reset" type="button">Erase progress</button>
         </div>
       </dialog>
-      <dialog id="visit" aria-labelledby="visit-name" aria-describedby="story">
+      <dialog id="visit" aria-labelledby="visit-name" aria-describedby="visit-quest-title story">
         <svg class="portrait" aria-hidden="true"><use/></svg>
         <h2 id="visit-name"></h2>
         <span class="friend-level" role="img"></span>
+        <p class="quest-offer" hidden><span class="quest-offer-badge" aria-hidden="true">!</span><strong id="visit-quest-title"></strong></p>
         <p id="story"></p>
         <button hidden></button>
         <button class="farewell">Close</button>

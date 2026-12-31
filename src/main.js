@@ -26,13 +26,12 @@ import "./style.css";
 import { makeCottage, makeRoom, roomWalkable } from "./cottage.js";
 import { beds, bloom, market, doorway, areaAt, destinations, elevation } from "./island.js";
 import { pond, makeIsland, makeFirefly, makePip, makePicnic, makeFlower, makeGarden, makeGiftLantern, makeMoth, makePlantingSpot, makeSeed, makeSparks } from "./garden.js";
-import { readPicnic, pipSpot, fireflySpots, petalColors, loadQuest, mothSpot, plantingSpots, saveQuest, seedSpot } from "./quest.js";
+import { questTitles, readPicnic, pipSpot, fireflySpots, petalColors, loadQuest, mothSpot, plantingSpots, saveQuest, seedSpot } from "./quest.js";
 import { canWalk, findRoute, setHollowOpen, setTrailOpen } from "./walking.js";
 
 const canvas = document.querySelector("#garden");
 const message = document.querySelector("#message");
 const action = document.querySelector("#action");
-const targetContainer = document.querySelector("#targets");
 const saveNotice = document.querySelector("#save-notice");
 
 function startGame() {
@@ -120,7 +119,7 @@ function startGame() {
   const hint = document.querySelector("#hint");
   const wateringIcon = hint.querySelector("#watering-icon");
   const bedHint = hint.querySelector("#bed-hint");
-  const questLog = makeQuestLog(targetContainer);
+  const questLog = makeQuestLog();
   const placeName = document.querySelector("#place");
   let placeTimer;
   let hintTimer;
@@ -154,13 +153,14 @@ function startGame() {
   function showFriends() {
     const list = document.querySelector("#neighbors");
     list.replaceChildren();
-    const step = currentStep();
     for (const id of ["moth", "pip", ...residents.map(n => n.id)]) {
       const person = residents.find(n => n.id === id);
       const target = targets.find(item => item.kind === id);
       const name = person?.name ?? (id === "moth" ? "Moth" : "Pip");
       const canTalk = !inside && (person || available(target));
+      const awaitingPip = id === "pip" && !pip.visible;
       const row = document.createElement(canTalk ? "button" : "div");
+      row.classList.toggle("friend-not-arrived", awaitingPip);
       const portrait = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       const face = document.createElementNS(portrait.namespaceURI, "use");
       face.setAttribute("href", "#" + id + "-face");
@@ -170,11 +170,10 @@ function startGame() {
       hearts.className = "hearts";
       hearts.textContent = person ? "♥".repeat(patch.hearts(id)) + "♡".repeat(3 - patch.hearts(id)) : friends.hearts(id);
       hearts.setAttribute("aria-hidden", "true");
-      const questAvailable = person
-        ? patch.hearts(id) === 0 || (id === "lark" && larkQuestOffer(patch) !== null)
-        : step === (id === "moth" ? "meet" : "invite");
+      const questAvailable = hasQuestOffer(id);
       const heartCount = hearts.textContent.split("♥").length - 1;
-      row.setAttribute("aria-description", (questAvailable ? "New quest available. " : "") + heartCount + " of 3 hearts");
+      row.setAttribute("aria-description", awaitingPip ? "Pip hasn’t arrived yet." :
+        (questAvailable ? "New quest available. " : "") + heartCount + " of 3 hearts");
       row.append(portrait, name, hearts);
       if (questAvailable) {
         const badge = document.createElement("span");
@@ -189,7 +188,10 @@ function startGame() {
         talk.textContent = "Talk";
         row.append(talk);
         row.setAttribute("aria-label", "Talk to " + name);
-        row.onclick = person ? () => visitNeighbor(person) : () => target.button.click();
+        row.onclick = person ? () => visitNeighbor(person) : () => {
+          menu.close();
+          approachTarget(target);
+        };
       }
       list.append(row);
     }
@@ -491,6 +493,12 @@ function startGame() {
     return quest.lantern ? picnic.step : quest.stage;
   }
 
+  function hasQuestOffer(id) {
+    if (id === "moth") return currentStep() === "meet";
+    if (id === "pip") return currentStep() === "invite";
+    return patch.hearts(id) === 0 || (id === "lark" && larkQuestOffer(patch) !== null);
+  }
+
   function advance(step) {
     picnic.step = step;
     updateQuest({});
@@ -500,6 +508,7 @@ function startGame() {
     const invite = picnic.step === "invite";
     conversation.show({
       id: "pip", name: "Pip", hearts: friends.level("pip"),
+      questTitle: invite ? questTitles.pip : null,
       text: invite ? "My picnic guests got lost! Can you find two little fireflies?" :
         "Two flowers, two fireflies, and just enough berries for us! This picnic is yours.",
       button: invite ? "Let’s look!" : "Set up the picnic",
@@ -527,42 +536,27 @@ function startGame() {
   }
 
   const targets = [
-    createTarget("pip", "Talk to Pip", "✦", new THREE.Vector3(pipSpot.x, 0, pipSpot.z), 1.28, ["invite", "thanks"], talkToPip),
-    ...fireflySpots.map(({ x, z }, i) => createTarget("bug", "Firefly", "✧", new THREE.Vector3(x, 0, z), 1.25, ["hunt"], () => {
+    createTarget("pip", "Talk to Pip", new THREE.Vector3(pipSpot.x, 0, pipSpot.z), 1.28, ["invite", "thanks"], talkToPip),
+    ...fireflySpots.map(({ x, z }, i) => createTarget("bug", "Firefly", new THREE.Vector3(x, 0, z), 1.25, ["hunt"], () => {
       picnic.found[i] = true;
       play("pickup");
       advance(picnic.found.every(Boolean) ? "sow" : "hunt");
     }, i)),
-    createTarget("sow", "Plant star seed", "✧", flowers[1].plant.position, 0.45, ["sow"], () => advance("drink")),
-    createTarget("flower", "Starflower", "✧", flowers[1].plant.position, 1.59, ["drink"], waterFlower),
-    createTarget("moth", "Talk to Moth", "✦", mothPosition, 1.55, ["meet", "reward"], talkToMoth),
-    createTarget("seed", "Pick up seed", "✧", seedPosition, 0.82, ["seed"], () => {
+    createTarget("sow", "Plant star seed", flowers[1].plant.position, 0.45, ["sow"], () => advance("drink")),
+    createTarget("flower", "Starflower", flowers[1].plant.position, 1.59, ["drink"], waterFlower),
+    createTarget("moth", "Talk to Moth", mothPosition, 1.55, ["meet", "reward"], talkToMoth),
+    createTarget("seed", "Pick up seed", seedPosition, 0.82, ["seed"], () => {
       updateQuest({ stage: "plant" });
       play("pickup");
     }),
-    ...plantingSpots.map(spot => createTarget("plot", spot.label, "✧", new THREE.Vector3(spot.x, 0, spot.z), 0.45, ["plant"], () => {
+    ...plantingSpots.map(spot => createTarget("plot", spot.label, new THREE.Vector3(spot.x, 0, spot.z), 0.45, ["plant"], () => {
       updateQuest({ stage: "water", plot: spot.id });
     })),
-    createTarget("flower", "Glowflower", "✧", flowerPosition, 1.59, ["water"], waterFlower),
+    createTarget("flower", "Glowflower", flowerPosition, 1.59, ["water"], waterFlower),
   ];
 
-  function createTarget(kind, name, icon, position, height, stages, interact, index) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "target-label";
-    button.dataset.kind = kind;
-    button.hidden = true;
-    const glyph = document.createElement("span");
-    glyph.setAttribute("aria-hidden", "true");
-    glyph.textContent = icon;
-    button.append(glyph, name);
-    targetContainer.append(button);
-    const target = { kind, name, position, height, stages, interact, index, button };
-    button.addEventListener("click", () => {
-      menu.close();
-      approachTarget(target);
-    });
-    return target;
+  function createTarget(kind, name, position, height, stages, interact, index) {
+    return { kind, name, position, height, stages, interact, index };
   }
 
   function canPlaceLantern({ x, z }) {
@@ -623,6 +617,7 @@ function startGame() {
     const meet = quest.stage === "meet";
     conversation.show({
       id: "moth", name: "Moth", hearts: friends.level("moth"),
+      questTitle: meet ? questTitles.moth : null,
       text: meet ? "I keep bumping into my own doorstep. Could you find a seed and grow me a light?" :
         "I can see my doorstep! Take this lantern. Where should it glow?",
       button: meet ? "I’ll find a seed" : "Place my lantern",
@@ -811,22 +806,14 @@ function startGame() {
     lastHint = state;
     shortcuts.hidden = Boolean(busy);
     area.textContent = region.name;
-    for (const target of targets) {
-      target.button.hidden = !available(target);
-      if (friendly(target)) {
-        const glyph = target.button.firstElementChild;
-        glyph.className = "hearts";
-        glyph.textContent = friends.hearts(target.kind);
-      }
-    }
     const instructions = {
-      invite: "Pip has come to visit!",
+      invite: "Pip has something to tell you!",
       hunt: picnic.found.some(Boolean) ? "One more firefly to find!" : "Find two golden fireflies.",
       sow: "They brought a star seed! Plant it.",
       drink: "Tap the starflower to water it.",
       thanks: "The guests are here! Go see Pip.",
       decorate: picnic.mat ? "Show your finds to Pip and Moth, or tap a flower to change its color." : "Choose a picnic spot.",
-      meet: "Tap Moth by the pond to talk.",
+      meet: "Moth has something to tell you. Tap Moth by the pond.",
       seed: "Find the seed by the pond.",
       plant: "Choose where to plant your seed.",
       water: "Tap the glowflower to water it.",
@@ -1382,7 +1369,42 @@ function startGame() {
     scene.add(glint);
     return glint;
   });
+  const questBadge = document.createElement("canvas");
+  questBadge.width = questBadge.height = 64;
+  const badgePaint = questBadge.getContext("2d");
+  badgePaint.beginPath();
+  badgePaint.arc(32, 32, 28, 0, Math.PI * 2);
+  badgePaint.fillStyle = "#ffce8c";
+  badgePaint.fill();
+  badgePaint.lineWidth = 4;
+  badgePaint.strokeStyle = "#332522";
+  badgePaint.stroke();
+  badgePaint.fillStyle = "#332522";
+  badgePaint.fillRect(28, 15, 8, 22);
+  badgePaint.beginPath();
+  badgePaint.arc(32, 45, 4, 0, Math.PI * 2);
+  badgePaint.fill();
+  const questBadgeTexture = new THREE.CanvasTexture(questBadge);
+  questBadgeTexture.colorSpace = THREE.SRGBColorSpace;
+  const questBadgeMaterial = new THREE.SpriteMaterial({ map: questBadgeTexture, depthWrite: false, toneMapped: false });
+  const questMarkers = [
+    { id: "moth", actor: moth, height: 1.15 },
+    { id: "pip", actor: pip, height: 1.48 },
+    ...residents.map(person => ({ id: person.id, actor: person.root, height: 2.02 })),
+  ].map(marker => {
+    const sprite = new THREE.Sprite(questBadgeMaterial);
+    sprite.scale.setScalar(0.65);
+    scene.add(sprite);
+    return { ...marker, sprite };
+  });
   function animateInteraction(t) {
+    for (const { id, actor, height, sprite } of questMarkers) {
+      sprite.visible = actor.visible && hasQuestOffer(id) && !visitDialog.open && wateringSince === null;
+      if (sprite.visible) {
+        sprite.position.copy(actor.position);
+        sprite.position.y += height;
+      }
+    }
     const focus = picnic.mat
       ? targets.find(target => friendly(target) && target.position.distanceToSquared(player.root.position) < 6.25)
       : targets.find(target => available(target) && ["flower", "pip", "moth", "seed"].includes(target.kind));

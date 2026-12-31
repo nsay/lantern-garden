@@ -1,3 +1,10 @@
+export const questTitles = {
+  moth: "Moth’s lantern",
+  pip: "Pip’s picnic",
+  trail: "A Light in the Mist",
+  hollow: "Moonflower Hollow",
+};
+
 export const plantingSpots = [
   { id: "pond", label: "Plant by pond", x: -1.45, z: -2.68 },
   { id: "path", label: "Plant by path", x: 1.85, z: -1.1 },
