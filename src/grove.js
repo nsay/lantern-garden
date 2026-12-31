@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { box, group, mesh, oval, stem, makeTree, grassMaterial, radialTexture } from "./garden.js";
-import { grove, trailLamp, mistdrop, trailOpen } from "./trail.js";
+import { grove, groveTrees, trailLamp, mistdrop, trailOpen } from "./trail.js";
 
 export function makeGrove(scene, patch) {
   const land = group(scene, 0, 0, 0);
@@ -53,8 +53,13 @@ export function makeGrove(scene, patch) {
     }
   }
   const pines = [0x326856, 0x508957, 0x8cab5a];
-  for (const [px, pz] of [[4.5,-19],[5.3,-21],[6,-22],[13.8,-21.7],[14.7,-19],[14.3,-17],[5.5,-15.8]]) {
+  for (const [px, pz] of groveTrees) {
     makeTree(land, px, pz, 1.43, pines, true);
+  }
+  for (let i = 0; i < 13; i++) {
+    const x = 12.25 + i * 0.53;
+    const z = -16.75 - i * 0.1 + Math.sin(i * 0.5) * 0.38;
+    oval(land, i % 2 ? 0xc5b89e : 0xddcaab, x, 0.023, z, 0.28, 0.028, 0.21);
   }
   for (let i = 0; i < 13; i++) {
     const pz = -11.9 - i * 0.63, px = 7.1 + Math.sin(i * 0.47) * 0.32;

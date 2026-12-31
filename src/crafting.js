@@ -1,6 +1,6 @@
 import { box, group, mesh, oval, shadow } from "./garden.js";
 import { wick, trailOpen } from "./trail.js";
-import { recipes, ingredientNames } from "./recipes.js";
+import { recipes, ingredientNames, moonflowerLantern } from "./recipes.js";
 import { elevation, workbench } from "./island.js";
 
 export function makeWorkbench(scene, patch, play, isPlaced) {
@@ -68,6 +68,7 @@ export function makeWorkbench(scene, patch, play, isPlaced) {
   function refresh() {
     for (const { recipe, tile, owned } of tiles) {
       tile.hidden = recipe === wick && patch.trail !== "accepted" && patch.trail !== "ready";
+      if (recipe === moonflowerLantern) tile.hidden = patch.hollow.stage !== "open";
       const count = patch.made(recipe.id) ? 1 : 0;
       owned.textContent = count;
       tile.setAttribute("aria-label", recipe.name + ", owned " + count);

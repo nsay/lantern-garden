@@ -86,6 +86,18 @@ export function makeNeighbors(scene, patch, play, tryOn, conversation) {
           });
         },
       });
+    } else if (offerTrail && id === "lark" && patch.trail === "found" && patch.hollow.stage === "waiting") {
+      show("You found the Mistdrop! Across the bridge, there’s another lantern tangled in vines. Plant this moonflower beside it. I think the bloom can wake the lantern.", {
+        button: "Take moonflower seed", dismiss: "Just chat",
+        onDismiss: () => visit(person, false, false),
+        accept() {
+          if (!patch.acceptHollow()) return show("I couldn’t save our plan. Please try again.");
+          play("pickup");
+          show("Follow the stones east from the bridge to the soil patch by the vines. Plant the seed and give it a drink. It’ll bloom in sunshine or moonlight.", {
+            button: "Keep talking", accept: () => visit(person),
+          });
+        },
+      });
     } else if (hearts < 2) {
       if (!hearts && !advance("meet")) return;
       const count = patch.harvest[crop];

@@ -1,6 +1,8 @@
 import { dailyWeather, makeRain } from "./weather.js";
 import { catchRadius, makeGroveButterfly } from "./butterfly.js";
 import { makeGrove } from "./grove.js";
+import { makeHollow } from "./hollow-scene.js";
+import { hollowObjective, hollowRegion, moonflowerBed, moonflowerPatch } from "./hollow.js";
 import { grove, trailOpen, trailObjective } from "./trail.js";
 import { recipes } from "./recipes.js";
 import { makeWorkbench } from "./crafting.js";
@@ -25,7 +27,7 @@ import { makeCottage, makeRoom, roomWalkable } from "./cottage.js";
 import { beds, bloom, market, doorway, areaAt, destinations, elevation } from "./island.js";
 import { pond, makeIsland, makeFirefly, makePip, makePicnic, makeFlower, makeGarden, makeGiftLantern, makeMoth, makePlantingSpot, makeSeed, makeSparks } from "./garden.js";
 import { readPicnic, pipSpot, fireflySpots, petalColors, loadQuest, mothSpot, plantingSpots, saveQuest, seedSpot } from "./quest.js";
-import { canWalk, findRoute, setTrailOpen } from "./walking.js";
+import { canWalk, findRoute, setHollowOpen, setTrailOpen } from "./walking.js";
 
 const canvas = document.querySelector("#garden");
 const message = document.querySelector("#message");
@@ -248,7 +250,8 @@ function startGame() {
     if (panel === "pack") pack.showInventory(patch.harvest, patch.coins, patch.trail === "found", patch.caughtButterfly);
     if (panel === "friends") showFriends();
     if (panel === "quests") questLog.show(questEntries(quest, patch, pack.collectionProgress()));
-    if (panel === "map") drawMap(inside ? doorway : player.root.position, pip.visible, wardrobe.mapProfile(), trailOpen(patch.trail));
+    if (panel === "map") drawMap(inside ? doorway : player.root.position, pip.visible, wardrobe.mapProfile(),
+      trailOpen(patch.trail), patch.hollow.stage === "open");
     menu.showModal();
     menu.scrollTop = 0;
   }
@@ -309,6 +312,26 @@ function startGame() {
   setInterval(updateWeather, 1000);
 
   const falls = makeGrove(scene, patch);
+  const hollow = makeHollow(scene);
+  patch.tickHollow();
+  setHollowOpen(patch.hollow.stage === "open");
+  const hollowTargets = [
+    { id: "lantern", label: "Overgrown lantern", model: hollow.entrance, spot: moonflowerBed },
+    { id: "clearing", label: "Moonflower patch", model: hollow.harvest, spot: moonflowerPatch },
+  ];
+  function hollowTargetAvailable(target) {
+    return target.id === "lantern" ? trailOpen(patch.trail) : patch.hollow.stage === "open";
+  }
+  function approachMoonflowers(target) {
+    const { model, spot, id } = target;
+    stopWalking();
+    const open = () => {
+      face(model.position);
+      patch.open(id);
+    };
+    if (player.root.position.distanceTo(model.position) <= 1.8) open();
+    else walkTo(new THREE.Vector3(spot.approachX, 0, spot.approachZ), open);
+  }
   const butterfly = makeGroveButterfly(scene);
   function nearButterfly() {
     const playerPos = player.root.position;
@@ -407,6 +430,9 @@ function startGame() {
   window.addEventListener("keydown", event => {
     if (event.code !== "KeyE" || event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
         document.querySelector("dialog[open]") || inside || placing || wateringSince !== null) return;
+    const flowerTarget = hollowTargets.find(target => hollowTargetAvailable(target) &&
+      player.root.position.distanceTo(target.model.position) <= 1.8);
+    if (flowerTarget) return approachMoonflowers(flowerTarget);
     if (nearButterfly()) return tryButterfly();
     if (player.root.position.distanceTo(falls.lamp.position) < 2.3) return useLamp();
     if (falls.drop.visible && player.root.position.distanceTo(falls.drop.position) < 2) return seekDrop();
@@ -756,7 +782,7 @@ function startGame() {
   function updateGuide() {
     if (inside) return;
     const step = currentStep();
-    const nextRegion = areaAt(player.root.position.x, player.root.position.z);
+    const nextRegion = areaAt(player.root.position.x, player.root.position.z, patch.hollow.stage === "open");
     if (nextRegion !== region) {
       region = nextRegion;
       showPlace(region.name);
@@ -765,7 +791,8 @@ function startGame() {
     const busy = visitDialog.open || placing || wateringSince !== null;
     const butterflyNearby = region === grove && nearButterfly();
     const canCatch = butterflyNearby && butterfly.resting;
-    const state = [step, butterflyNearby, canCatch, patch.caughtButterfly, patch.trail, region.name, traveling?.name, visitDialog.open, placing, invalidSpot,
+    const lanternNearby = region === grove && player.root.position.distanceTo(hollow.entrance.position) < 2.4;
+    const state = [step, butterflyNearby, canCatch, lanternNearby, patch.caughtButterfly, patch.trail, patch.hollow.stage, region.name, traveling?.name, visitDialog.open, placing, invalidSpot,
       wateringSince, picnic.found.join(), Boolean(picnic.mat), pack.found.size].join("|");
     if (state === lastHint) return;
     lastHint = state;
@@ -809,8 +836,12 @@ function startGame() {
           buttonText = "Catch butterfly";
         } else if (butterflyNearby) text = "Wait for the butterfly to land.";
         else if (patch.trail !== "found") text = trailObjective(patch.trail);
-        else text = patch.caughtButterfly ? "Waterfall Grove" : "Look for a golden butterfly across the bridge.";
+        else if (patch.hollow.stage === "seed") text = lanternNearby ? "Tap the soil to plant your moonflower." : "Follow the stones east to the moonflower bed.";
+        else if (patch.hollow.stage === "dry") text = hollowObjective("dry");
+        else if (lanternNearby && patch.hollow.stage === "open") text = "Follow the lantern path into Moonflower Hollow.";
+        else text = patch.caughtButterfly ? "Waterfall Grove" : "Look for a golden butterfly just above the stone path.";
       }
+      if (!traveling && region === hollowRegion) text = "Pick moonflowers for a cottage lantern.";
       if (!traveling && region === destinations[2] && patch.trail === "ready") text = trailObjective("ready");
       if (!traveling && region === destinations[3]) {
         text = "Follow the path south to Bloom Isle.";
@@ -842,7 +873,7 @@ function startGame() {
   }
 
   function markDestination(destination) {
-    marker.position.set(destination.x, elevation(destination.x) + 0.14, destination.z);
+    marker.position.set(destination.x, elevation(destination.x, destination.z) + 0.14, destination.z);
     markerStart = time;
     marker.visible = !reducedMotion.matches;
   }
@@ -948,7 +979,7 @@ function startGame() {
     ground.constant = 0;
     if (!raycaster.ray.intersectPlane(ground, tapped)) return;
     for (let i = 0; !inside && i < 4; i++) {
-      ground.constant = -elevation(tapped.x);
+      ground.constant = -elevation(tapped.x, tapped.z);
       raycaster.ray.intersectPlane(ground, tapped);
     }
     tapped.y = 0;
@@ -970,6 +1001,10 @@ function startGame() {
         if (raycaster.intersectObject(person.root, true).length || distanceToObject(person.root.position, 0.75) < 29) return visitNeighbor(person);
       }
       if (raycaster.intersectObject(falls.lamp, true).length || distanceToObject(falls.lamp.position, 1.4) < 24) return useLamp();
+      for (const target of hollowTargets) {
+        if (hollowTargetAvailable(target) && (raycaster.intersectObject(target.model, true).length ||
+            distanceToObject(target.model.position, 0.45) < 23)) return approachMoonflowers(target);
+      }
       if (butterfly.visible && distanceToObject(butterfly.root.position, 0) < 28) return tryButterfly();
       if (falls.drop.visible && distanceToObject(falls.drop.position, 0.65) < 28) return seekDrop();
       if (raycaster.intersectObject(shop.root, true).length) return visitMarket();
@@ -1083,6 +1118,9 @@ function startGame() {
       add(falls.lamp.position, patch.trail === "ready" ? "Light lantern" : "Trail lantern", useLamp, 2.3);
       if (butterfly.visible && butterfly.resting) add(butterfly.root.position, "Catch butterfly", tryButterfly, catchRadius);
       if (falls.drop.visible) add(falls.drop.position, "Collect Mistdrop", seekDrop, 2);
+      for (const target of hollowTargets) {
+        if (hollowTargetAvailable(target)) add(target.model.position, target.label, () => approachMoonflowers(target), 1.8);
+      }
       add(counter, "Visit Maple", visitMarket, 2.65);
       add(benchPosition, "Use workbench", useWorkbench, 2.2);
       add(doorway, "Enter cottage", visitCottage, 2.4);
@@ -1176,7 +1214,7 @@ function startGame() {
       } else if (!action.hidden) label = action.textContent;
     }
     if (point) {
-      cursorRing.position.set(point.x, (inside ? 0 : elevation(point.x)) + 0.13, point.z);
+      cursorRing.position.set(point.x, (inside ? 0 : elevation(point.x, point.z)) + 0.13, point.z);
       cursorRing.visible = true;
     }
     if (label) {
@@ -1229,7 +1267,7 @@ function startGame() {
 
   function updateOutdoorPosition() {
     const { x, z } = player.root.position;
-    player.root.position.y = elevation(x);
+    player.root.position.y = elevation(x, z);
     if (Math.abs(x - 10) < 2 && (Math.abs(z) < 1 || Math.abs(z - 5) < 0.5)) player.root.position.y = 0.1;
     if (patch.trail === "lit" && player.root.position.distanceToSquared(falls.drop.position) < 0.65 &&
         patch.progressTrail("found")) {
@@ -1353,6 +1391,7 @@ function startGame() {
 
   resize();
   window.addEventListener("resize", resize);
+  hollow.update(patch.hollow, trailOpen(patch.trail), false, 0);
   showQuestObjects();
   updateGuide();
   updateCamera(0);
@@ -1360,6 +1399,11 @@ function startGame() {
   renderer.setAnimationLoop(now => {
     const delta = Math.min((now - previous) / 1000, 0.05);
     previous = now;
+    if (patch.tickHollow()) {
+      setHollowOpen(true);
+      play("pickup");
+      showPlace("Moonflower Hollow is open!");
+    }
     updateController(now, delta);
     if (wardrobe.dialog.open) return wardrobe.animate(now / 1000);
     time += delta;
@@ -1376,6 +1420,7 @@ function startGame() {
     const ambientTime = reducedMotion.matches ? 0 : time;
     animateRain(raining, ambientTime, softFollow);
     falls.animate(ambientTime);
+    hollow.update(patch.hollow, trailOpen(patch.trail), canvas.parentElement.classList.contains("night"), ambientTime);
     patch.animate(ambientTime);
     shop.animate(ambientTime);
     landscape.animate(ambientTime, player.root.position, delta);

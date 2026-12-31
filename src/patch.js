@@ -1,10 +1,11 @@
 import { advanceTrail, wick } from "./trail.js";
+import { hollowAction, hollowObjective, moonflower, moonflowerBed, moonflowerGrowMs } from "./hollow.js";
 import { neighbors, advanceVisit } from "./visits.js";
 import { buyItem } from "./catalog.js";
 import * as THREE from "three";
 import { beds, elevation } from "./island.js";
 import { group, mesh, oval, box, stem, shadow } from "./garden.js";
-import { waterDryBeds, crops, growth, loadGarden, sellHarvest, craftRecipe } from "./harvest.js";
+import { waterDryBeds, bloomCrops, growth, loadGarden, sellHarvest, craftRecipe } from "./harvest.js";
 
 const key = "lantern-garden:patch-v1";
 const sparkle = new THREE.OctahedronGeometry(1);
@@ -127,6 +128,7 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
   }
 
   let raining = false;
+  const tendMoonflower = (action, now = Date.now()) => hollowAction(garden, action, now, raining, save);
   function setRain(value) {
     raining = value;
     if (raining && waterDryBeds(plots, Date.now())) {
@@ -157,7 +159,63 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
 
   const locked = index => beds[index].unlock && !owns(beds[index].unlock);
 
+  function moonflowerStatus(now) {
+    const { stage, readyAt, nextPickAt } = garden.hollow;
+    const clearing = active === "clearing";
+    const deadline = clearing ? nextPickAt : readyAt;
+    const seconds = Math.max(0, Math.ceil(((deadline ?? now) - now) / 1000));
+    if (clearing) return seconds
+      ? { stage: "regrowing", text: "More moonflowers in " + seconds + "s." }
+      : { stage: "pick", text: "A moonflower is ready to pick." };
+    if (stage === "growing") return { stage, text: seconds ? "Blooming in " + seconds + "s." : "The moonflower is opening…" };
+    return { stage, text: stage === "open" ? "The moonflower lit the lantern. Follow the path into the hollow." : hollowObjective(stage) };
+  }
+
+  function showMoonflowers() {
+    const status = moonflowerStatus(Date.now());
+    shownStage = status.stage;
+    title.textContent = active === "clearing" ? "Moonflower Hollow" : "Overgrown lantern";
+    prompt.textContent = status.text;
+    options.replaceChildren();
+    if (status.stage === "seed") {
+      choice("Plant moonflower · " + moonflowerGrowMs / 1000 + "s", () => {
+        if (!tendMoonflower("plant")) return;
+        play("wood");
+        showMoonflowers();
+      }, moonflower);
+    } else if (status.stage === "dry") {
+      choice("Water", () => {
+        if (!tendMoonflower("water")) return;
+        dialog.close();
+        water(new THREE.Vector3(moonflowerBed.x, 0, moonflowerBed.z));
+      }, moonflower);
+    } else if (status.stage === "pick") {
+      choice("Pick moonflower", () => {
+        if (!tendMoonflower("harvest")) return;
+        play("pickup");
+        dialog.close();
+        showPlace("Moonflower +1");
+      }, moonflower);
+    }
+  }
+
+  let lastHollowTick;
+  function tickHollow(now = Date.now()) {
+    const tick = Math.floor(now / 250);
+    if (lastHollowTick === tick) return false;
+    lastHollowTick = tick;
+    if (raining && garden.hollow.stage === "dry") tendMoonflower("water", now);
+    const opened = garden.hollow.stage === "growing" && tendMoonflower("bloom", now);
+    if (dialog.open && typeof active === "string") {
+      const status = moonflowerStatus(now);
+      if (shownStage !== status.stage) showMoonflowers();
+      else if (prompt.textContent !== status.text) prompt.textContent = status.text;
+    }
+    return opened;
+  }
+
   function show() {
+    if (typeof active === "string") return showMoonflowers();
     const { stage, crop, seconds } = growth(plots[active], Date.now());
     shownStage = stage;
     options.replaceChildren();
@@ -167,8 +225,8 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
         prompt.textContent = "Visit Maple’s Market and choose Garden to unlock both extra beds.";
         return;
       }
-      const available = crops.filter(seed => !seed.seedCost || owns(seed.id));
-      prompt.textContent = available.length < crops.length ? "Pick a seed. Find more at Maple’s Market under Garden." : "Pick a seed. You can always plant more!";
+      const available = bloomCrops.filter(seed => !seed.seedCost || owns(seed.id));
+      prompt.textContent = available.length < bloomCrops.length ? "Pick a seed. Find more at Maple’s Market under Garden." : "Pick a seed. You can always plant more!";
       for (const seed of available) {
         choice(seed.name + " · " + seed.seconds + "s", () => {
           plots[active] = { id: seed.id, watered: raining ? Date.now() : null };
@@ -213,7 +271,7 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
 
   function animate(t) {
     const now = Date.now();
-    if (dialog.open && lastTick !== Math.floor(now / 250)) {
+    if (dialog.open && typeof active === "number" && lastTick !== Math.floor(now / 250)) {
       const { stage, seconds } = growth(plots[active], now);
       if (stage !== shownStage) show();
       else if (seconds) {
@@ -242,7 +300,9 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
     garden.caughtButterfly = true;
     return true;
   }
-  return { setRain, dialog, harvest, craft, made, recordButterfly,
+  return { setRain, dialog, harvest, craft, made, recordButterfly, tickHollow,
+    acceptHollow: () => tendMoonflower("accept"),
+    get hollow() { return garden.hollow; },
     get caughtButterfly() { return garden.caughtButterfly; }, get trail() { return garden.trail; },
     progressTrail: next => advanceTrail(garden, next, save), get planter() { return garden.planter; }, get coins() { return garden.coins; }, hearts, advance, owns, buy, sell, hit, open, animate, started };
 }

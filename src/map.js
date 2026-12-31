@@ -1,10 +1,16 @@
 import { neighbors } from "./visits.js";
+import { hollowLane, hollowRegion, moonflowerBed } from "./hollow.js";
+import { grove } from "./trail.js";
 import { island, market, marketPath, creek, trees, beds, bloom, gardenBridge, workbench, doorway, destinations } from "./island.js";
 import { pond } from "./garden.js";
 import { mothSpot, pipSpot } from "./quest.js";
 
-export function drawMap(position, pipVisible, profile, open) {
-  const ctx = document.querySelector("#island-map").getContext("2d");
+export function drawMap(position, pipVisible, profile, open, hollowOpen = false) {
+  const map = document.querySelector("#island-map");
+  const ctx = map.getContext("2d");
+  const regions = "Maple’s Market by Whispering Woods in the west, Lantern Meadow in the middle, Hearth Hill in the east, and Bloom Isle to the south.";
+  map.setAttribute("aria-label", regions + (open ? " Waterfall Grove lies up Moonbeam Creek." : "") +
+    (hollowOpen ? " Moonflower Hollow is east of Waterfall Grove." : ""));
   // Leave space for the full shoreline of Bloom Isle at the east and south edges.
   const scale = open ? 2.15 : 2.7;
   const originY = open ? 580 : 470;
@@ -130,16 +136,31 @@ export function drawMap(position, pipVisible, profile, open) {
     ctx.fillText(name,x,y);
   }
   if (open) {
-    oval(96,-193,59,57,"#ffe3a4");
-    oval(96,-193,56,54,"#78b77e");
+    oval(grove.x * 10, grove.z * 10, grove.rx * 10 + 3, grove.rz * 10 + 3, "#ffe3a4");
+    oval(grove.x * 10, grove.z * 10, grove.rx * 10, grove.rz * 10, "#78b77e");
     rect(54,-168,27,48,"#85bc76");
     rect(84,-196,32,77,"#57bed3");
     oval(100,-204,25,20,"#57bed3");
     for (let i = 0; i < 3; i++) rect(88,-227 + i*7,24,5,"#ddffff");
     rect(80,-175,40,14,"#a96a40");
     for (let i = 0; i < 6; i++) rect(81+i*6.5,-174,5,12,"#f7c287");
+    for (let i = 0; i < 13; i++) oval(122.5 + i * 5.3, -167.5 - i + Math.sin(i * 0.5) * 3.8, 2, 1.5, "#f7d2b5");
     label("Waterfall", -13, -209, 21);
     label("Grove", -13, -187, 21);
+    if (hollowOpen) {
+      const { x, z, rx, rz } = hollowRegion;
+      oval(x * 10, z * 10, rx * 10 + 4, rz * 10 + 4, "#ffe3a4");
+      oval(x * 10, z * 10, rx * 10, rz * 10, "#9ab98d");
+      for (let i = 0; i < 8; i++) {
+        oval(hollowLane.left * 10 + i * 4.5, hollowLane.center * 10, 3.5, 7, "#f7d2b5");
+      }
+      for (let i = 0; i < 7; i++) {
+        oval(x * 10 + Math.cos(i * 2.4) * 24, z * 10 + Math.sin(i * 2.4) * 21, 4, 4, "#e2b5ec");
+      }
+      label("Moonflower", x * 10 + 15, z * 10 - rz * 10 - 13, 21);
+      label("Hollow", x * 10 + 15, z * 10 - rz * 10 + 8, 21);
+    }
+    oval(moonflowerBed.x * 10, moonflowerBed.z * 10, 5, 5, hollowOpen ? "#fff6c6" : "#96667e");
   }
   for (let i = 0; i < (open ? 10 : 6); i++) oval(72, -32 - 15*i, 3, 3, "#ffe095");
   rect(60,-120,10,11,open ? "#ffe095" : "#865337");

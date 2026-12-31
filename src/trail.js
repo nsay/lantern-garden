@@ -1,4 +1,6 @@
-export const grove = { name: "Waterfall Grove", x: 9.6, z: -19.3, rx: 5.6, rz: 5.4 };
+export const grove = { name: "Waterfall Grove", x: 12, z: -19, rx: 8, rz: 5.8 };
+export const groveTrees = [[4.9, -19.2], [5.6, -21.3], [6.65, -22.25], [14.25, -22.35],
+  [16.4, -22], [18.35, -20.45], [16, -14.9], [5.7, -16.2]];
 export const trailLamp = { x: 6.45, z: -11.45 };
 export const mistdrop = { x: 12.35, z: -18.5 };
 export const wick = { id: "lantern-wick", name: "Lantern wick", ingredients: { daisy: 2, peach: 1 } };

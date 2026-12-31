@@ -287,8 +287,20 @@ export function makeRoom() {
   oval(vase, ivory, 0.14, 1.08, 0.02, 0.19, 0.075, 0.13);
   oval(vase, 0xffbc34, 0.14, 1.14, 0.02, 0.073, 0.025, 0.06);
 
-  // The planter uses the first crafted slot, preserving its original save index.
-  const craftedModels = [daisies, cushion, peachTable, basket, sunflower, vase];
+  const moonflowerLantern = group(scene, 0, 0, 0);
+  mesh(moonflowerLantern, cylinder, 0x795268, 0, 0.1, 0, 0.36, 0.19, 0.3);
+  mesh(moonflowerLantern, cylinder, 0x9b739e, 0, 0.42, 0, 0.11, 0.51, 0.1);
+  const moonGlow = new THREE.MeshStandardMaterial({ color: 0xf4d6ff, emissive: 0xce8cf4, emissiveIntensity: 0.65 });
+  oval(moonflowerLantern, moonGlow, 0, 0.82, 0, 0.27, 0.26, 0.27);
+  for (let i = 0; i < 6; i++) {
+    const angle = i * Math.PI / 3;
+    oval(moonflowerLantern, i % 2 ? 0xd6a6e8 : 0xe7c5f4, Math.cos(angle) * 0.21, 0.74, Math.sin(angle) * 0.21,
+      0.26, 0.14, 0.15).rotation.y = -angle;
+  }
+  oval(moonflowerLantern, 0x817197, 0, 0.99, 0, 0.18, 0.11, 0.18);
+
+  // Append new pieces so saved furniture keeps its slot.
+  const craftedModels = [daisies, cushion, peachTable, basket, sunflower, vase, moonflowerLantern];
   for (const model of craftedModels.slice(1)) shadow(model, 0, 0, 0.96, 0.82);
   prizes.push(...craftedModels);
   const craftedSlot = id => collectionPrizeCount + recipes.findIndex(recipe => recipe.id === id);

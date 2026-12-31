@@ -1,4 +1,5 @@
-import { grove, trailLamp } from "./trail.js";
+import { hollowLane, hollowRegion, hollowTrees, moonflowerBed, moonflowerPatch, inHollow, onHollowPath } from "./hollow.js";
+import { grove, groveTrees, trailLamp } from "./trail.js";
 import { neighbors } from "./visits.js";
 import * as THREE from "three";
 import { island, market, crossing, trees, beds, bloom, doorway, gardenBridge, bridgeX, onBloom, workbench } from "./island.js";
@@ -19,12 +20,24 @@ export function setTrailOpen(value) {
   unlocked = value;
 }
 
-export function canWalk(x, z, open = unlocked) {
+let hollowUnlocked = false;
+export function setHollowOpen(value) {
+  hollowUnlocked = value;
+}
+
+export function canWalk(x, z, open = unlocked, hollowOpen = hollowUnlocked) {
   if (z < -10) {
     if (Math.hypot(x - trailLamp.x, z - trailLamp.z) < 0.42) return false;
     if (open && x >= 5.8 && x <= 8.1 && z >= -17 && z < -11) return true;
-    if (open && ((x - grove.x) / 5.05) ** 2 + ((z - grove.z) / 4.85) ** 2 < 1) {
-      if (z < -21.7 || Math.hypot((x - 10) / 2.55, (z + 20.4) / 2.12) < 1) return false;
+    if (open && Math.hypot(x - moonflowerBed.x, z - moonflowerBed.z) < 0.57) return false;
+    if (open && hollowOpen && (onHollowPath(x, z, 0.16) || inHollow(x, z, 0.4))) {
+      return Math.hypot(x - moonflowerPatch.x, z - moonflowerPatch.z) >= 0.54 &&
+        !hollowTrees.some(tree => Math.hypot(x - tree.x, z - tree.z) < 0.26 + tree.size * 0.14);
+    }
+    if (open && x >= hollowLane.left && Math.abs(z - hollowLane.center) < hollowLane.halfWidth) return false;
+    if (open && ((x - grove.x) / (grove.rx - 0.4)) ** 2 + ((z - grove.z) / (grove.rz - 0.4)) ** 2 < 1) {
+      if ((x < 14 && z < -21.7) || Math.hypot((x - 10) / 2.55, (z + 20.4) / 2.12) < 1 ||
+          groveTrees.some(([tx, tz]) => Math.hypot(x - tx, z - tz) < 0.48)) return false;
       return Math.abs(x - 10) >= 1.6 || Math.abs(z + 16.8) <= 0.68;
     }
   }
@@ -41,11 +54,11 @@ export function canWalk(x, z, open = unlocked) {
     !obstacles.some(([ox, oz, radius]) => (x - ox) ** 2 + (z - oz) ** 2 < radius ** 2);
 }
 
-function clearLine(from, to, open = unlocked) {
+function clearLine(from, to, open = unlocked, hollowOpen = hollowUnlocked) {
   const steps = Math.ceil(from.distanceTo(to) / 0.14);
   for (let step = 1; step <= steps; step++) {
     const progress = step / steps;
-    if (!canWalk(THREE.MathUtils.lerp(from.x, to.x, progress), THREE.MathUtils.lerp(from.z, to.z, progress), open)) return false;
+    if (!canWalk(THREE.MathUtils.lerp(from.x, to.x, progress), THREE.MathUtils.lerp(from.z, to.z, progress), open, hollowOpen)) return false;
   }
   return true;
 }
@@ -54,12 +67,12 @@ const spacing = 0.4;
 // Cover both the northern trail and the southern beds on the same grid.
 const minX = -23.2;
 const minZ = -25.2;
-const columns = Math.ceil((Math.max(island.x, bloom.x + bloom.rx) - minX) / spacing) + 1;
+const columns = Math.ceil((Math.max(island.x, bloom.x + bloom.rx, hollowRegion.x + hollowRegion.rx) - minX) / spacing) + 1;
 const rows = Math.ceil((Math.max(island.z, bloom.z + bloom.rz) - minZ) / spacing) + 1;
 const nodes = Array.from({ length: columns * rows }, (_, index) => {
   const x = minX + (index % columns) * spacing;
   const z = minZ + Math.floor(index / columns) * spacing;
-  return canWalk(x, z, true) ? new THREE.Vector3(x, 0, z) : null;
+  return canWalk(x, z, true, true) ? new THREE.Vector3(x, 0, z) : null;
 });
 
 const offsets = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [-1, 1], [1, -1], [1, 1]];
@@ -72,7 +85,7 @@ const links = nodes.map((point, index) => {
     const z = row + dz;
     const neighbor = z * columns + x;
     return x >= 0 && x < columns && z >= 0 && z < rows &&
-      nodes[neighbor] && clearLine(point, nodes[neighbor], true) ? [neighbor] : [];
+      nodes[neighbor] && clearLine(point, nodes[neighbor], true, true) ? [neighbor] : [];
   });
 });
 
@@ -102,7 +115,7 @@ export function findRoute(from, to) {
   for (let i = 0; i < queue.length && !parents.has(end); i++) {
     for (const neighbor of links[queue[i]]) {
       if (parents.has(neighbor)) continue;
-      if (!unlocked && nodes[neighbor].z < -11 && !canWalk(nodes[neighbor].x, nodes[neighbor].z)) continue;
+      if (nodes[neighbor].z < -10 && !clearLine(nodes[queue[i]], nodes[neighbor])) continue;
       parents.set(neighbor, queue[i]);
       queue.push(neighbor);
     }

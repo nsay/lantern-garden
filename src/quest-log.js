@@ -1,4 +1,5 @@
 import { trailObjective } from "./trail.js";
+import { hollowObjective } from "./hollow.js";
 import { itemText } from "./conversation.js";
 import { neighbors } from "./visits.js";
 
@@ -35,6 +36,13 @@ export function questEntries(quest, patch, collections) {
   }
 
   entries.push({ title: "A Light in the Mist", complete: patch.trail === "found", objective: trailObjective(patch.trail) });
+  if (patch.trail === "found") {
+    entries.push({
+      title: "Moonflower Hollow",
+      complete: patch.hollow.stage === "open",
+      objective: hollowObjective(patch.hollow.stage),
+    });
+  }
 
   for (const person of neighbors) {
     const hearts = patch.hearts(person.id);

@@ -1,3 +1,4 @@
+import { hollowRegion, inHollow } from "./hollow.js";
 import { grove } from "./trail.js";
 export const island = { x: 23, z: 14 };
 export const creek = { x: 10, width: 3.2, stones: 5 };
@@ -28,7 +29,8 @@ export const destinations = [
   bloom, market,
 ];
 
-export function areaAt(x, z) {
+export function areaAt(x, z, hollowOpen = false) {
+  if (hollowOpen && inHollow(x, z, 0.48)) return hollowRegion;
   if (z < -14) return grove;
   if (onBloom(x, z)) return bloom;
   if (Math.hypot(x - market.x, z - market.z - 0.7) < 3.5) return market;
@@ -38,7 +40,8 @@ export function areaAt(x, z) {
   return destinations[0];
 }
 
-export function elevation(x) {
+export function elevation(x, z) {
+  if (z < -14) return 0;
   const t = Math.min(1, Math.max(0, (x - 12) / 5));
   return 2.4 * t * t * (3 - 2 * t);
 }

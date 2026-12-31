@@ -1,6 +1,6 @@
 # Lantern Garden — Roadmap
 
-The playable build includes **Phases 1–12** and daily weather from **Phase 13**.
+The playable build includes **Phases 1–12**, daily weather from **Phase 13**, and Moonflower Hollow from **Phase 14**.
 
 The goal is a garden worth revisiting, with a short story to follow and room for the player to choose her own activity. Build one playable phase at a time. Use feedback from the private playtest to adjust the order and scope.
 
@@ -72,6 +72,10 @@ Watch for the Goldenwing on the far side of the Waterfall Grove bridge. Try whil
 
 Daily weather uses the local calendar. Try rain in both sky modes and check that dry Bloom Isle beds begin growing immediately. Switch back to clear skies and confirm the existing timers keep running. Reload to restore automatic weather.
 
+## Phase 14 · Moonflower Hollow
+
+After finding the Mistdrop, return to Lark for a seed. Grow the moonflower by the overgrown lantern in Waterfall Grove. The bloom opens a permanent path into the hollow in either sky mode. Revisit the patch to pick more moonflowers and craft a lantern for the cottage.
+
 ## Later phases
 
 These are proposed gameplay milestones. Each row describes one experience to test before expanding that feature.
@@ -79,7 +83,7 @@ These are proposed gameplay milestones. Each row describes one experience to tes
 | Phase | Planned features | First playable check |
 | --- | --- | --- |
 | 13 · Living world | Time of day, seasonal events, and visiting merchants | Return after several days to a changed scene with healthy crops and a way to revisit missed activities. |
-| 14 · Progression | Collection books, achievements, home upgrades, and connected lantern unlocks | Find a restored lantern in the collection book and revisit its permanent island change. |
+| Progression | More lantern restorations, cottage upgrades, and achievements | Revisit a new place opened by a restored lantern. |
 | 15 · Visual polish | Character animation, lighting, scenery, transitions, and mobile performance | Walk the island, enter the cottage, and return in both lighting modes on an iPhone. Check movement, visibility, and frame stability. |
 
 ## Review each milestone

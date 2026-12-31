@@ -5,8 +5,8 @@ export const catchRadius = 1.7;
 const restSeconds = 7;
 const flightSeconds = 2.4;
 const perches = [
-  new THREE.Vector3(12.92, 0.63, -16.55),
-  new THREE.Vector3(13.32, 0.63, -19.18),
+  new THREE.Vector3(14.55, 0.63, -19.05),
+  new THREE.Vector3(16.15, 0.63, -20.1),
 ];
 
 export function makeGroveButterfly(scene) {
