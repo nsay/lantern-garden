@@ -1,6 +1,6 @@
 import { trailObjective } from "./trail.js";
 import { hollowObjective } from "./hollow.js";
-import { itemText } from "./conversation.js";
+import { referenceText } from "./conversation.js";
 import { neighbors } from "./visits.js";
 
 const lanternObjectives = {
@@ -49,7 +49,6 @@ export function questEntries(quest, patch, collections) {
     entries.push({
       title: person.title,
       complete: hearts === 3,
-      item: hearts === 1 ? person.crop : null,
       objective: [
         "Meet " + person.name + " in " + person.place + ".",
         patch.harvest[person.crop]
@@ -100,7 +99,7 @@ export function makeQuestLog(actions) {
       const title = document.createElement("h3");
       title.textContent = entry.title;
       const objective = document.createElement("p");
-      itemText(objective, entry.objective, entry.item);
+      referenceText(objective, entry.objective);
       card.append(title, objective);
       if (entry.story && !entry.complete) card.append(actions);
       if (entry.complete) completedCount++;

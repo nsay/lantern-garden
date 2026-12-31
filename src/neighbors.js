@@ -101,9 +101,9 @@ export function makeNeighbors(scene, patch, play, tryOn, conversation) {
     } else if (hearts < 2) {
       if (!hearts && !advance("meet")) return;
       const count = patch.harvest[crop];
-      if (!count) return show(person.request + "\n\nGrow one on Bloom Isle.", { item: crop });
+      if (!count) return show(person.request + "\n\nGrow one on Bloom Isle.");
       show(person.request, {
-        item: crop, button: "Give 1 " + crop + " · " + count + " in bag", dismiss: "Maybe later",
+        button: "Give 1 " + crop + " · " + count + " in bag", dismiss: "Maybe later",
         accept() { if (advance("give")) visit(person); },
       });
     } else show(hearts === 2 ? person.thanks : person.chat);

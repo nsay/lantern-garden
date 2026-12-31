@@ -490,7 +490,6 @@ function startGame() {
       id: "pip", name: "Pip", hearts: friends.level("pip"),
       text: invite ? "My picnic guests got lost! Can you find two little fireflies?" :
         "Two flowers, two fireflies, and just enough berries for us! This picnic is yours.",
-      item: invite ? "fireflies" : null,
       button: invite ? "Let’s look!" : "Set up the picnic",
       accept() {
         visitDialog.close();
@@ -501,9 +500,9 @@ function startGame() {
   }
 
   function chat(id, turn = friends.talk(id)) {
-    const { name, text, button, item, next } = turn;
+    const { name, text, button, next } = turn;
     conversation.show({
-      id, name, text, item, hearts: friends.level(id),
+      id, name, text, hearts: friends.level(id),
       button: next ? button : null,
       dismiss: next ? "Maybe later" : button,
       accept() {
@@ -614,7 +613,6 @@ function startGame() {
       id: "moth", name: "Moth", hearts: friends.level("moth"),
       text: meet ? "I keep bumping into my own doorstep. Could you find a seed and grow me a light?" :
         "I can see my doorstep! Take this lantern. Where should it glow?",
-      item: meet ? "seed" : null,
       button: meet ? "I’ll find a seed" : "Place my lantern",
       accept() {
         visitDialog.close();

@@ -60,8 +60,8 @@ export function makeFriends(moth, pip, pack, saveNotice, play) {
   function talk(id) {
     const story = stories[id];
     const seen = shared[id];
-    const say = (text, button = "See you!", next, item) => ({
-      name: story.name, text, button, next, item,
+    const say = (text, button = "See you!", next) => ({
+      name: story.name, text, button, next,
     });
     const i = treasures.findIndex((item, index) => !seen.includes(item.name) && pack.count(index));
     if (i < 0) {
@@ -69,7 +69,7 @@ export function makeFriends(moth, pip, pack, saveNotice, play) {
       const visit = visits[id]++;
       if (missing.length) {
         const item = missing[visit % missing.length];
-        return say(item.hint + " Come show me!", "Let’s explore!", null, item.name);
+        return say(item.hint + " Come show me!", "Let’s explore!");
       }
       return say(story.chats[visit % story.chats.length]);
     }
@@ -86,7 +86,7 @@ export function makeFriends(moth, pip, pack, saveNotice, play) {
         return say(story.replies[i], "Best friends!", () => say(story.reward));
       }
       return say(story.replies[i]);
-    }, treasures[i].name);
+    });
   }
   return { hearts, talk, level: id => shared[id].length };
 }
