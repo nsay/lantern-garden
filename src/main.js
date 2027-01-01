@@ -7,7 +7,7 @@ import { grove, trailOpen, trailObjective } from "./trail.js";
 import { recipes } from "./recipes.js";
 import { makeWorkbench } from "./crafting.js";
 import { makeQuestLog, questEntries } from "./quest-log.js";
-import { makeConversation } from "./conversation.js";
+import { makeConversation, referenceText } from "./conversation.js";
 import { makeMarket } from "./market.js";
 import { bindGamepad, neighbor } from "./gamepad.js";
 import { makePatch } from "./patch.js";
@@ -199,9 +199,10 @@ function startGame() {
     mail.replaceChildren();
     for (const person of residents) {
       const hearts = patch.hearts(person.id);
-      if (hearts < 2) continue;
+      if (!hasLetter(person)) continue;
       const button = document.createElement("button");
-      button.textContent = (hearts === 2 ? "✉ New letter from " : "✉ Letter from ") + person.name;
+      const unread = hearts === 2;
+      referenceText(button, (unread ? "✉ New letter from " : "✉ Letter from ") + person.name);
       button.onclick = () => { menu.close(); visit(person, true); };
       mail.append(button);
     }
@@ -409,7 +410,10 @@ function startGame() {
   const wardrobe = makeWardrobe(player, patch.owns);
   const conversation = makeConversation();
   const visitDialog = conversation.dialog;
-  const { residents, visit } = makeNeighbors(scene, patch, play, wardrobe.open, conversation);
+  visitDialog.addEventListener("close", () => {
+    if (visitDialog.classList.contains("letter") && !wardrobe.dialog.open) openMenu("friends");
+  });
+  const { residents, visit, hasLetter } = makeNeighbors(scene, patch, play, wardrobe, conversation);
   function visitNeighbor(person) {
     menu.close();
     stopWalking();

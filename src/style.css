@@ -706,13 +706,18 @@ button:focus-visible {
 #visit .quest-offer-badge { flex: none; }
 #visit p { white-space: pre-line; line-height: 1.45; margin: 12px 0; }
 #visit button, #letters button { width: 100%; margin-top: 7px; }
-#visit button:not(.farewell), #menu #letters button { background: #ffce8c; }
-#visit:not(.letter) { background: #28504a; border-color: #6a9587; }
-#visit:not(.letter) .farewell { background: #203637; color: #fff2d4; }
-#visit:not(.letter) button[hidden] + .farewell { background: #ffce8c; color: #332522; }
-#visit.letter { background: #fff1d5; color: #553529; border: 6px double #c4885e; }
+#visit button:not(.farewell) { background: #ffce8c; }
+#menu #letters button {
+  -webkit-appearance: none;
+  appearance: none;
+  background: #b52b43;
+  color: #fff2d4;
+}
+#letters .request-item svg { background: #fff0cb; border-radius: 50%; }
+#visit { background: #28504a; border-color: #6a9587; }
+#visit .farewell { background: #203637; color: #fff2d4; }
+#visit button[hidden] + .farewell { background: #ffce8c; color: #332522; }
 #visit.letter p { text-align: left; }
-#visit.letter .farewell { background: #315850; color: #fff1d5; }
 #shortcuts .mail { position: relative; }
 #shortcuts .mail::after {
   content: "✉"; position: absolute; right: -3px; top: -4px; font-size: 16px;

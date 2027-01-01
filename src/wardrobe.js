@@ -30,6 +30,15 @@ function choices(field, owns) {
   return options;
 }
 
+function savedGifts(look, previous, owns) {
+  return neighbors.map(n => n.gift)
+    .filter(gift => owns(gift.id) && (
+      (Array.isArray(previous) && previous.includes(gift.id)) ||
+      look[gift.field] === (gift.value ?? gift.label)
+    ))
+    .map(gift => gift.id);
+}
+
 function loadAppearance(owns) {
   let data;
   try { data = JSON.parse(localStorage.getItem(key)); } catch { /* Use the original look. */ }
@@ -38,6 +47,8 @@ function loadAppearance(owns) {
     const options = choices(field, owns);
     look[field] = (options.find(([, value]) => value === data?.[field]) ?? options[0])[1];
   }
+  // Older saves only record the currently worn gift.
+  look.savedGifts = savedGifts(look, data?.savedGifts, owns);
   return look;
 }
 
@@ -133,6 +144,7 @@ export function makeWardrobe(player, owns) {
   dialog.querySelector("#discard").onclick = () => dialog.close();
   dialog.querySelector("#wear").onclick = () => {
     draft.name = name.value.trim();
+    draft.savedGifts = savedGifts(draft, saved.savedGifts, owns);
     try {
       localStorage.setItem(key, JSON.stringify(draft));
     } catch {
@@ -161,5 +173,5 @@ export function makeWardrobe(player, owns) {
     preview.model.rotation.y = angle + Math.sin(t * 1.6) * 0.17;
     render();
   }
-  return { dialog, open, animate, mapProfile };
+  return { dialog, open, animate, mapProfile, hasSavedGift: id => saved.savedGifts.includes(id) };
 }

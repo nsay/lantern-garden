@@ -49,7 +49,7 @@ One daisy buys a Daisy pin (5 coins). Players can also save for a Starlight dres
 
 Fern reads beside the market path in Whispering Woods. A pressed daisy marks the page where her dragon sneezes. Lark practices by Moonbeam Creek. A strawberry helps her find her voice for a first concert. Both stories are available from the start.
 
-Each friend gives a heart for meeting, a second for a gift, and a third for reading the letter in Friends. The player chooses whether to hand over one harvested crop. A flower badge marks the visit on the neighbor’s scarf. Letters arrive immediately and can be reread. Fern sends bunny ears and Lark sends a blue plumed cap. Both gifts stay in the wardrobe even if the player cancels the preview.
+Each friend gives a heart for meeting, a second for a gift, and a third for reading the letter in Friends. The player chooses whether to hand over one harvested crop. A flower badge marks the visit on the neighbor’s scarf. Letters arrive immediately and can be reread until the player saves an outfit wearing the gift. The mail badge stays visible while any letters remain. Fern sends bunny ears and Lark sends a blue plumed cap. Both gifts stay in the wardrobe even if the player cancels the preview.
 
 ### Conversations
 

@@ -49,15 +49,20 @@ function makeNeighbor(scene, person) {
   } };
 }
 
-export function makeNeighbors(scene, patch, play, tryOn, conversation) {
+export function makeNeighbors(scene, patch, play, wardrobe, conversation) {
   const residents = neighbors.map(person => makeNeighbor(scene, person));
   const shortcut = document.querySelector('[data-panel="friends"]');
+  function hasLetter({ id, gift }) {
+    return patch.hearts(id) >= 2 && !wardrobe.hasSavedGift(gift.id);
+  }
   function updateMail() {
     const unread = neighbors.some(n => patch.hearts(n.id) === 2);
-    shortcut.classList.toggle("mail", unread);
-    shortcut.setAttribute("aria-description", unread ? "New mail" : "View friendships and letters");
+    const hasMail = neighbors.some(hasLetter);
+    shortcut.classList.toggle("mail", hasMail);
+    shortcut.setAttribute("aria-description", unread ? "New mail" : hasMail ? "Letters available" : "View friendships and letters");
   }
   updateMail();
+  wardrobe.dialog.addEventListener("close", updateMail);
 
   function visit(person, letter = false, offerTrail = true) {
     const { id, name, crop, gift } = person;
@@ -79,7 +84,7 @@ export function makeNeighbors(scene, patch, play, tryOn, conversation) {
       if (hearts === 3 || (hearts === 2 && advance("read"))) {
         show(person.letter, {
           button: "Try on · " + gift.label,
-          accept() { conversation.dialog.close(); tryOn(gift); },
+          accept() { conversation.dialog.close(); wardrobe.open(gift); },
         });
       }
     } else if (questOffer === "trail") {
@@ -120,5 +125,5 @@ export function makeNeighbors(scene, patch, play, tryOn, conversation) {
       });
     } else show(hearts === 2 ? person.thanks : person.chat);
   }
-  return { residents, visit };
+  return { residents, visit, hasLetter };
 }
