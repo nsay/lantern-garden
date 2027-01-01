@@ -1,4 +1,5 @@
 import { advanceTrail, wick } from "./trail.js";
+import { referenceText } from "./conversation.js";
 import { hollowAction, hollowObjective, moonflower, moonflowerBed, moonflowerGrowMs } from "./hollow.js";
 import { neighbors, advanceVisit } from "./visits.js";
 import { buyItem, stock } from "./catalog.js";
@@ -181,7 +182,7 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
     const status = moonflowerStatus(Date.now());
     shownStage = status.stage;
     title.textContent = active === "clearing" ? "Moonflower Hollow" : "Overgrown lantern";
-    prompt.textContent = status.text;
+    referenceText(prompt, status.text);
     options.replaceChildren();
     if (status.stage === "seed") {
       choice("Plant moonflower · " + moonflowerGrowMs / 1000 + "s", () => {
@@ -215,7 +216,7 @@ export function makePatch(scene, { play, showPlace, saveNotice, water }) {
     if (dialog.open && typeof active === "string") {
       const status = moonflowerStatus(now);
       if (shownStage !== status.stage) showMoonflowers();
-      else if (prompt.textContent !== status.text) prompt.textContent = status.text;
+      else if (prompt.textContent !== status.text) referenceText(prompt, status.text);
     }
     return opened;
   }

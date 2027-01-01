@@ -66,7 +66,7 @@ Talk to Lark, craft a lantern wick on Bloom Isle, and follow the west bank of Mo
 
 ## Phase 12 · Butterfly catching
 
-Watch for the Goldenwing on the far side of the Waterfall Grove bridge. Try while it’s flying, then catch it when it rests. It flies between two flowers and can be caught again. Reload and check the first catch in the Backpack.
+Watch for the Goldenwing on the far side of the Waterfall Grove bridge. Try while it’s flying, then catch it when it rests. It flies between two flowers until caught. Reload and check that the Goldenwing stays in Collections and disappears from the grove.
 
 ## Phase 13 · Living world (in progress)
 

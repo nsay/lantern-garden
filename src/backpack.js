@@ -72,22 +72,21 @@ export function makeBackpack(scene, acorns, saveNotice) {
   }
 
   const collection = document.querySelector("#collection");
-  const discoveries = sets.flatMap(set => set.items.map(item => {
-    const tile = itemTile(item, set.icon);
+  function discoveryTile(item, symbol) {
+    const tile = itemTile(item, symbol);
     const status = document.createElement("span");
     status.className = "item-status";
     status.textContent = " (not yet found)";
     tile.append(status);
     collection.append(tile);
-    return { item, tile, status };
-  }));
-  function showDiscoveries() {
-    for (const { item, tile, status } of discoveries) {
-      const missing = !found.has(item.name);
-      tile.classList.toggle("missing", missing);
-      status.hidden = !missing;
-    }
+    return collected => {
+      tile.classList.toggle("missing", !collected);
+      status.hidden = collected;
+    };
   }
+  const discoveries = sets.flatMap(set => set.items.map(item => discoveryTile(item, set.icon)));
+  const showDrop = discoveryTile({ name: "Mistdrop", color: 0xd9adff }, "mistdrop");
+  const showButterfly = discoveryTile({ name: "Goldenwing", color: 0xffbc69 }, "goldenwing");
 
   const harvestList = document.querySelector("#harvest");
   const harvestTiles = crops.map(crop => {
@@ -108,7 +107,7 @@ export function makeBackpack(scene, acorns, saveNotice) {
   }
   for (const tab of tabs) tab.onclick = () => selectTab(tab);
 
-  showDiscoveries();
+  discoveries.forEach((show, index) => show(found.has(items[index].name)));
   function collect(position) {
     const index = objects.findIndex(object => object.visible && position.distanceToSquared(object.position) < 0.85);
     if (index < 0) return;
@@ -119,7 +118,7 @@ export function makeBackpack(scene, acorns, saveNotice) {
     } catch {
       saveNotice.hidden = false;
     }
-    showDiscoveries();
+    discoveries[index](true);
     const set = sets.findIndex(entry => entry.items.includes(items[index]));
     return count(set) === 3 ? sets[set].prize + " unlocked!" : items[index].name + " · " + count(set) + "/3";
   }
@@ -130,11 +129,9 @@ export function makeBackpack(scene, acorns, saveNotice) {
       tile.classList.toggle("missing", quantity === 0);
     }
   }
-  const dropTile = itemTile({ name: "Mistdrop", color: 0xd9adff }, "mistdrop");
-  const butterflyTile = itemTile({ name: "Goldenwing", color: 0xffbc69 }, "goldenwing");
   function showInventory(harvest, coins, hasDrop, hasButterfly) {
-    if (hasDrop && !dropTile.isConnected) collection.insertBefore(dropTile, butterflyTile.isConnected ? butterflyTile : null);
-    if (hasButterfly && !butterflyTile.isConnected) collection.append(butterflyTile);
+    showDrop(hasDrop);
+    showButterfly(hasButterfly);
     updateHarvest(harvest);
     document.querySelector("#pack-coins").textContent = coins;
     selectTab(tabs[0]);

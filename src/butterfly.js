@@ -46,13 +46,16 @@ export function makeGroveButterfly(scene) {
 
   let perch = 0, elapsed = 0, resting = true;
   garden.visible = false;
+  function hide() {
+    root.visible = ring.visible = false;
+  }
   function release() {
     resting = false;
     elapsed = 0;
   }
   function update(delta, unlocked, active, reducedMotion) {
     garden.visible = unlocked;
-    if (!unlocked) return;
+    if (!unlocked || !root.visible) return;
     if (active) elapsed += delta;
     if (resting && elapsed >= restSeconds) release();
     else if (!resting && elapsed >= flightSeconds) {
@@ -74,5 +77,5 @@ export function makeGroveButterfly(scene) {
     ring.position.x = root.position.x;
     ring.position.z = root.position.z;
   }
-  return { root, update, release, get visible() { return garden.visible; }, get resting() { return resting; } };
+  return { root, update, hide, get visible() { return garden.visible && root.visible; }, get resting() { return resting; } };
 }

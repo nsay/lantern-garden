@@ -331,6 +331,7 @@ function startGame() {
     else walkTo(new THREE.Vector3(spot.approachX, 0, spot.approachZ), open);
   }
   const butterfly = makeGroveButterfly(scene);
+  if (patch.caughtButterfly) butterfly.hide();
   function nearButterfly() {
     const playerPos = player.root.position;
     const spot = butterfly.root.position;
@@ -349,11 +350,11 @@ function startGame() {
       return;
     }
     stopWalking();
-    const firstCatch = !patch.caughtButterfly;
     if (!patch.recordButterfly()) return;
-    butterfly.release();
+    butterfly.hide();
+    updateGuide();
     play("pickup");
-    showPlace(firstCatch ? "Goldenwing butterfly found!" : "You caught and released a Goldenwing!");
+    showPlace("Goldenwing butterfly found!");
   }
   setTrailOpen(trailOpen(patch.trail));
   function useLamp() {
