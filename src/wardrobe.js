@@ -1,3 +1,4 @@
+import { wardrobeIcon } from "./wardrobe-icons.js";
 import { neighbors } from "./visits.js";
 import { stock } from "./catalog.js";
 import * as THREE from "three";
@@ -96,12 +97,22 @@ export function makeWardrobe(player, owns) {
     return { name: saved.name || "You", portrait };
   }
 
+  function hex(value) {
+    return "#" + value.toString(16).padStart(6, "0");
+  }
+
   function refresh() {
     preview.dress(draft);
-    for (const button of panel.querySelectorAll("button")) {
-      const { field, label } = button.dataset;
+    dialog.style.setProperty("--hair", hex(draft.hair));
+    dialog.style.setProperty("--skin", hex(draft.skin));
+    for (const row of panel.children) {
+      const field = row.dataset.field;
       const active = !(draft.dress && ["shirt", "pants"].includes(field));
-      button.setAttribute("aria-pressed", active && choices(field, owns).some(([k, v]) => k === label && v === draft[field]));
+      const selected = active && choices(field, owns).find(([, value]) => value === draft[field]);
+      row.querySelector("legend span").textContent = selected ? selected[0] : "";
+      for (const button of row.querySelectorAll("button")) {
+        button.setAttribute("aria-pressed", Boolean(selected && button.dataset.label === selected[0]));
+      }
     }
   }
 
@@ -111,16 +122,27 @@ export function makeWardrobe(player, owns) {
     for (const field of pages[page]) {
       const row = document.createElement("fieldset");
       const title = document.createElement("legend");
+      row.dataset.field = field;
       title.textContent = fields[field][0];
+      const selection = document.createElement("span");
+      selection.setAttribute("aria-hidden", "true");
+      title.append(selection);
       row.append(title);
-      for (const [label, value] of choices(field, owns)) {
+      const options = choices(field, owns);
+      if (field === "hat") {
+        // Show the remove option first while preserving Sprout as the default hat.
+        const none = options.findIndex(([label]) => label === "None");
+        options.unshift(...options.splice(none, 1));
+      }
+      row.style.setProperty("--columns", options.length);
+      for (const [label, value] of options) {
         const button = document.createElement("button");
         button.dataset.field = field;
         button.dataset.label = label;
         button.setAttribute("aria-label", label);
         button.title = label;
-        if (typeof value === "number") button.style.setProperty("--swatch", "#" + value.toString(16).padStart(6, "0"));
-        else button.textContent = label;
+        const icon = wardrobeIcon(field, label, value);
+        button.append(icon ?? label);
         button.onclick = () => {
           draft[field] = value;
           if (field === "shirt" || field === "pants") draft.dress = null;

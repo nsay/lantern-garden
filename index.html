@@ -463,12 +463,26 @@
         <div class="mirror">
           <h2 id="wardrobe-title">My wardrobe</h2>
           <canvas aria-label="Gardener preview"></canvas>
-          <button id="turn" autofocus><span aria-hidden="true">↻</span> Turn</button>
-          <label>Name <input maxlength="14" placeholder="Gardener" autocomplete="off"></label>
+          <button id="turn" autofocus aria-label="Turn gardener" title="Turn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 7M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <label><input aria-label="Name" maxlength="14" placeholder="Gardener" autocomplete="off"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m4 15 11-11 5 5-11 11-6 1zm12-12 1-1q1-1 2 0l3 3q1 1 0 2l-1 1z"/></svg></label>
         </div>
         <div class="dresser">
           <nav aria-label="Wardrobe categories"></nav>
-          <div class="choices"></div>
+          <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+            <defs>
+              <radialGradient id="locks" cx=".35" cy=".2" r=".85">
+                <stop stop-color="var(--hair-light)"/><stop offset=".56" stop-color="var(--hair)"/><stop offset="1" stop-color="var(--hair-dark)"/>
+              </radialGradient>
+              <radialGradient id="complexion" cx=".5" cy=".4" r=".62">
+                <stop stop-color="var(--skin-light)"/><stop offset="1" stop-color="var(--skin)"/>
+              </radialGradient>
+              <radialGradient id="leaf" cx=".3" cy=".2" r=".9"><stop stop-color="#def582"/><stop offset="1" stop-color="#78a634"/></radialGradient>
+              <radialGradient id="straw" cx=".4" cy=".25" r=".8"><stop stop-color="#fff0a5"/><stop offset="1" stop-color="#d79845"/></radialGradient>
+              <radialGradient id="ribbon" cx=".4" cy=".2" r=".85"><stop stop-color="#ff9285"/><stop offset="1" stop-color="#c6334a"/></radialGradient>
+              <radialGradient id="ivory" cx=".4" cy=".3" r=".8"><stop stop-color="#fffbed"/><stop offset="1" stop-color="#ebbd88"/></radialGradient>
+            </defs>
+          </svg>
+          <div class="choices" data-dialog-scroll></div>
           <div role="status"></div>
           <footer><button id="discard">Cancel</button><button id="wear">Save</button></footer>
         </div>
