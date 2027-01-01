@@ -102,17 +102,17 @@ button:focus-visible {
 
 #garden { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .night { background: #171b36; }
-#visit, #market, #patch, #crafting, #cottage-decor, #reset-character, #menu {
+dialog {
   width: min(355px, 94vw);
   max-height: 90dvh;
   border-radius: 26px;
-  border: 1px solid #ffedbf80;
+  border: 1px solid #ffdfaa;
   color: #fff2d4;
-  background: #203637f7;
+  background: #203637;
   text-align: center;
   padding: 20px;
 }
-#visit::backdrop, #market::backdrop, #patch::backdrop, #crafting::backdrop, #cottage-decor::backdrop, #reset-character::backdrop, #menu::backdrop { background: #10233666; }
+dialog::backdrop { background: #10233666; }
 #visit-name, #market-title, #patch-title, #crafting-title, #cottage-decor-title, #reset-title, #panel-title { font: 600 26px "Fraunces Variable", serif; margin: 0 0 12px; }
 #visit button, #market button, #patch button, #crafting button, #cottage-decor button, #reset-character button, #menu button {
   min-height: 46px;
@@ -344,8 +344,6 @@ button:focus-visible {
 #menu:has(#quests:not([hidden])) {
   width: min(416px, 96vw);
   padding: clamp(10px, 4vw, 18px);
-  background: #203637;
-  border-color: #ffdfaa;
   transform: translateZ(0);
 }
 #menu:has(#pack:not([hidden])) .menu-header {
@@ -545,14 +543,8 @@ button:focus-visible {
   width: min(368px, 96vw);
   max-width: 96vw;
   max-height: 96dvh;
-  color: #fff1d6;
-  border: 1px solid #ffedbf80;
-  border-radius: 26px;
-  background: #203637;
-  text-align: center;
   font-size: 14px;
 }
-#wardrobe::backdrop { background: #12232cb3; }
 #wardrobe[open] { display: grid; gap: 10px; }
 .mirror {
   position: relative;
@@ -655,11 +647,6 @@ button:focus-visible {
   color: #ae591e; background: #ffcb52; border: 2px solid #ffeb8c;
   box-shadow: 0 2px #a16435; margin-right: 3px;
 }
-#market {
-  border-top: 12px solid transparent;
-  background: linear-gradient(#203637,#203637) padding-box,
-    repeating-linear-gradient(90deg,#e46c52 0 32px,#ffe5b6 32px 64px) border-box;
-}
 #market-title { margin-bottom: 5px; }
 #market p { font-size: 15px; margin: 10px 0 14px; }
 .offers { display: grid; gap: 7px; }
@@ -714,8 +701,7 @@ button:focus-visible {
   color: #fff2d4;
 }
 #letters .request-item svg { background: #fff0cb; border-radius: 50%; }
-#visit { background: #28504a; border-color: #6a9587; }
-#visit .farewell { background: #203637; color: #fff2d4; }
+#visit .farewell { background: #28504a; color: #fff2d4; }
 #visit button[hidden] + .farewell { background: #ffce8c; color: #332522; }
 #visit.letter p { text-align: left; }
 #shortcuts .mail { position: relative; }
