@@ -67,7 +67,7 @@ Moth, Pip, Fern, and Lark share a portrait dialog. Three hearts beneath the frie
 | Surface | Design decision |
 | --- | --- |
 | Garden | Drag anywhere to steer. Release to stop. Tapping a spot or an object is also supported. Keep the walking area clear of permanent movement controls. |
-| Backpack | Show one named tile per item in Found and Harvest. Fade the icons for missing discoveries and crops with zero stock. Show harvest counts on the tiles and Glow Coins in the header. |
+| Backpack | Show one named tile per item in Harvest and Collections. Fade the icons for missing discoveries and crops with zero stock. Show harvest counts on the tiles and Glow Coins in the header. |
 | Friends | Match portraits across the garden, menu, and map. Open with neutral cards. Show **Talk** when a conversation is available. |
 | Quests | Show quest titles and objectives in In Progress and Completed tabs. Keep collection progress and reward hints with their quests. |
 | Map | Show the island’s actual geography. Match character portraits to the legend and keep the player marker readable near friends. Let the player plan her own route. |

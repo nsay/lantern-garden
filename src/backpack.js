@@ -131,10 +131,10 @@ export function makeBackpack(scene, acorns, saveNotice) {
     }
   }
   const dropTile = itemTile({ name: "Mistdrop", color: 0xd9adff }, "mistdrop");
-  const butterflyTile = itemTile({ name: "Goldenwing butterfly", color: 0xffbc69 }, "goldenwing");
+  const butterflyTile = itemTile({ name: "Goldenwing", color: 0xffbc69 }, "goldenwing");
   function showInventory(harvest, coins, hasDrop, hasButterfly) {
+    if (hasDrop && !dropTile.isConnected) collection.insertBefore(dropTile, butterflyTile.isConnected ? butterflyTile : null);
     if (hasButterfly && !butterflyTile.isConnected) collection.append(butterflyTile);
-    if (hasDrop && !dropTile.isConnected) collection.append(dropTile);
     updateHarvest(harvest);
     document.querySelector("#pack-coins").textContent = coins;
     selectTab(tabs[0]);
