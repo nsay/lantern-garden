@@ -109,7 +109,12 @@ export function makeQuestLog() {
     if (completedCount === entries.length) {
       const empty = document.createElement("p");
       empty.className = "quest-empty";
-      empty.textContent = "No quests in progress. Look for a gold ! above a friend with a new quest.";
+      const badge = document.createElement("span");
+      badge.className = "quest-hint-badge";
+      badge.setAttribute("role", "img");
+      badge.setAttribute("aria-label", "quest marker");
+      badge.textContent = "!";
+      empty.append("No quests in progress. Look for a ", badge, " above a friend with a new quest.");
       active.append(empty);
     }
     if (!completedCount) {

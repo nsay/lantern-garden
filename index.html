@@ -9,7 +9,6 @@
   <body>
     <main class="game">
       <canvas id="garden" aria-label="A 3D garden at twilight"></canvas>
-      <div id="lesson" hidden><span aria-hidden="true">☝</span>Drag to walk · Tap to explore</div>
       <div id="place" role="status"></div>
       <svg width="0" height="0" style="position:absolute" aria-hidden="true">
         <defs>
@@ -475,10 +474,9 @@
         </div>
       </dialog>
       <div class="guide">
-        <p id="hint" role="status">
+        <p id="garden-status" role="status" hidden>
           <svg id="watering-icon" aria-hidden="true" hidden><use href="#water-drop"/></svg>
-          <span id="message">Tap the ground to walk.</span>
-          <span id="bed-hint" hidden>More beds at Maple’s Market → Garden.</span>
+          <span id="message"></span>
         </p>
         <div class="actions">
           <button id="action" type="button" hidden></button>

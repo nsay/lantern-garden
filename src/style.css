@@ -49,7 +49,7 @@ body {
   pointer-events: none;
 }
 
-#hint {
+#garden-status {
   margin: 0;
   padding: 10px 18px;
   border: 1px solid #d9dab84a;
@@ -63,7 +63,6 @@ body {
 }
 
 #watering-icon { width: 24px; height: 24px; vertical-align: middle; margin-inline-end: 4px; }
-#bed-hint { display: block; margin-top: 3px; color: #ffdda4; font-size: 14px; }
 
 #save-notice {
   margin: 0;
@@ -125,7 +124,7 @@ dialog::backdrop { background: #10233666; }
 #audio { margin-top: 10px; }
 #close { grid-column: 1 / -1; }
 #menu #close { width:100%; margin-top: 14px; background: #ffce8c; }
-#lesson, #place {
+#place {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
@@ -134,11 +133,7 @@ dialog::backdrop { background: #10233666; }
   font-weight: 750;
   text-shadow: 0 2px 6px #102336, 0 1px 3px #102336;
 }
-#lesson { bottom: 13%; width: 92%; font-size: 16px; }
-#lesson span { display: block; font-size: 40px; animation: drag 1.7s ease-in-out infinite; }
 #place { top: max(24px, env(safe-area-inset-top)); width: 100%; font: 600 25px "Fraunces Variable", serif; }
-@keyframes drag { 0%,100% {transform: translate(-24px,0); opacity: 0} 40%,70% {opacity:1} 80% {transform: translate(24px,-28px)} }
-@media (prefers-reduced-motion: reduce) { #lesson span { animation: none; } }
 @media (max-height: 460px) { .guide { bottom: max(8px,env(safe-area-inset-bottom)); } }
 
 @media (orientation: landscape) and (max-height: 500px) {
@@ -157,7 +152,6 @@ dialog::backdrop { background: #10233666; }
     width: clamp(115px, (100vw - 106dvh) / 2 - 16px, 230px);
     transform: none;
   }
-  .inside #hint { padding: 10px; border-radius: 14px; }
 }
 
 
@@ -234,13 +228,17 @@ dialog::backdrop { background: #10233666; }
   inset-block-start: 7px;
   inset-inline-end: 7px;
 }
-#neighbors .friend-quest-badge, #visit .quest-offer-badge {
+#neighbors .friend-quest-badge, #visit .quest-offer-badge, .quest-hint-badge {
   width: 23px;
   line-height: 23px;
   border-radius: 50%;
   background: #ffce8c;
   color: #332522;
   font-weight: 800;
+}
+.quest-hint-badge {
+  display: inline-block;
+  text-align: center;
 }
 #neighbors .hearts { color: #ffabb3; }
 #neighbors .talk {
@@ -483,11 +481,16 @@ dialog::backdrop { background: #10233666; }
 }
 .item-grid .missing svg { opacity: 0.4; }
 .item-grid .item-name { overflow-wrap: anywhere; }
-.item-grid .item-count {
-  justify-self: end;
+#harvest li {
+  position: relative;
+  padding-top: 24px;
+}
+#harvest .item-count {
+  position: absolute;
+  top: 3px;
+  right: 4px;
   min-width: 24px;
-  max-width: 100%;
-  margin-inline-end: 3px;
+  max-width: calc(100% - 8px);
   padding: 2px 5px;
   border-radius: 12px;
   background: #132d31;
@@ -793,23 +796,24 @@ dialog::backdrop { background: #10233666; }
   background: #31584e;
   color: #fff2d4;
   border: 2px solid #6c9181;
-  padding: 6px;
+  padding: 24px 6px 4px;
   min-width: 0;
 }
 #crafting .recipe-tile[aria-pressed="true"] { border-color: #f9cb78; }
-.recipe-tile svg { width: min(62px, 100%); height: 62px; }
+.recipe-tile svg { width: min(50px, 100%); height: 50px; }
 .recipe-tile.missing svg { opacity: 0.45; }
 .recipe-label { font-size: 13px; line-height: 1.15; }
 .recipe-owned {
   position: absolute;
+  top: 5px;
   right: 5px;
-  bottom: 24px;
   border: 1px solid #e9c98e;
   border-radius: 20px;
   background: #203b38;
   padding: 1px 6px;
   font-size: 12px;
   font-weight: 800;
+  line-height: 14px;
 }
 .recipe-owned .visually-hidden { position: absolute; inset: auto; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #recipe-card {
@@ -872,10 +876,10 @@ dialog::backdrop { background: #10233666; }
     max-height: 150px;
     gap: 6px;
   }
-  #crafting .recipe-tile { align-items: center; padding: 4px; }
-  .recipe-tile svg { width: min(46px, 100%); height: 46px; }
+  #crafting .recipe-tile { align-items: center; padding: 20px 4px 4px; }
+  .recipe-tile svg { width: min(36px, 100%); height: 36px; }
   .recipe-label { display: none; }
-  .recipe-owned { right: 3px; bottom: 3px; padding: 0 5px; }
+  .recipe-owned { top: 3px; right: 3px; padding: 0 5px; }
 }
 
 

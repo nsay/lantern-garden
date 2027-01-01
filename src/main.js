@@ -2,7 +2,7 @@ import { dailyWeather, makeRain } from "./weather.js";
 import { catchRadius, makeGroveButterfly } from "./butterfly.js";
 import { makeGrove } from "./grove.js";
 import { makeHollow } from "./hollow-scene.js";
-import { hollowObjective, hollowRegion, moonflowerBed, moonflowerPatch } from "./hollow.js";
+import { moonflowerBed, moonflowerPatch } from "./hollow.js";
 import { grove, trailOpen, trailObjective } from "./trail.js";
 import { recipes } from "./recipes.js";
 import { makeWorkbench } from "./crafting.js";
@@ -30,6 +30,7 @@ import { questTitles, readPicnic, pipSpot, fireflySpots, petalColors, loadQuest,
 import { canWalk, findRoute, setHollowOpen, setTrailOpen } from "./walking.js";
 
 const canvas = document.querySelector("#garden");
+const status = document.querySelector("#garden-status");
 const message = document.querySelector("#message");
 const action = document.querySelector("#action");
 const saveNotice = document.querySelector("#save-notice");
@@ -40,6 +41,7 @@ function startGame() {
     renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   } catch (error) {
     message.textContent = "This browser couldn’t open the 3D garden.";
+    status.hidden = false;
     console.error(error);
     return;
   }
@@ -115,36 +117,16 @@ function startGame() {
   let region = destinations[0];
   let traveling = null;
   const menu = document.querySelector("#menu");
-  const lesson = document.querySelector("#lesson");
-  const hint = document.querySelector("#hint");
-  const wateringIcon = hint.querySelector("#watering-icon");
-  const bedHint = hint.querySelector("#bed-hint");
+  const wateringIcon = document.querySelector("#watering-icon");
   const questLog = makeQuestLog();
   const placeName = document.querySelector("#place");
   let placeTimer;
-  let hintTimer;
-  let lastHint;
+  let lastGuideState;
   function showPlace(name) {
     clearTimeout(placeTimer);
     placeName.textContent = name;
     placeTimer = setTimeout(() => { placeName.textContent = ""; }, 2200);
   }
-  try {
-    lesson.hidden = localStorage.getItem("lantern-garden:drag") === "seen";
-  } catch {
-    lesson.hidden = false;
-  }
-  function finishLesson() {
-    if (lesson.dataset.finished) return;
-    lesson.dataset.finished = "true";
-    lesson.hidden = true;
-    try {
-      localStorage.setItem("lantern-garden:drag", "seen");
-    } catch {
-      // The gesture still works without storage.
-    }
-  }
-  setTimeout(() => { lesson.hidden = true; }, 7500);
   const shortcuts = document.querySelector("#shortcuts");
   for (const button of shortcuts.querySelectorAll("button")) {
     button.onclick = () => openMenu(button.dataset.panel);
@@ -255,7 +237,6 @@ function startGame() {
   function openMenu(panel = "map") {
     if (menu.open) return backFromMenu();
     if (placing || visitDialog.open || selected !== null || wateringSince !== null) return;
-    finishLesson();
     stopWalking();
     updateGuide();
     for (const section of menu.querySelectorAll("section")) section.hidden = section.id !== panel;
@@ -396,7 +377,6 @@ function startGame() {
   const benchPosition = workbench.root.position;
   const benchApproach = new THREE.Vector3(benchPosition.x + 1.08, 0, benchPosition.z - 0.69);
   function useWorkbench() {
-    finishLesson();
     stopWalking();
     const open = () => {
       face(benchPosition);
@@ -532,7 +512,7 @@ function startGame() {
       dismiss: next ? "Maybe later" : button,
       accept() {
         const reply = next();
-        lastHint = null;
+        lastGuideState = null;
         updateGuide();
         chat(id, reply);
       },
@@ -678,7 +658,6 @@ function startGame() {
         decor.close();
         selectFurniture(room.items.length);
         pendingCraft = recipe.id;
-        roomHint("Choose a golden spot for " + recipe.name.toLowerCase() + ".");
       };
       row.append(label, button);
       decorItems.append(row);
@@ -692,14 +671,11 @@ function startGame() {
   }
   document.querySelector("#decor-close").onclick = () => decor.close();
 
-  function roomHint(text) {
-    clearTimeout(hintTimer);
-    hint.hidden = false;
-    const ready = selected === null && craftedRecipes().length > 0;
-    message.textContent = text;
-    action.hidden = selected === null && !ready;
-    action.textContent = ready ? "Crafted furniture" : "Cancel";
-    if (selected === null) hintTimer = setTimeout(() => { hint.hidden = true; }, 4200);
+  function updateRoomAction() {
+    status.hidden = true;
+    const movingFurniture = selected !== null;
+    action.hidden = !movingFurniture && !craftedRecipes().length;
+    action.textContent = movingFurniture ? "Cancel" : "Crafted furniture";
   }
 
   function switchRoom(next) {
@@ -721,11 +697,11 @@ function startGame() {
       canvas.setAttribute("aria-label", "My cottage");
       player.root.position.set(0, 0, 1.94);
       area.textContent = "My cottage";
-      roomHint("Tap the pink wardrobe to dress up. Tap furniture to move it or the rug to change colors.");
+      updateRoomAction();
     } else {
       canvas.setAttribute("aria-label", "A 3D garden at twilight");
       player.root.position.set(doorway.x, elevation(doorway.x), 1.25);
-      lastHint = null;
+      lastGuideState = null;
       updateGuide();
     }
     player.model.rotation.y = 0;
@@ -761,7 +737,7 @@ function startGame() {
     pendingCraft = null;
     shortcuts.hidden = selected !== null;
     room.refresh(selected);
-    roomHint(selected === null ? "Tap the green mat to go outside." : "Tap a golden spot.");
+    updateRoomAction();
   }
 
   function tapRoom() {
@@ -799,82 +775,31 @@ function startGame() {
       showPlace(region.name);
     }
     const exploring = region !== destinations[0] || traveling;
-    const busy = visitDialog.open || placing || wateringSince !== null;
-    const showBedHint = region === bloom && !traveling && !busy && !patch.owns("beds");
-    const butterflyNearby = region === grove && nearButterfly();
-    const canCatch = butterflyNearby && butterfly.resting;
-    const lanternNearby = region === grove && player.root.position.distanceTo(hollow.entrance.position) < 2.4;
-    const state = [step, butterflyNearby, canCatch, lanternNearby, patch.caughtButterfly, patch.trail, patch.hollow.stage, region.name, traveling?.name, visitDialog.open, placing, invalidSpot,
-      wateringSince, showBedHint, picnic.found.join(), Boolean(picnic.mat), pack.found.size].join("|");
-    if (state === lastHint) return;
-    lastHint = state;
-    shortcuts.hidden = Boolean(busy);
-    area.textContent = region.name;
-    const instructions = {
-      invite: "Pip has something to tell you!",
-      hunt: picnic.found.some(Boolean) ? "One more firefly to find!" : "Find two golden fireflies.",
-      sow: "They brought a star seed! Plant it.",
-      drink: "Tap the starflower to water it.",
-      thanks: "The guests are here! Go see Pip.",
-      decorate: picnic.mat ? "Show your finds to Pip and Moth, or tap a flower to change its color." : "Choose a picnic spot.",
-      meet: "Moth has something to tell you. Tap Moth by the pond.",
-      seed: "Find the seed by the pond.",
-      plant: "Choose where to plant your seed.",
-      water: "Tap the glowflower to water it.",
-      reward: "It bloomed! Go tell Moth.",
-      lantern: quest.lantern ? "Your garden is glowing." : "Find a home for your lantern.",
-    };
-    let text = instructions[step];
+    const watering = wateringSince !== null;
+    const busy = visitDialog.open || placing || watering;
     let buttonText = "";
     if (exploring && !busy) {
-      text = traveling ? "Walking to " + traveling.name + "…" : region.name;
-      if (!traveling && region === destinations[1]) {
-        text = pack.count(0) === 3 ? "You found all three acorns!" : "Find the glowing acorns · " + pack.count(0) + " / 3";
-      }
-      if (!traveling && region === destinations[2]) {
-        text = pack.count(1) === 3 ? "Try the stepping stones downstream." : "Look for crystals on both banks · " + pack.count(1) + " / 3";
-      }
-      if (!traveling && region === grove) {
-        if (canCatch) {
-          text = "The butterfly is resting.";
-          buttonText = "Catch butterfly";
-        } else if (butterflyNearby) text = "Wait for the butterfly to land.";
-        else if (patch.trail !== "found") text = trailObjective(patch.trail);
-        else if (patch.hollow.stage === "seed") text = lanternNearby ? "Tap the soil to plant your moonflower." : "Follow the stones east to the moonflower bed.";
-        else if (patch.hollow.stage === "dry") text = hollowObjective("dry");
-        else if (lanternNearby && patch.hollow.stage === "open") text = "Follow the lantern path into Moonflower Hollow.";
-        else text = patch.caughtButterfly ? "Waterfall Grove" : "Look for a golden butterfly just above the stone path.";
-      }
-      if (!traveling && region === hollowRegion) text = "Pick moonflowers for a cottage lantern.";
-      if (!traveling && region === destinations[2] && patch.trail === "ready") text = trailObjective("ready");
-      if (!traveling && region === destinations[3]) {
-        text = "Follow the path south to Bloom Isle.";
-      }
-      if (!traveling && region === market) {
-        text = "Visit Maple’s stall to sell your harvest.";
-      }
-      if (!traveling && region === bloom) {
-        text = patch.planter ? "Use the workbench to craft, or tend your beds."
-          : patch.started() ? "Tap a bed to check your plants." : "Tap a bed to plant your first seed.";
-      }
+      if (!traveling && region === grove && nearButterfly() && butterfly.resting) buttonText = "Catch butterfly";
     } else if (placing) {
-      text = placing === "mat" ? "Tap the grass for your picnic." : "Tap the grass to set down your lantern.";
-      if (invalidSpot) text = "Pick an open spot on the grass.";
       buttonText = "Cancel";
-    } else if (wateringSince !== null) {
-      text = "A little sip…";
-    } else if (step === "decorate" && !picnic.mat) {
+    } else if (!watering && step === "decorate" && !picnic.mat) {
       buttonText = "Place picnic";
-    } else if (step === "lantern") {
+    } else if (!watering && step === "lantern") {
       buttonText = "Place lantern";
     }
-    clearTimeout(hintTimer);
-    wateringIcon.toggleAttribute("hidden", wateringSince === null);
-    bedHint.hidden = !showBedHint;
-    hint.hidden = visitDialog.open || !lesson.hidden || Boolean(traveling);
-    if (!buttonText && !busy) hintTimer = setTimeout(() => { hint.hidden = true; }, 3400);
-    if (message.textContent !== text) message.textContent = text;
-    if (action.textContent !== buttonText) action.textContent = buttonText;
+
+    const placementError = Boolean(placing && invalidSpot);
+    const showStatus = !visitDialog.open && !traveling && (watering || placementError);
+    const state = [region.name, Boolean(busy), buttonText, watering, placementError, showStatus].join("|");
+    if (state === lastGuideState) return;
+    lastGuideState = state;
+
+    shortcuts.hidden = Boolean(busy);
+    area.textContent = region.name;
+    wateringIcon.toggleAttribute("hidden", !watering);
+    message.textContent = placementError ? "Pick an open spot on the grass." : "";
+    status.hidden = !showStatus;
+    action.textContent = buttonText;
     action.hidden = !buttonText;
   }
 
@@ -937,7 +862,6 @@ function startGame() {
     tap: handleTap,
     blocked: () => Boolean(selected !== null || visitDialog.open || placing || shop.dialog.open || patch.dialog.open || workbench.dialog.open || decor.open || wardrobe.dialog.open || menu.open || wateringSince !== null),
     interrupt() {
-      finishLesson();
       stopWalking();
     },
     menu: openMenu,
@@ -978,7 +902,6 @@ function startGame() {
 
   function handleTap(event) {
     if (visitDialog.open || wateringSince !== null || menu.open) return;
-    finishLesson();
     const rect = canvas.getBoundingClientRect();
     cursor.set((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2);
     raycaster.setFromCamera(cursor, camera);
@@ -1141,7 +1064,6 @@ function startGame() {
   }
 
   function controllerAction(command) {
-    finishLesson();
     if (wateringSince !== null) return;
     if (["pack", "quests", "friends", "map", "settings"].includes(command)) return openMenu(command);
     if (command === "back") {
@@ -1185,7 +1107,6 @@ function startGame() {
       if (!padPrompt.hidden) padPrompt.hidden = true;
       return;
     }
-    finishLesson();
     if (cursorRing.parent !== player.root.parent) player.root.parent.add(cursorRing);
     let label, point;
     if (placing) {
