@@ -3,12 +3,13 @@ import UIKit
 
 extension Meadow {
     func makePond() {
+        let water = MeadowMap.water
         let x = pond.x
         let z = pond.y
         scenery.add(.disk, 0x53695d, [x, 0.022, z], [2.85, 1, 2.12])
         scenery.add(.disk, 0x8d9d80, [x, 0.030, z], [2.69, 1, 1.98])
-        scenery.add(.disk, 0x2d6b70, [x, 0.038, z], [2.55, 1, 1.82])
-        scenery.add(.disk, 0x3f8083, [x + 0.19, 0.044, z - 0.02], [2.55 * 0.87, 1, 1.82 * 0.86])
+        scenery.add(.disk, 0x2d6b70, [x, 0.038, z], [water.x, 1, water.y])
+        scenery.add(.disk, 0x3f8083, [x + 0.19, 0.044, z - 0.02], [water.x * 0.87, 1, water.y * 0.86])
         for i in 0..<23 where i % 5 != 3 {
             let a = Float(i) * 2 * .pi / 23
             let s = 0.14 + random() * 0.16
@@ -42,9 +43,10 @@ extension Meadow {
                     [p.x + cos(a) * 0.81, 0.041, p.y + sin(a) * 0.64], [0.155, 0.072, 0.122], yaw: -a)
             }
         }
-        shadow(4.65, 1.5, 1.09, 0.66)
+        let bench = MeadowMap.bench
+        shadow(bench.x, bench.y, 1.09, 0.66)
         func plank(_ color: Int, _ local: Point3, _ size: Point3) {
-            let center = Point3(4.65, 0, 1.5) + simd_quatf(angle: -0.41, axis: [0, 1, 0]).act(local)
+            let center = Point3(bench.x, 0, bench.y) + simd_quatf(angle: -0.41, axis: [0, 1, 0]).act(local)
             scenery.add(.box, color, center, size, yaw: -0.41)
         }
         for x: Float in [-0.62, 0.62] {
@@ -54,11 +56,10 @@ extension Meadow {
         for z: Float in [-0.13, 0.075, 0.28] { plank(0xb98a6d, [0, 0.43, z], [1.65, 0.107, 0.192]) }
         for y: Float in [0.72, 0.93] { plank(0xb98a6d, [0, y, -0.22], [1.65, 0.16, 0.095]) }
 
-        let halo = try haloModel(size: 1.44, color: 0xffdc89, opacity: [0, 0.18, 0])
+        let halo = try Self.haloModel(size: 1.44, color: 0xffdc89, opacity: [0, 0.18, 0])
         let glass = UnlitMaterial(color: UIColor(rgb: 0xffcd87), applyPostProcessToneMap: false)
         let cube = MeshResource.generateBox(size: 1)
-        let lamps: [Point3] = [[-2.18, 0.88, 2.68], [3.08, 0.92, -2.70]]
-        for p in lamps {
+        for p in MeadowMap.lamps {
             shadow(p.x, p.z, 0.42, 0.36)
             scenery.add(.box, 0x684d42, [p.x, p.y * 0.43, p.z], [0.14, p.y * 0.86, 0.14])
             scenery.add(.box, 0x855e4c, [p.x, p.y * 0.83, p.z], [0.38, 0.09, 0.38])
@@ -76,7 +77,7 @@ extension Meadow {
     // A small, shared sprite mesh for the unlit meadow orbit in main.js.
     func makeSparks(in effects: MeadowEffects) throws {
         for _ in 0..<(54 * 2 + 24 * 2) { _ = random() }  // Creek currents and falling leaves.
-        let sprite = try haloModel(size: 1, color: 0xffed99, opacity: [1, 0.44, 0])
+        let sprite = try Self.haloModel(size: 1, color: 0xffed99, opacity: [1, 0.44, 0])
         for _ in 0..<24 {
             let a = random() * 2 * .pi
             let r = (0.35 + random() * 0.6) * 6.1
@@ -102,7 +103,7 @@ extension Meadow {
         }
     }
 
-    private func haloModel(size: Float, color: Int, opacity: [CGFloat]) throws -> ModelEntity {
+    static func haloModel(size: Float, color: Int, opacity: [CGFloat]) throws -> ModelEntity {
         let image = UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64)).image { ctx in
             let colors = opacity.map { UIColor(rgb: color, alpha: $0).cgColor }
             let gradient = CGGradient(
@@ -123,7 +124,6 @@ extension Meadow {
 
 @MainActor
 final class MeadowEffects: Entity {
-    var updates: EventSubscription?
     fileprivate var sparks: [(model: ModelEntity, angle: Float, radius: Float, height: Float)] = []
     private var ripples: [ModelEntity] = []
     private var time: Double = 0

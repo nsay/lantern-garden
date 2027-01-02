@@ -101,7 +101,9 @@ final class Scenery {
     private let view = normalize(GardenWorld.offset)
     private let right = normalize(cross(Point3(0, 1, 0), GardenWorld.offset))
     private var up: Point3 { cross(view, right) }
-    private let columns = 10
+    private let columns: Int
+
+    init(columns: Int = 10) { self.columns = columns }
     private let side = 48
 
     func add(

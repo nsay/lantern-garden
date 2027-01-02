@@ -2,9 +2,19 @@
 
 The destination is a standalone iPhone game in Swift, SwiftUI and RealityKit. Work on `ios-native`, keep native code under [ios](ios/README.md), and keep the browser game runnable as the reference until the owner approves its retirement. GitHub remains the source of truth. Sync the branch through GitHub Desktop and use Xcode for device work. No CI or external service is required.
 
-**Phase 1 is approved. Phase 2 is next.** The owner ran Lantern Meadow in Xcode on the iPhone 13 simulator and reported no issues. Physical iPhone verification remains pending. Pause new gameplay during migration. [ROADMAP.md](ROADMAP.md) retains its own numbering. Its proposed features are outside the parity baseline. Use [GAME_DESIGN.md](GAME_DESIGN.md) for intent and the running implementation for details that have advanced beyond the guide.
+**Phases 1 and 2 are approved. Phase 3 is next.** The owner ran Phase 2 in Xcode on the iPhone 13 simulator and reported no issues. Physical iPhone verification remains pending. Pause new gameplay during migration. [ROADMAP.md](ROADMAP.md) retains its own numbering. Its proposed features are outside the parity baseline. Use [GAME_DESIGN.md](GAME_DESIGN.md) for intent and the running implementation for details that have advanced beyond the guide.
 
-## Phase 1 visual review
+## Phase 2 review
+
+The app opens at (−0.95, 0, 2.85) with the default sprout gardener. Drag to steer or tap open ground. Compare the same spawn, a rightward walk and a route across the pond with a fresh browser game. See [implementation details](IOS_ARCHITECTURE.md) and [local checks](ios/README.md). The can is built but hidden until a later watering action. No story, HUD or save data is active.
+
+Validation on `ios-native` at `2229315` plus Phase 2 working changes used Xcode 27.3 (27C47), Swift 6 and an iOS 18.0 deployment target. Debug Simulator and unsigned generic device Release builds passed. Standalone Swift movement checks passed. Node 24.11.1 passed 32 tests and the production build with a chunk-size warning.
+
+A temporary XCUITest harness outside the project drove a simulated iPhone 13 on iOS 27.3. Reviewed captures showed the idle blink, walking pose, tap ring, follow, drag and stop, a rejected pond tap, arrival on the opposite bank, a shrinking foreground pine, portrait and both landscape rotations, background and return. Sparks and pond rings changed across frames. These are visual checks, not automated image assertions.
+
+Matched private WebKit and native captures show similar sprout height, face, boots and framing at 390 × 844 and 844 × 390 points. Native edges are sharper and highlights rotate with the character. The browser also shows HUD, friends and distant scenery. Temporary Z limits of ±8 keep the player in the populated meadow. Static interior trees can hide the gardener. Verify continuous gait and turn feel, edge gestures, rotation during a drag, Reduce Motion, the minimum OS, thermal load and performance on hardware. Future HUD controls need interception tests when added.
+
+## Phase 1 visual review (historical)
 
 The app opens directly on Lantern Meadow. Compare with a fresh browser garden under clear daylight. The native frame intentionally omits the HUD, gardener and characters. There is no input, progression or persistence. See [scene construction](IOS_ARCHITECTURE.md) and the [local acceptance checklist](ios/README.md).
 

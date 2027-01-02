@@ -2,7 +2,8 @@ import RealityKit
 import SwiftUI
 
 struct GameView: View {
-    @State private var game = GameState()
+    @Environment(\.scenePhase) private var phase
+    @State private var world = GardenWorld()
 
     @State private var failed = false
 
@@ -11,18 +12,18 @@ struct GameView: View {
             RealityView { content in
                 content.camera = .virtual
                 do {
-                    let root = try GardenWorld.makeRoot(in: &content)
+                    let root = try world.makeRoot(in: &content)
                     content.add(root)
                 } catch {
                     print("Meadow rendering failed: \(error)")
                     failed = true
                 }
-            } update: { content in
-                guard let camera = content.entities.first?.findEntity(named: GardenWorld.cameraName) else {
-                    return
-                }
-                GardenWorld.frame(camera, focus: game.focus, size: viewport.size)
+            } update: { _ in
+                world.frame(size: viewport.size)
             }
+            .overlay { GardenTouch(world: world) }
+            .onChange(of: phase, initial: true) { _, phase in world.active = phase == .active }
+            .onDisappear { world.active = false }
             .overlay {
                 if failed { Text("Lantern Meadow couldn’t load.").foregroundStyle(.white) }
             }

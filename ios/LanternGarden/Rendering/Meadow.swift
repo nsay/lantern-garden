@@ -4,10 +4,11 @@ import UIKit
 @MainActor
 final class Meadow {
     let scenery = Scenery()
+    var groves = [ModelEntity]()
     private var seed: UInt32 = 42
     private var shadows = [(Float, Float, Float, Float)]()
-    let beds: [SIMD2<Float>] = [[-1.45, -2.68], [1.85, -1.1]]
-    let pond = SIMD2<Float>(-3.9, -0.7)
+    let beds = MeadowMap.beds
+    let pond = MeadowMap.pond
 
     func random() -> Float {
         seed = seed &* 1_664_525 &+ 1_013_904_223
@@ -42,7 +43,7 @@ final class Meadow {
         }
         try makeLandmarks(in: root)
         makePlantings()
-        makeBorder()
+        try makeBorder(in: root)
         makeButterflies()
         root.addChild(try terrain(grass))
         root.addChild(try scenery.model())

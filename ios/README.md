@@ -1,6 +1,6 @@
 # Run Lantern Garden on iPhone
 
-Phase 1 opens Lantern Meadow with a pond, trees, stepping stones and two lanterns. Sparks drift and pond rings expand unless Reduce Motion is enabled. The view looks down from a fixed angle. Touches do nothing yet. There is no camera permission request or save file.
+Phase 2 opens Lantern Meadow at the gardener’s starting position. Drag anywhere to steer, release to stop or tap open ground to walk. Sparks drift and pond rings expand unless Reduce Motion is enabled. The camera follows at a fixed angle. Movement stays in the meadow. There is no camera permission request or save file.
 
 ## First launch on a Mac
 
@@ -23,11 +23,16 @@ Phase 1 opens Lantern Meadow with a pond, trees, stepping stones and two lantern
 - [ ] Record the branch, revision, Xcode version, simulator and phone OS versions.
 - [ ] Build and run from Xcode on the Mac. Confirm the app name **Lantern Garden**.
 - [ ] Compare a fresh, clear browser garden at the same aspect ratio. Check the lily, path, empty plots, lantern glow and shadows. Confirm there is no camera prompt.
+- [ ] At spawn compare the sprout, face, sage clothing, boots and shadow. Wait four seconds for a blink. Check alternating steps and arm swing, body bob and turning while walking.
+- [ ] Drag slowly, then farther and reverse direction near an edge. Release and check the feet stop immediately while the camera settles. Drag diagonally into a lamp, tree, bench and pond edge.
+- [ ] From spawn in portrait tap grass just above the far bank. Check the fading ring, detour and arrival. Tap water and beyond the border while idle. Neither should move the gardener. Interrupt a valid route with a drag.
+- [ ] Walk south toward the coral trees. Check foreground border trees shrink and recover. Check for hidden feet or uneven frame pacing.
 - [ ] Rotate both ways, return to portrait, background and reopen. Look for clipping or duplicate objects.
 - [ ] Stop and relaunch. Confirm the same scene.
 - [ ] Repeat on the signed physical iPhone. Record any differences and console errors.
-- [ ] Toggle Reduce Motion. Check for frozen sparks and rings, then restore the setting.
+- [ ] Toggle Reduce Motion. Check for frozen sparks and rings, still limbs and no blink. Steering and tap walking should still work. Restore the setting.
 - [x] Owner approved Phase 1 after an iPhone 13 simulator run in Xcode.
+- [x] Owner approved Phase 2 after running it in Xcode on the iPhone 13 simulator.
 
 ## Optional build checks
 
@@ -41,4 +46,11 @@ xcodebuild -project ios/LanternGarden.xcodeproj -scheme LanternGarden \
   -destination 'generic/platform=iOS' -configuration Release CODE_SIGNING_ALLOWED=NO build
 ```
 
-The second command checks device compilation only. Use the signing steps above to run on hardware. There is no native automated test target yet. For browser regression checks and phase gates see [the migration plan](../IOS_MIGRATION.md) and [architecture](../IOS_ARCHITECTURE.md).
+The second command checks device compilation only. Use the signing steps above to run on hardware. Run the pure Swift checks on a Mac separately from the app target.
+
+```sh
+swiftc -swift-version 6 ios/LanternGarden/Game/*.swift ios/Tests/main.swift -o /tmp/lantern-movement
+/tmp/lantern-movement
+```
+
+The checks cover bounds, obstacle routes, sliding, camera projection, input thresholds, reversal, interruption and timing. For browser regression checks and phase gates see [the migration plan](../IOS_MIGRATION.md) and [architecture](../IOS_ARCHITECTURE.md).
