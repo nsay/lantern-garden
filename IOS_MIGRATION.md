@@ -2,7 +2,22 @@
 
 The destination is a standalone iPhone game in Swift, SwiftUI and RealityKit. Work on `ios-native`, keep native code under [ios](ios/README.md), and keep the browser game runnable as the reference until the owner approves its retirement. GitHub remains the source of truth. Sync the branch through GitHub Desktop and use Xcode for device work. No CI or external service is required.
 
-**Phase 0 is the only active phase.** Wait for the owner to confirm a successful build and run on their Mac before Phase 1. Pause new gameplay during migration. [ROADMAP.md](ROADMAP.md) retains its own numbering. Its proposed features are outside the parity baseline. Use [GAME_DESIGN.md](GAME_DESIGN.md) for intent and the running implementation for details that have advanced beyond the guide.
+**Phase 1 is approved. Phase 2 is next.** The owner ran Lantern Meadow in Xcode on the iPhone 13 simulator and reported no issues. Physical iPhone verification remains pending. Pause new gameplay during migration. [ROADMAP.md](ROADMAP.md) retains its own numbering. Its proposed features are outside the parity baseline. Use [GAME_DESIGN.md](GAME_DESIGN.md) for intent and the running implementation for details that have advanced beyond the guide.
+
+## Phase 1 visual review
+
+The app opens directly on Lantern Meadow. Compare with a fresh browser garden under clear daylight. The native frame intentionally omits the HUD, gardener and characters. There is no input, progression or persistence. See [scene construction](IOS_ARCHITECTURE.md) and the [local acceptance checklist](ios/README.md).
+
+| Capture | What to compare |
+| --- | --- |
+| 390 × 844 points | The pond is cropped at left. A coral pine stands below the path, with a narrow sandy crescent and water at the bottom. |
+| 844 × 390 points | The lily pond fills the upper left, the stepping stones curve toward the center and the slatted bench sits at right. Foreground pines are cropped. |
+
+The WebKit and Simulator captures agree on landmark positions and framing. Native contours are sharper. The shaded palette, speckles, contact shadows, ripple contrast and alpha-blended halos approximate the browser materials. Butterflies hold a pose. The native lighting is fixed to the clear twilight palette. Other weather, changing skies, distant regions and tree occlusion behavior are deferred.
+
+Validation on ios-native at 552a455 plus Phase 1 working changes used Xcode 27.3 (27C47), Swift 6 and an iOS 18.0 deployment target. Debug built and launched on a simulated iPhone 13 running iOS 27.3. Separate captures verified both aspect ratios and successive frames showed changing ripples and sparks. Portrait used a one-build UISupportedInterfaceOrientations override. The final regular build retained all three orientations. Unsigned generic iOS Release compilation passed. Node 24.11.1 passed all 32 tests and the Vite production build, with a bundle size warning. The browser reference used that build in a private WKWebView.
+
+Still check live rotation, Reduce Motion, background and resume, minimum-OS behavior, launch cost, memory, sustained frame pacing and color on a signed iPhone.
 
 ## Reference inventory
 

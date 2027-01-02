@@ -1,6 +1,6 @@
 # Run Lantern Garden on iPhone
 
-Phase 0 is a static rendering check. Expect a rounded golden cube centered on a green plane against dark blue-green. The view looks down from a fixed angle. Touches do nothing yet. There is no camera permission request or save file.
+Phase 1 opens Lantern Meadow with a pond, trees, stepping stones and two lanterns. Sparks drift and pond rings expand unless Reduce Motion is enabled. The view looks down from a fixed angle. Touches do nothing yet. There is no camera permission request or save file.
 
 ## First launch on a Mac
 
@@ -8,7 +8,7 @@ Phase 0 is a static rendering check. Expect a rounded golden cube centered on a 
 2. In GitHub Desktop select the Lantern Garden repository and the existing **ios-native** branch. In Finder open the repository’s **ios** folder and double-click **LanternGarden.xcodeproj**. No terminal, Node or additional packages are needed.
 3. At the top of Xcode choose the **LanternGarden** scheme and an **iPhone simulator running iOS 18 or newer**. If none appears, open Xcode Settings → Components and download an iOS simulator runtime. A generic build destination cannot launch the app.
 4. Press **Command-R**. Wait for the simulator to boot and the first frame to appear. A simulator needs no signing team. If Xcode asks for one, check the selected destination.
-5. In Simulator use **Device → Rotate Left** or **Rotate Right**. The whole plane and cube should remain visible. Press **Command-.** in Xcode to stop, then run again.
+5. In Simulator use **Device → Rotate Left** or **Rotate Right**. Compare the portrait shore and coral pines with the wider view of the bench and pond in landscape. Press **Command-.** in Xcode to stop, then run again.
 
 ## Run on your iPhone
 
@@ -22,11 +22,12 @@ Phase 0 is a static rendering check. Expect a rounded golden cube centered on a 
 
 - [ ] Record the branch, revision, Xcode version, simulator and phone OS versions.
 - [ ] Build and run from Xcode on the Mac. Confirm the app name **Lantern Garden**.
-- [ ] Check the lit cube, green plane, twilight background and fixed camera without a camera prompt.
+- [ ] Compare a fresh, clear browser garden at the same aspect ratio. Check the lily, path, empty plots, lantern glow and shadows. Confirm there is no camera prompt.
 - [ ] Rotate both ways, return to portrait, background and reopen. Look for clipping or duplicate objects.
 - [ ] Stop and relaunch. Confirm the same scene.
 - [ ] Repeat on the signed physical iPhone. Record any differences and console errors.
-- [ ] Confirm the local result before starting Phase 1.
+- [ ] Toggle Reduce Motion. Check for frozen sparks and rings, then restore the setting.
+- [x] Owner approved Phase 1 after an iPhone 13 simulator run in Xcode.
 
 ## Optional build checks
 
