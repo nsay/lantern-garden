@@ -23,7 +23,7 @@ struct GardenTouch: UIViewRepresentable {
             if let p = point(touches) { world?.game.track(p) }
         }
         override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-            if let p = point(touches) { world?.game.end(p) }
+            if let p = point(touches) { world?.game.end(p); world?.sync() }
         }
         override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
             world?.game.cancel()

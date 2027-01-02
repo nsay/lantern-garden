@@ -2,9 +2,21 @@
 
 The destination is a standalone iPhone game in Swift, SwiftUI and RealityKit. Work on `ios-native`, keep native code under [ios](ios/README.md), and keep the browser game runnable as the reference until the owner approves its retirement. GitHub remains the source of truth. Sync the branch through GitHub Desktop and use Xcode for device work. No CI or external service is required.
 
-**Phases 1 and 2 are approved. Phase 3 is next.** The owner ran Phase 2 in Xcode on the iPhone 13 simulator and reported no issues. Physical iPhone verification remains pending. Pause new gameplay during migration. [ROADMAP.md](ROADMAP.md) retains its own numbering. Its proposed features are outside the parity baseline. Use [GAME_DESIGN.md](GAME_DESIGN.md) for intent and the running implementation for details that have advanced beyond the guide.
+**Phases 1–3 are approved. Phase 4 · Core systems is next.** The owner ran Phase 3 in Xcode on the iPhone 13 simulator and reported no issues. Physical iPhone verification remains pending. Pause new gameplay during migration. [ROADMAP.md](ROADMAP.md) retains its own numbering. Its proposed features are outside the parity baseline. Use [GAME_DESIGN.md](GAME_DESIGN.md) for intent and the running implementation for details that have advanced beyond the guide.
 
-## Phase 2 review
+## Phase 3 review
+
+Start at Moth, accept the request, pick up the seed, tap either ring, water the bud and return to Moth. Place the gift on open ground. A held touch previews placement and releasing confirms. Tap a placed lantern to move it. A canceled move preserves the old location. The versioned local save and input rules are documented in [native architecture](IOS_ARCHITECTURE.md). See [fresh saves and local checks](ios/README.md).
+
+Validation used `ios-native` at `1054f12` plus Phase 3 working changes, Xcode 27.3 (27C47), Swift 6 and deployment target iOS 18.0. Debug Simulator and unsigned generic device Release builds passed. Standalone Swift movement, story and storage tests passed. Node 24.11.1 passed 32 tests and the production build with the Vite chunk-size warning.
+
+A temporary XCUITest target with isolated bundle identifiers ran on a simulated iPhone 13 on iOS 27.3. The pond run covered approach, dismissal, acceptance, planting, watering, reward, invalid placement, cancel, retry, move cancellation, rotation, background, resume and completed relaunch. The path run relaunched after each durable milestone, including ownership before placement. Captures showed the selected plots and lanterns. A temporary copy forced the reduced-motion branch and completed placement with matching idle thumbnails. This does not verify changing the OS setting live.
+
+Private WebKit captures from the production build showed similar meadow framing, Moth, quest cues and dialogue. Native typography uses system faces, glow is approximated with transparent layers and the browser's later HUD and visitor are absent. Moth's wings move with the body. The approved meadow bounds constrain placement. Sound remains deferred. The browser and native saves are separate.
+
+**Owner approved Phase 3** after an issue-free iPhone 13 Simulator run in Xcode. Outstanding checks include physical hardware, the minimum OS, the Reduce Motion toggle, save recovery under real storage pressure, one-thumb reach, session duration, frame times, memory and heating.
+
+## Phase 2 review (historical)
 
 The app opens at (−0.95, 0, 2.85) with the default sprout gardener. Drag to steer or tap open ground. Compare the same spawn, a rightward walk and a route across the pond with a fresh browser game. See [implementation details](IOS_ARCHITECTURE.md) and [local checks](ios/README.md). The can is built but hidden until a later watering action. No story, HUD or save data is active.
 
@@ -63,7 +75,7 @@ The four public assets are dusk, pickup, water and wood MP3s. Models and much of
 | 9 · Parity and testing | Replay every inventory row on fresh and returning gardens, including controller and keyboard checks where supported. Document and approve platform differences and the browser save transfer decision. |
 | 10 · Resume development | After explicit approval, resume the original gameplay roadmap on iOS. Retiring the browser build requires a separate decision. |
 
-**Stop after Phase 3 for a go/no-go review.** Compare the same first session side by side on iPhone. Record screenshots, one-thumb usability, time to place the lantern, save recovery, frame times, memory and heating. Decide whether to proceed, revise the prototype or retain the web game before funding the remaining port.
+**Phase 3 review complete.** Keep the browser reference available for side-by-side comparison on a physical iPhone as migration continues.
 
 ## Verification discipline
 

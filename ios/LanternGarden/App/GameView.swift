@@ -30,6 +30,7 @@ struct GameView: View {
             .background(Color(red: 41 / 255, green: 59 / 255, blue: 70 / 255))
         }
         .ignoresSafeArea()
+        .overlay { StoryOverlay(world: world) }
         .statusBarHidden()
     }
 }

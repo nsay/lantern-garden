@@ -4,21 +4,50 @@ import SwiftUI
 @MainActor
 final class GardenWorld {
     static let offset = MeadowCamera.offset
-    var game = GameState()
+    private let store = StoryStore()
+    private lazy var lastAttempt = store.initial
+    lazy var game = GameState(story: store.initial)
+    let hud = StoryHUD()
+
+    func sync(retry: Bool = false) {
+        let story = game.story
+        if store.protectedFile {
+            if hud.warning == nil { hud.warning = .protectedFile }
+        } else if story != lastAttempt || (retry && hud.warning == .write) {
+            lastAttempt = story
+            do {
+                try store.write(story)
+                hud.warning = nil
+            } catch {
+                hud.warning = .write
+            }
+        }
+        let state = StoryHUD.State(game)
+        if hud.state != state { hud.state = state }
+    }
+
     var active = false {
-        didSet { if !active { game.cancel() } }
+        didSet {
+            if !active { game.cancel() }
+            sync(retry: true)
+        }
     }
     private let camera = Entity()
     private let effects = MeadowEffects()
     private var updates: EventSubscription?
 
     func makeRoot(in content: inout RealityViewCameraContent) throws -> Entity {
+        sync()
         let root = Entity()
         let meadow = Meadow()
+        let moth = StoryTarget.moth.point
+        meadow.shadow(moth.x, moth.y, 0.84, 0.55)
         try meadow.build(in: root)
         try meadow.makeSparks(in: effects)
         try effects.addRipples(at: meadow.pond)
         root.addChild(effects)
+        let story = try StoryScene(in: root)
+        story.update(game, dt: 0, reduced: true)
         let player = try Gardener()
         player.pose(game, reduced: true)
         root.addChild(player.root)
@@ -30,10 +59,12 @@ final class GardenWorld {
             guard let self, active else { return }
             let reduced = UIAccessibility.isReduceMotionEnabled
             let dt = Float(event.deltaTime)
-            game.step(dt)
+            game.step(dt, reduced: reduced)
+            sync()
             player.pose(game, reduced: reduced)
             camera.position = game.camera.focus + Self.offset
-            if !reduced { effects.step(dt) }
+            story.update(game, dt: dt, reduced: reduced)
+            effects.step(reduced ? 0 : dt, flower: game.story.bloom)
             // Only the border groves shrink in garden.js. Keep their colliders fixed.
             for tree in groves {
                 let dz = tree.position.z - game.position.y

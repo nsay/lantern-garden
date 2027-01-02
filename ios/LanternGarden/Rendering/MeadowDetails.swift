@@ -149,17 +149,27 @@ final class MeadowEffects: Entity {
         step(0)
     }
 
-    func step(_ delta: Float) {
+    private var initialized = false
+    private var lastFlower: Ground?
+    func step(_ delta: Float, flower: Ground? = nil) {
+        if delta == 0 && lastFlower == flower && initialized { return }
+        initialized = true
+        lastFlower = flower
         time += Double(min(delta, 0.05))
-        let t = Float(time.truncatingRemainder(dividingBy: 40 * .pi))
+        let t = Float(time.truncatingRemainder(dividingBy: 200 * .pi))
         for (i, spark) in sparks.enumerated() {
-            let a = spark.angle + t * 0.25
+            let source = i < 12 ? flower : nil
+            let lit = source != nil
+            let center: Ground = source ?? [-0.6, -0.35]
+            let radius = lit ? spark.radius * (0.9 / 6.1) : spark.radius
+            let height = lit ? 0.48 + spark.height * 0.55 : spark.height
+            let a = spark.angle + t * (lit ? 0.64 : 0.25)
             spark.model.position = [
-                -0.6 + cos(a) * spark.radius,
-                spark.height + sin(t * 1.6 + Float(i)) * 0.17,
-                -0.35 + sin(a) * spark.radius * 0.88,
+                center.x + cos(a) * radius,
+                height + sin(t * 1.6 + Float(i)) * 0.17,
+                center.y + sin(a) * radius * 0.88,
             ]
-            let alpha = (0.62 + sin(t * 2.3 + Float(i) * 2.8) * 0.36) * 0.68
+            let alpha = (0.62 + sin(t * 2.3 + Float(i) * 2.8) * 0.36) * (lit ? 1 : 0.68)
             spark.model.components.set(OpacityComponent(opacity: alpha))
         }
         for (i, ripple) in ripples.enumerated() {

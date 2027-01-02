@@ -24,6 +24,7 @@ extension Shape {
 @MainActor
 final class Gardener {
     let root = Entity()
+    private let can = Entity()
     private let model = Entity()
     private let outfit = Entity()
     private var limbs: [(side: Float, foot: Entity, arm: Entity, eye: Entity)] = []
@@ -84,7 +85,7 @@ final class Gardener {
         parts.add(handle, 0x527d83, [0, 0.044, -0.15], [1, 1, 1], yaw: .pi / 2)
         parts.add(.stem, 0x78b4b5, [0, 0.045, 0.20], [0.044, 0.22, 0.044], yaw: .pi / 2, tilt: .pi * 0.39)
         parts.add(.oval, 0xd1c6a2, [0, 0.087, 0.302], [0.075, 0.052, 0.041])
-        let can = try parts.model()
+        can.addChild(try parts.model())
         can.name = "WateringCan"
         can.position = [0.11, 0.51, 0.33]
         can.isEnabled = false
@@ -92,6 +93,12 @@ final class Gardener {
     }
 
     func pose(_ state: GameState, reduced: Bool) {
+        let watering = state.wateringAge != nil
+        can.isEnabled = watering
+        if let age = state.wateringAge {
+            let t = reduced ? 1 : min(1, age / 0.22)
+            can.orientation = simd_quatf(angle: t * t * (3 - 2 * t) * 0.55, axis: [1, 0, 0])
+        }
         let walking = state.moving && !reduced
         let gait = walking ? sin(state.stride) : 0
         let pitch: Float = walking && state.speed > 4 ? 0.12 : 0
@@ -103,7 +110,7 @@ final class Gardener {
         for (side, foot, arm, eye) in limbs {
             let step = side * gait
             foot.position = [side * 0.157, max(0, step) * 0.042, step * 0.092]
-            arm.orientation = simd_quatf(angle: step * 0.57, axis: [1, 0, 0])
+            arm.orientation = simd_quatf(angle: watering ? -1.15 : step * 0.57, axis: [1, 0, 0])
                 * simd_quatf(angle: side * 0.38, axis: [0, 0, 1])
             eye.scale.y = !reduced && state.time > 3.84 ? 0.15 : 1
         }
